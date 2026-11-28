@@ -8,6 +8,6 @@
 
 > `const` **all**: [`CodeperfectPreset`](../type-aliases/CodeperfectPreset.md)
 
-Defined in: [presets.ts:122](https://github.com/parloti/eslint-plugin/blob/4e6df6c829c0dac13e1fff9c703ae6638408df4b/src/infrastructure/presets.ts#L122)
+Defined in: [presets.ts:124](https://github.com/parloti/eslint-plugin/blob/d0be1f3d7facfd9217f46320030a9f0c00fbd649/src/infrastructure/presets.ts#L124)
 
 Preset that enables every package-owned rule.
