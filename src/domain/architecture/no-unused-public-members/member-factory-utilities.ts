@@ -29,7 +29,7 @@ const factoryResults = new WeakMap<
  * const used = carriesMember(expression, checker, member, scope);
  * ```
  */
-const carriesMember = (
+export const carriesMember = (
   expression: ts.Expression,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -89,5 +89,3 @@ const carriesMember = (
     };
   });
 };
-
-export { carriesMember };

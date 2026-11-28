@@ -37,7 +37,7 @@ const parsedTemplateCache = new WeakMap<
  * const used = angularTemplateUsageAdapter(sourceFile, checker, member);
  * ```
  */
-const angularTemplateUsageAdapter: MemberUsageAdapter = (
+export const angularTemplateUsageAdapter: MemberUsageAdapter = (
   sourceFile,
   checker,
   member,
@@ -203,5 +203,3 @@ const getParsedTemplateNodes = (
   parsedTemplateCache.set(template, nodes);
   return nodes;
 };
-
-export { angularTemplateUsageAdapter };

@@ -17,6 +17,24 @@ import {
 import { collectSeeds } from "./match-seeds";
 
 /**
+ * Collects every applicable rule match from the file.
+ * @param context Rule context.
+ * @returns Collected matches when patterns are found.
+ * @example
+ * ```typescript
+ * const matches = collectMatches({ sourceCode: { ast: { body: [], sourceType: "module", type: "Program" }, text: "" } } as never);
+ * void matches;
+ * ```
+ */
+export function collectMatches(context: Rule.RuleContext): RuleMatch[] {
+  const program = context.sourceCode.ast as ESTree.Program;
+
+  return collectSeeds(program)
+    .map((seed) => buildMatch(context, program, seed))
+    .filter((match): match is RuleMatch => match !== void 0);
+}
+
+/**
  * Builds a full rule match from seed data.
  * @param context Rule context.
  * @param program Program node.
@@ -80,24 +98,6 @@ function buildMatch(
 }
 
 /**
- * Collects every applicable rule match from the file.
- * @param context Rule context.
- * @returns Collected matches when patterns are found.
- * @example
- * ```typescript
- * const matches = collectMatches({ sourceCode: { ast: { body: [], sourceType: "module", type: "Program" }, text: "" } } as never);
- * void matches;
- * ```
- */
-function collectMatches(context: Rule.RuleContext): RuleMatch[] {
-  const program = context.sourceCode.ast as ESTree.Program;
-
-  return collectSeeds(program)
-    .map((seed) => buildMatch(context, program, seed))
-    .filter((match): match is RuleMatch => match !== void 0);
-}
-
-/**
  * Returns sorted unique import names from bindings.
  * @param bindings Bindings list.
  * @returns Sorted import names.
@@ -130,5 +130,3 @@ function toLocalMap(bindings: RuleMatch["bindings"]): Map<string, string> {
     ),
   );
 }
-
-export { collectMatches };

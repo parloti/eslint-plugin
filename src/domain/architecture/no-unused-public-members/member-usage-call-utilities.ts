@@ -15,7 +15,7 @@ const resolvedCallSignatures = new WeakMap<
  * const signature = getResolvedCallSignature(call, checker);
  * ```
  */
-const getResolvedCallSignature = (
+export const getResolvedCallSignature = (
   call: ts.CallExpression,
   checker: ts.TypeChecker,
 ): ts.Signature | undefined => {
@@ -46,10 +46,8 @@ const getResolvedCallSignature = (
  * const declaration = getResolvedCallDeclaration(call, checker);
  * ```
  */
-const getResolvedCallDeclaration = (
+export const getResolvedCallDeclaration = (
   call: ts.CallExpression,
   checker: ts.TypeChecker,
 ): ts.SignatureDeclaration | undefined =>
   getResolvedCallSignature(call, checker)?.getDeclaration();
-
-export { getResolvedCallDeclaration, getResolvedCallSignature };

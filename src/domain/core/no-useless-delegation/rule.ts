@@ -242,7 +242,7 @@ const reportIfUselessDelegation = (
 };
 
 /** ESLint rule implementation for functions that only forward their arguments. */
-const noUselessDelegationRule: Rule.RuleModule = {
+export const noUselessDelegationRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener => ({
     FunctionDeclaration: (node: Rule.Node): void => {
       const functionNode = node as unknown as Node;
@@ -280,5 +280,3 @@ const noUselessDelegationRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { noUselessDelegationRule };

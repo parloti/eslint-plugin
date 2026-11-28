@@ -35,6 +35,32 @@ interface StatementAnchors {
 }
 
 /**
+ * Builds autofix edits for each missing AAA section marker.
+ * @param analysis Parsed test-block analysis.
+ * @param missingSections Missing AAA phases to insert.
+ * @param fixer ESLint fixer instance.
+ * @returns Fixes that add the missing section comments.
+ * @example
+ * ```typescript
+ * const fixes = buildMissingSectionFixes({ newline: "\n", sourceText: "value" } as never, ["Arrange"], {} as never);
+ * void fixes;
+ * ```
+ */
+export function buildMissingSectionFixes(
+  analysis: TestBlockAnalysis,
+  missingSections: readonly AaaPhase[],
+  fixer: Rule.RuleFixer,
+): Rule.Fix[] {
+  const anchors = getSectionAnchors(analysis);
+
+  return anchors === void 0
+    ? []
+    : [...buildAnchorMap(anchors, missingSections)].map(([offset, phases]) =>
+        buildMissingSectionFix({ analysis, fixer, offset, phases }),
+      );
+}
+
+/**
  * Groups missing phases by insertion offset.
  * @param anchors Anchor statements available for insertion.
  * @param missingSections Missing AAA phases to insert.
@@ -100,32 +126,6 @@ function buildMissingSectionFix(input: MissingSectionFixInput): Rule.Fix {
     lineStartRange,
     `${needsLeadingBlankLine ? analysis.newline : ""}${indentation}// ${sortedPhases.join(" & ")}${analysis.newline}`,
   );
-}
-
-/**
- * Builds autofix edits for each missing AAA section marker.
- * @param analysis Parsed test-block analysis.
- * @param missingSections Missing AAA phases to insert.
- * @param fixer ESLint fixer instance.
- * @returns Fixes that add the missing section comments.
- * @example
- * ```typescript
- * const fixes = buildMissingSectionFixes({ newline: "\n", sourceText: "value" } as never, ["Arrange"], {} as never);
- * void fixes;
- * ```
- */
-function buildMissingSectionFixes(
-  analysis: TestBlockAnalysis,
-  missingSections: readonly AaaPhase[],
-  fixer: Rule.RuleFixer,
-): Rule.Fix[] {
-  const anchors = getSectionAnchors(analysis);
-
-  return anchors === void 0
-    ? []
-    : [...buildAnchorMap(anchors, missingSections)].map(([offset, phases]) =>
-        buildMissingSectionFix({ analysis, fixer, offset, phases }),
-      );
 }
 
 /**
@@ -234,5 +234,3 @@ function shouldInsertLeadingBlankLine(
     previousLine.trim().length > 0
   );
 }
-
-export { buildMissingSectionFixes };

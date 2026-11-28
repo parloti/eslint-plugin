@@ -7,6 +7,22 @@ type PatternIdentifierCollector = (
 ) => void;
 
 /**
+ * Collects all identifier names declared by a destructuring or identifier pattern.
+ * @param pattern Pattern node to inspect.
+ * @param identifiers Identifier set updated in place.
+ * @example
+ * ```typescript
+ * collectPatternIdentifiers({ name: "value", type: "Identifier" }, new Set<string>());
+ * ```
+ */
+export function collectPatternIdentifiers(
+  pattern: ESTree.Pattern,
+  identifiers: Set<string>,
+): void {
+  getPatternIdentifierCollector(pattern)(pattern, identifiers);
+}
+
+/**
  * Collects identifiers from an array pattern.
  * @param pattern Array pattern to inspect.
  * @param identifiers Identifier set updated in place.
@@ -87,22 +103,6 @@ function collectObjectPatternIdentifiers(
 }
 
 /**
- * Collects all identifier names declared by a destructuring or identifier pattern.
- * @param pattern Pattern node to inspect.
- * @param identifiers Identifier set updated in place.
- * @example
- * ```typescript
- * collectPatternIdentifiers({ name: "value", type: "Identifier" }, new Set<string>());
- * ```
- */
-function collectPatternIdentifiers(
-  pattern: ESTree.Pattern,
-  identifiers: Set<string>,
-): void {
-  getPatternIdentifierCollector(pattern)(pattern, identifiers);
-}
-
-/**
  * Collects identifiers from a rest element pattern.
  * @param pattern Rest element to inspect.
  * @param identifiers Identifier set updated in place.
@@ -155,5 +155,3 @@ function getPatternIdentifierCollector(
     }
   }
 }
-
-export { collectPatternIdentifiers };

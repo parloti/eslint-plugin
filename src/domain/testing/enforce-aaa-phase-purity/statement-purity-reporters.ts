@@ -3,7 +3,7 @@ import type { Rule } from "eslint";
 import type { TestBlockAnalysis } from "../aaa/types";
 
 /** Phase-purity state for one analyzed statement. */
-interface StatementPurityState {
+export interface StatementPurityState {
   /** Whether the statement belongs to Act. */
   allowsAct: boolean;
 
@@ -36,6 +36,77 @@ interface StatementPurityState {
 
   /** Whether the statement is a valid assert-phase statement. */
   isValidAssert: boolean;
+}
+
+/**
+ * Reports any phase-purity violations for one statement.
+ * @param context ESLint rule context.
+ * @param statement Statement entry to report against.
+ * @param purityState Phase-purity state for the statement.
+ * @example
+ * ```typescript
+ * reportStatementViolations({ report() {} } as never, { node: {} as never, phases: [] }, {} as never);
+ * ```
+ */
+export function reportStatementViolations(
+  context: Rule.RuleContext,
+  statement: TestBlockAnalysis["statements"][number],
+  purityState: StatementPurityState,
+): void {
+  if (
+    purityState.allowsArrange &&
+    !purityState.allowsAct &&
+    !purityState.allowsAssert
+  ) {
+    reportArrangeOnlyStatement(context, statement, purityState);
+    return;
+  }
+
+  if (
+    purityState.allowsAct &&
+    !purityState.allowsArrange &&
+    !purityState.allowsAssert
+  ) {
+    reportActOnlyStatement(context, statement, purityState);
+    return;
+  }
+
+  if (
+    purityState.allowsAssert &&
+    !purityState.allowsAct &&
+    !purityState.allowsArrange
+  ) {
+    reportAssertOnlyStatement(context, statement, purityState);
+    return;
+  }
+
+  if (
+    purityState.allowsArrange &&
+    purityState.allowsAct &&
+    !purityState.allowsAssert
+  ) {
+    reportArrangeAndActStatement(context, statement, purityState);
+    return;
+  }
+
+  if (
+    purityState.allowsAct &&
+    purityState.allowsAssert &&
+    !purityState.allowsArrange
+  ) {
+    reportActAndAssertStatement(context, statement, purityState);
+    return;
+  }
+
+  if (
+    purityState.allowsArrange &&
+    purityState.allowsAct &&
+    purityState.allowsAssert &&
+    purityState.containsAssertion &&
+    !purityState.isValidAssert
+  ) {
+    context.report({ messageId: "nonAssertionInAssert", node: statement.node });
+  }
 }
 
 /**
@@ -180,77 +251,3 @@ function reportAssertOnlyStatement(
     context.report({ messageId: "nonAssertionInAssert", node: statement.node });
   }
 }
-
-/**
- * Reports any phase-purity violations for one statement.
- * @param context ESLint rule context.
- * @param statement Statement entry to report against.
- * @param purityState Phase-purity state for the statement.
- * @example
- * ```typescript
- * reportStatementViolations({ report() {} } as never, { node: {} as never, phases: [] }, {} as never);
- * ```
- */
-function reportStatementViolations(
-  context: Rule.RuleContext,
-  statement: TestBlockAnalysis["statements"][number],
-  purityState: StatementPurityState,
-): void {
-  if (
-    purityState.allowsArrange &&
-    !purityState.allowsAct &&
-    !purityState.allowsAssert
-  ) {
-    reportArrangeOnlyStatement(context, statement, purityState);
-    return;
-  }
-
-  if (
-    purityState.allowsAct &&
-    !purityState.allowsArrange &&
-    !purityState.allowsAssert
-  ) {
-    reportActOnlyStatement(context, statement, purityState);
-    return;
-  }
-
-  if (
-    purityState.allowsAssert &&
-    !purityState.allowsAct &&
-    !purityState.allowsArrange
-  ) {
-    reportAssertOnlyStatement(context, statement, purityState);
-    return;
-  }
-
-  if (
-    purityState.allowsArrange &&
-    purityState.allowsAct &&
-    !purityState.allowsAssert
-  ) {
-    reportArrangeAndActStatement(context, statement, purityState);
-    return;
-  }
-
-  if (
-    purityState.allowsAct &&
-    purityState.allowsAssert &&
-    !purityState.allowsArrange
-  ) {
-    reportActAndAssertStatement(context, statement, purityState);
-    return;
-  }
-
-  if (
-    purityState.allowsArrange &&
-    purityState.allowsAct &&
-    purityState.allowsAssert &&
-    purityState.containsAssertion &&
-    !purityState.isValidAssert
-  ) {
-    context.report({ messageId: "nonAssertionInAssert", node: statement.node });
-  }
-}
-
-export type { StatementPurityState };
-export { reportStatementViolations };

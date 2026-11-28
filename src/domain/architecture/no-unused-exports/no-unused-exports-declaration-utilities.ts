@@ -241,7 +241,7 @@ const addSpecifierExportElements = (
  * const exported = collectExportedElements(program.body);
  * ```
  */
-const collectExportedElements = (
+export const collectExportedElements = (
   body: AST.Program["body"],
 ): ExportedElement[] => {
   const exportedElements: ExportedElement[] = [];
@@ -280,5 +280,3 @@ const collectExportedElements = (
 
   return exportedElements;
 };
-
-export { collectExportedElements };

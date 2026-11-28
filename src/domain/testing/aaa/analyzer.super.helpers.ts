@@ -1,6 +1,37 @@
 import type * as ESTree from "estree";
 
 /**
+ * Visits an ESTree node graph while ignoring cycles.
+ * @param node Input node value.
+ * @param callback Input callback value.
+ * @param seenNodes Input seenNodes value.
+ * @example
+ * ```typescript
+ * visitNode(node, () => {});
+ * ```
+ */
+export function visitNode(
+  node: ESTree.Node,
+  callback: (node: ESTree.Node) => boolean | undefined,
+  seenNodes = new WeakSet<object>(),
+): void {
+  if (seenNodes.has(node)) {
+    return;
+  }
+
+  seenNodes.add(node);
+  if (callback(node) === false) {
+    return;
+  }
+
+  for (const [key, value] of Object.entries(node)) {
+    if (key !== "parent") {
+      visitValue(value, callback, seenNodes);
+    }
+  }
+}
+
+/**
  * Checks whether a value is an ESTree node.
  * @param value The value to test.
  * @returns `true` when value is an ESTree node, `false` otherwise.
@@ -21,37 +52,6 @@ function isNode(value: unknown): value is ESTree.Node {
       }
     ).type === "string"
   );
-}
-
-/**
- * Visits an ESTree node graph while ignoring cycles.
- * @param node Input node value.
- * @param callback Input callback value.
- * @param seenNodes Input seenNodes value.
- * @example
- * ```typescript
- * visitNode(node, () => {});
- * ```
- */
-function visitNode(
-  node: ESTree.Node,
-  callback: (node: ESTree.Node) => boolean | undefined,
-  seenNodes = new WeakSet<object>(),
-): void {
-  if (seenNodes.has(node)) {
-    return;
-  }
-
-  seenNodes.add(node);
-  if (callback(node) === false) {
-    return;
-  }
-
-  for (const [key, value] of Object.entries(node)) {
-    if (key !== "parent") {
-      visitValue(value, callback, seenNodes);
-    }
-  }
 }
 
 /**
@@ -83,5 +83,3 @@ function visitValue(
     visitNode(value, callback, seenNodes);
   }
 }
-
-export { visitNode };

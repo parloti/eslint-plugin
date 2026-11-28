@@ -239,7 +239,7 @@ const handleFunctionLike = (
 };
 
 /** ESLint rule disallowing interface member documentation in `@param` tags. */
-const noInterfaceMemberDocumentationRule: Rule.RuleModule = {
+export const noInterfaceMemberDocumentationRule: Rule.RuleModule = {
   create(context: Rule.RuleContext): Rule.RuleListener {
     const listener = (node: Rule.Node): void => {
       handleFunctionLike(context, node);
@@ -277,5 +277,3 @@ const noInterfaceMemberDocumentationRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { noInterfaceMemberDocumentationRule };

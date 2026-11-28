@@ -18,7 +18,7 @@ import {
 } from "./member-usage-reference-utilities";
 
 /** Framework-specific member usage detector supplied by an opt-in adapter. */
-type MemberUsageAdapter = (
+export type MemberUsageAdapter = (
   sourceFile: ts.SourceFile,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -38,7 +38,7 @@ type MemberUsageAdapter = (
  * const used = hasProductionReference(program, state, repoRoot, member, scope);
  * ```
  */
-const hasProductionReference = (
+export const hasProductionReference = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -89,7 +89,7 @@ const relatedSymbolsByMemberDeclaration = new WeakMap<
  * const symbols = getRelatedMemberSymbols(member, scope, checker);
  * ```
  */
-const getRelatedMemberSymbols = (
+export const getRelatedMemberSymbols = (
   member: PublicMember,
   scope: MemberAnalysisScope,
   checker: ts.TypeChecker,
@@ -132,6 +132,3 @@ const getRelatedMemberSymbols = (
   cache.set(member.declaration, relatedSymbols);
   return relatedSymbols;
 };
-
-export { getRelatedMemberSymbols, hasProductionReference };
-export type { MemberUsageAdapter };

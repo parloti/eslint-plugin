@@ -26,7 +26,7 @@ interface NoReexportsOutsideBarrelsState {
  * const state = getOptions([{}]);
  * ```
  */
-const getOptions = (
+export const getOptions = (
   options: readonly unknown[],
 ): NoReexportsOutsideBarrelsState => {
   const rawOptions = options[0] as NoReexportsOutsideBarrelsOptions | undefined;
@@ -50,7 +50,7 @@ const getOptions = (
  * const ok = shouldLintFile("/repo/src/index.ts", state);
  * ```
  */
-const shouldLintFile = (
+export const shouldLintFile = (
   filename: string,
   options: NoReexportsOutsideBarrelsState,
 ): boolean => {
@@ -69,7 +69,7 @@ const shouldLintFile = (
  * const ok = isBarrelFile("/repo/src/index.ts", state);
  * ```
  */
-const isBarrelFile = (
+export const isBarrelFile = (
   filename: string,
   options: NoReexportsOutsideBarrelsState,
 ): boolean => {
@@ -85,7 +85,9 @@ const isBarrelFile = (
  * const names = collectImportedNames(program.body);
  * ```
  */
-const collectImportedNames = (body: AST.Program["body"]): Set<string> => {
+export const collectImportedNames = (
+  body: AST.Program["body"],
+): Set<string> => {
   const importedNames = new Set<string>();
 
   for (const statement of body) {
@@ -109,7 +111,7 @@ const collectImportedNames = (body: AST.Program["body"]): Set<string> => {
  * const ok = hasImportedExport(statement, names);
  * ```
  */
-const hasImportedExport = (
+export const hasImportedExport = (
   statement: AST.Program["body"][number],
   importedNames: Set<string>,
 ): boolean => {
@@ -123,12 +125,4 @@ const hasImportedExport = (
         importedNames.has(specifier.local.name),
     )
   );
-};
-
-export {
-  collectImportedNames,
-  getOptions,
-  hasImportedExport,
-  isBarrelFile,
-  shouldLintFile,
 };

@@ -131,7 +131,7 @@ function* getNestedTypes(
  * const exposed = hasTypeMember(type, memberSymbol, program, sourceFile);
  * ```
  */
-const hasTypeMember = (
+export const hasTypeMember = (
   type: ts.Type,
   member: ts.Symbol,
   program: ts.Program,
@@ -188,5 +188,3 @@ const hasTypeMember = (
   }
   return false;
 };
-
-export { hasTypeMember };

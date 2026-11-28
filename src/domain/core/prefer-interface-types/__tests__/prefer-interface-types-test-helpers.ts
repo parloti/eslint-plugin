@@ -88,7 +88,7 @@ interface TypeAnnotationWrapper {
  * createContext();
  * ```
  */
-const createContext = (): RuleContextState => {
+export const createContext = (): RuleContextState => {
   const reports: ReportEntry[] = [];
   const context: Rule.RuleContext = {
     id: "prefer-interface-types",
@@ -118,7 +118,7 @@ const createContext = (): RuleContextState => {
  * createTypeAnnotation();
  * ```
  */
-const createTypeAnnotation = (type: string): TypeAnnotationWrapper => ({
+export const createTypeAnnotation = (type: string): TypeAnnotationWrapper => ({
   typeAnnotation: { type },
 });
 
@@ -131,7 +131,7 @@ const createTypeAnnotation = (type: string): TypeAnnotationWrapper => ({
  * createParameter();
  * ```
  */
-const createParameter = (type: string): MockNode => ({
+export const createParameter = (type: string): MockNode => ({
   name: "value",
   type: "Identifier",
   typeAnnotation: createTypeAnnotation(type),
@@ -145,7 +145,7 @@ const createParameter = (type: string): MockNode => ({
  * createBareParameter();
  * ```
  */
-const createBareParameter = (): MockNode => ({
+export const createBareParameter = (): MockNode => ({
   name: "value",
   type: "Identifier",
 });
@@ -159,7 +159,7 @@ const createBareParameter = (): MockNode => ({
  * createParameterProperty();
  * ```
  */
-const createParameterProperty = (type: string): MockNode => ({
+export const createParameterProperty = (type: string): MockNode => ({
   parameter: createParameter(type),
   type: "TSParameterProperty",
 });
@@ -173,7 +173,7 @@ const createParameterProperty = (type: string): MockNode => ({
  * createRestParameter();
  * ```
  */
-const createRestParameter = (type: string): MockNode => ({
+export const createRestParameter = (type: string): MockNode => ({
   argument: createParameter(type),
   type: "RestElement",
 });
@@ -187,7 +187,7 @@ const createRestParameter = (type: string): MockNode => ({
  * createFunctionNode();
  * ```
  */
-const createFunctionNode = (overrides: Partial<MockNode>): MockNode => ({
+export const createFunctionNode = (overrides: Partial<MockNode>): MockNode => ({
   params: [],
   type: "FunctionDeclaration",
   ...overrides,
@@ -203,7 +203,7 @@ const createFunctionNode = (overrides: Partial<MockNode>): MockNode => ({
  * runListener(context, node);
  * ```
  */
-const runListener = (
+export const runListener = (
   context: Rule.RuleContext,
   node?: MockNode,
   listenerName: PreferInterfaceTypesListener = "FunctionDeclaration",
@@ -228,7 +228,7 @@ const runListener = (
  * const reports = runListenerCase(createFunctionNode({}));
  * ```
  */
-const runListenerCase = (
+export const runListenerCase = (
   node?: MockNode,
   listenerName: PreferInterfaceTypesListener = "FunctionDeclaration",
 ): ReportEntry[] => {
@@ -248,7 +248,9 @@ const runListenerCase = (
  * const reports = runDeferredListenerCase(createFunctionNode({}));
  * ```
  */
-const runDeferredListenerCase = (node: MockNode): DeferredReportState => {
+export const runDeferredListenerCase = (
+  node: MockNode,
+): DeferredReportState => {
   const { context, reports } = createContext();
   const listeners = preferInterfaceTypesRule.create(context);
   const listener = listeners.FunctionDeclaration as
@@ -260,17 +262,4 @@ const runDeferredListenerCase = (node: MockNode): DeferredReportState => {
   exitListener?.();
 
   return { afterExit: reports, beforeExit };
-};
-
-export {
-  createBareParameter,
-  createContext,
-  createFunctionNode,
-  createParameter,
-  createParameterProperty,
-  createRestParameter,
-  createTypeAnnotation,
-  runDeferredListenerCase,
-  runListener,
-  runListenerCase,
 };

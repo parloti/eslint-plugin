@@ -63,6 +63,29 @@ interface StripContentPrefixContext {
 }
 
 /**
+ * Builds a fixer function for the report.
+ * @param context Fixer context details.
+ * @returns Fixer function for ESLint.
+ * @example
+ * ```typescript
+ * const fixer = createFixer(context);
+ * ```
+ */
+export function createFixer(
+  context: FixerContext,
+): (fixer: Rule.RuleFixer) => Rule.Fix | undefined {
+  const { absoluteEnd, absoluteStart } = context;
+
+  return (fixer: Rule.RuleFixer): Rule.Fix | undefined => {
+    const updated = getUpdatedExampleText(context);
+
+    return updated === void 0
+      ? void 0
+      : fixer.replaceTextRange([absoluteStart, absoluteEnd], updated);
+  };
+}
+
+/**
  * Applies a language to a fence line when needed.
  * @param context Fence state and line data.
  * @returns Updated line and fence state.
@@ -140,29 +163,6 @@ function buildMissingLanguageFix(original: string): string | undefined {
   const updated = updatedLines.join(lineBreak);
 
   return updated === original ? void 0 : updated;
-}
-
-/**
- * Builds a fixer function for the report.
- * @param context Fixer context details.
- * @returns Fixer function for ESLint.
- * @example
- * ```typescript
- * const fixer = createFixer(context);
- * ```
- */
-function createFixer(
-  context: FixerContext,
-): (fixer: Rule.RuleFixer) => Rule.Fix | undefined {
-  const { absoluteEnd, absoluteStart } = context;
-
-  return (fixer: Rule.RuleFixer): Rule.Fix | undefined => {
-    const updated = getUpdatedExampleText(context);
-
-    return updated === void 0
-      ? void 0
-      : fixer.replaceTextRange([absoluteStart, absoluteEnd], updated);
-  };
 }
 
 /**
@@ -282,5 +282,3 @@ function stripContentPrefix(context: StripContentPrefixContext): string {
     ? line.slice(prefix.length)
     : line.replace(/^\s*\*\s?/u, "");
 }
-
-export { createFixer };

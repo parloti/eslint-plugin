@@ -35,7 +35,7 @@ const ruleConfig: Linter.Config[] = [
  * const result = runFix("const value = 1;");
  * ```
  */
-function runFix(code: string): ReturnType<Linter["verifyAndFix"]> {
+export function runFix(code: string): ReturnType<Linter["verifyAndFix"]> {
   return new Linter({ configType: "flat" }).verifyAndFix(
     code,
     ruleConfig,
@@ -52,7 +52,7 @@ function runFix(code: string): ReturnType<Linter["verifyAndFix"]> {
  * const result = runVerifyAndFix("const value = 1;");
  * ```
  */
-function runVerifyAndFix(code: string): RunVerifyAndFix {
+export function runVerifyAndFix(code: string): RunVerifyAndFix {
   const linter = new Linter({ configType: "flat" });
 
   return {
@@ -60,5 +60,3 @@ function runVerifyAndFix(code: string): RunVerifyAndFix {
     messages: linter.verify(code, ruleConfig, "example.ts"),
   };
 }
-
-export { runFix, runVerifyAndFix };

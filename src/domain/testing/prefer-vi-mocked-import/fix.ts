@@ -6,6 +6,27 @@ import type { RuleMatch } from "./types";
 import { buildCombinedImportFixes } from "./fix-imports";
 
 /**
+ * Builds all autofix operations for every match in a file.
+ * @param matches Autofix contexts produced by the matcher.
+ * @param fixer ESLint fixer.
+ * @returns Combined fix list.
+ * @example
+ * ```typescript
+ * const fixes = buildFixes([], {} as never);
+ * void fixes;
+ * ```
+ */
+export function buildFixes(
+  matches: RuleMatch[],
+  fixer: Rule.RuleFixer,
+): Rule.Fix[] {
+  return [
+    ...buildCombinedImportFixes(matches, fixer),
+    ...matches.flatMap((match) => buildNonImportFixes(match, fixer)),
+  ];
+}
+
+/**
  * Builds fixes that inline declaration initializers into factory properties.
  * @param match Autofix context produced by the matcher.
  * @param fixer ESLint fixer.
@@ -36,24 +57,6 @@ function buildBindingFixes(
       ),
     ];
   });
-}
-
-/**
- * Builds all autofix operations for every match in a file.
- * @param matches Autofix contexts produced by the matcher.
- * @param fixer ESLint fixer.
- * @returns Combined fix list.
- * @example
- * ```typescript
- * const fixes = buildFixes([], {} as never);
- * void fixes;
- * ```
- */
-function buildFixes(matches: RuleMatch[], fixer: Rule.RuleFixer): Rule.Fix[] {
-  return [
-    ...buildCombinedImportFixes(matches, fixer),
-    ...matches.flatMap((match) => buildNonImportFixes(match, fixer)),
-  ];
 }
 
 /**
@@ -199,5 +202,3 @@ function getUniqueStatementRanges(match: RuleMatch): Range[] {
 
   return rangeMap.values().toArray();
 }
-
-export { buildFixes };

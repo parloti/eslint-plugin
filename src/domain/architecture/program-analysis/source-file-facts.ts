@@ -40,7 +40,9 @@ const isModuleSpecifier = (node: ts.StringLiteralLike): boolean => {
  * const facts = getSourceFileFacts(sourceFile);
  * ```
  */
-const getSourceFileFacts = (sourceFile: ts.SourceFile): SourceFileFacts => {
+export const getSourceFileFacts = (
+  sourceFile: ts.SourceFile,
+): SourceFileFacts => {
   const cached = sourceFileFacts.get(sourceFile);
   if (cached !== void 0) {
     return cached;
@@ -88,7 +90,7 @@ const getSourceFileFacts = (sourceFile: ts.SourceFile): SourceFileFacts => {
  * const symbol = getSourceReferenceSymbol(program, identifier);
  * ```
  */
-const getSourceReferenceSymbol = (
+export const getSourceReferenceSymbol = (
   program: ts.Program,
   node: ts.Node,
 ): ts.Symbol | undefined => {
@@ -102,5 +104,3 @@ const getSourceReferenceSymbol = (
   }
   return symbols.get(node);
 };
-
-export { getSourceFileFacts, getSourceReferenceSymbol };

@@ -147,7 +147,7 @@ const isIndexedPublicApiMember = (
  * const exposed = isPublicApiMember(program, state, repoRoot, memberSymbol);
  * ```
  */
-const isPublicApiMember = (
+export const isPublicApiMember = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -171,7 +171,7 @@ const isPublicApiMember = (
  * const isPublic = isPublicApiHost(program, state, repoRoot, hostSymbol);
  * ```
  */
-const isPublicApiHost = (
+export const isPublicApiHost = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -182,5 +182,3 @@ const isPublicApiHost = (
     getPublicApiIndex(program, state, repoRoot).hosts,
     resolveCanonicalSymbol(hostSymbol, program.getTypeChecker()),
   );
-
-export { isPublicApiHost, isPublicApiMember };

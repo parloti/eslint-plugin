@@ -44,7 +44,7 @@ const parameterSymbols = new WeakMap<
  * const parameter = getCallParameterSymbol(declaration, index, checker);
  * ```
  */
-const getCallParameterSymbol = (
+export const getCallParameterSymbol = (
   declaration: ts.SignatureDeclaration,
   argumentIndex: number,
   checker: ts.TypeChecker,
@@ -152,7 +152,7 @@ const parameterReachesSink = (
  * const used = isParameterSerialized(declaration, symbol, checker, program, scope);
  * ```
  */
-const isParameterSerialized = (
+export const isParameterSerialized = (
   declaration: LocalFunction,
   symbol: ts.Symbol,
   checker: ts.TypeChecker,
@@ -194,7 +194,7 @@ const isParameterSerialized = (
  * const used = isParameterTransmitted(declaration, symbol, checker, scope);
  * ```
  */
-const isParameterTransmitted = (
+export const isParameterTransmitted = (
   declaration: LocalFunction,
   symbol: ts.Symbol,
   checker: ts.TypeChecker,
@@ -210,9 +210,3 @@ const isParameterTransmitted = (
     (call, parameter) =>
       isOpaqueRequestBodyHandoff(call, parameter, checker, scope),
   );
-
-export {
-  getCallParameterSymbol,
-  isParameterSerialized,
-  isParameterTransmitted,
-};

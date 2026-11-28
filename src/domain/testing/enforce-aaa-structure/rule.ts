@@ -16,7 +16,7 @@ import {
 } from "./rule-section-reporting";
 
 /** Enforces a single Arrange/Act/Assert sequence inside supported test blocks. */
-const enforceAaaStructureRule: Rule.RuleModule = {
+export const enforceAaaStructureRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     ({
       CallExpression(node): void {
@@ -89,5 +89,3 @@ const enforceAaaStructureRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { enforceAaaStructureRule };

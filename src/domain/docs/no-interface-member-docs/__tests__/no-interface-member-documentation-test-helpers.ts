@@ -3,7 +3,7 @@ import type { Rule, SourceCode } from "eslint";
 import { noInterfaceMemberDocumentationRule } from "../rule";
 
 /** Type definition for rule data. */
-type Comment = ReturnType<
+export type Comment = ReturnType<
   Rule.RuleContext["sourceCode"]["getAllComments"]
 >[number];
 
@@ -101,7 +101,7 @@ const buildRuleContext = (
  * const state = createContext("", []);
  * ```
  */
-const createContext = (
+export const createContext = (
   sourceText: string,
   comments: Comment[],
 ): RuleContextState => {
@@ -121,7 +121,10 @@ const createContext = (
  * const comment = createComment("*\n * ok\n ", "function demo() {}");
  * ```
  */
-const createComment = (commentValue: string, sourceText: string): Comment => {
+export const createComment = (
+  commentValue: string,
+  sourceText: string,
+): Comment => {
   const end = sourceText.indexOf("*/") + 2;
 
   return { range: [0, end], type: "Block", value: commentValue };
@@ -137,7 +140,7 @@ const createComment = (commentValue: string, sourceText: string): Comment => {
  * const node = createFunctionNode("function demo() {}", []);
  * ```
  */
-const createFunctionNode = (
+export const createFunctionNode = (
   sourceText: string,
   parameters: unknown[],
 ): Rule.Node =>
@@ -156,7 +159,7 @@ const createFunctionNode = (
  * const param = createParameter("TSTypeReference");
  * ```
  */
-const createParameter = (type: string): unknown => ({
+export const createParameter = (type: string): unknown => ({
   name: "context",
   type: "Identifier",
   typeAnnotation: { typeAnnotation: { type } },
@@ -171,7 +174,7 @@ const createParameter = (type: string): unknown => ({
  * runFunctionListener(context, node);
  * ```
  */
-const runFunctionListener = (
+export const runFunctionListener = (
   context: Rule.RuleContext,
   node: Rule.Node,
 ): void => {
@@ -191,7 +194,7 @@ const runFunctionListener = (
  * const text = buildSourceText("*\n * ok\n ");
  * ```
  */
-const buildSourceText = (commentValue: string): string =>
+export const buildSourceText = (commentValue: string): string =>
   [
     "/**",
     commentValue.trimEnd(),
@@ -207,7 +210,7 @@ const buildSourceText = (commentValue: string): string =>
  * const sample = createInterfaceSample();
  * ```
  */
-const createInterfaceSample = (): InterfaceSample => {
+export const createInterfaceSample = (): InterfaceSample => {
   const commentValue = [
     "*",
     " * Compute line metadata from the raw comment value.",
@@ -227,14 +230,3 @@ const createInterfaceSample = (): InterfaceSample => {
 
   return { context, node, reports, sourceText };
 };
-
-export {
-  buildSourceText,
-  createComment,
-  createContext,
-  createFunctionNode,
-  createInterfaceSample,
-  createParameter,
-  runFunctionListener,
-};
-export type { Comment };

@@ -32,7 +32,7 @@ import { visitNode } from "./analyzer.super.helpers";
  * hasAsyncLogic(statement);
  * ```
  */
-function hasAsyncLogic(statement: ESTree.Statement): boolean {
+export function hasAsyncLogic(statement: ESTree.Statement): boolean {
   let wasAsyncLogicFound = false;
   visitStatementWithoutDeferredBodies(statement, (node) => {
     if (node.type === "AwaitExpression") {
@@ -67,7 +67,7 @@ function hasAsyncLogic(statement: ESTree.Statement): boolean {
  * hasAwait(statement);
  * ```
  */
-function hasAwait(statement: ESTree.Statement): boolean {
+export function hasAwait(statement: ESTree.Statement): boolean {
   let wasAwaitFound = false;
   visitStatementWithoutDeferredBodies(statement, (node) => {
     if (node.type === "AwaitExpression") {
@@ -87,7 +87,7 @@ function hasAwait(statement: ESTree.Statement): boolean {
  * hasBlankLineBeforeComment(sourceText, comment);
  * ```
  */
-function hasBlankLineBeforeComment(
+export function hasBlankLineBeforeComment(
   sourceText: string,
   comment: SourceComment,
 ): boolean {
@@ -108,7 +108,7 @@ function hasBlankLineBeforeComment(
  * hasCapturableActResult(statement);
  * ```
  */
-function hasCapturableActResult(statement: ESTree.Statement): boolean {
+export function hasCapturableActResult(statement: ESTree.Statement): boolean {
   if (statement.type !== "ExpressionStatement") {
     return false;
   }
@@ -134,7 +134,7 @@ function hasCapturableActResult(statement: ESTree.Statement): boolean {
  * hasMutation(statement);
  * ```
  */
-function hasMutation(statement: ESTree.Statement): boolean {
+export function hasMutation(statement: ESTree.Statement): boolean {
   let wasMutationFound = false;
   visitNode(statement, (node) => {
     if (
@@ -168,7 +168,7 @@ function hasMutation(statement: ESTree.Statement): boolean {
  * isMeaningfulActStatement(statement);
  * ```
  */
-function isMeaningfulActStatement(statement: ESTree.Statement): boolean {
+export function isMeaningfulActStatement(statement: ESTree.Statement): boolean {
   const expression = getStatementExpression(statement);
   if (expression === void 0 || hasAssertion(statement)) {
     return false;
@@ -200,6 +200,34 @@ function isMeaningfulActStatement(statement: ESTree.Statement): boolean {
 }
 
 /**
+ * Checks for setup-like statements.
+ * @param statement Input statement value.
+ * @returns Return value output.
+ * @example
+ * ```typescript
+ * isSetupLikeStatement(statement);
+ * ```
+ */
+export function isSetupLikeStatement(statement: ESTree.Statement): boolean {
+  if (statement.type === "VariableDeclaration") {
+    return statement.declarations.every((declaration) => {
+      if (declaration.init === null) {
+        return true;
+      }
+      const init = unwrapExpression(declaration.init);
+      return (
+        init === void 0 ||
+        init.type === "NewExpression" ||
+        !isActionExpression(init) ||
+        isUtilityLikeExpression(init)
+      );
+    });
+  }
+  const expression = getStatementExpression(statement);
+  return expression !== void 0 && isUtilityLikeExpression(expression);
+}
+
+/**
  * Checks for rule create calls.
  * @param expression Input expression value.
  * @returns Return value output.
@@ -219,34 +247,6 @@ function isRuleCreateInvocation(
     expression.callee.property.name === "create" &&
     expression.callee.object.name.endsWith("Rule")
   );
-}
-
-/**
- * Checks for setup-like statements.
- * @param statement Input statement value.
- * @returns Return value output.
- * @example
- * ```typescript
- * isSetupLikeStatement(statement);
- * ```
- */
-function isSetupLikeStatement(statement: ESTree.Statement): boolean {
-  if (statement.type === "VariableDeclaration") {
-    return statement.declarations.every((declaration) => {
-      if (declaration.init === null) {
-        return true;
-      }
-      const init = unwrapExpression(declaration.init);
-      return (
-        init === void 0 ||
-        init.type === "NewExpression" ||
-        !isActionExpression(init) ||
-        isUtilityLikeExpression(init)
-      );
-    });
-  }
-  const expression = getStatementExpression(statement);
-  return expression !== void 0 && isUtilityLikeExpression(expression);
 }
 
 /**
@@ -274,13 +274,3 @@ function isUtilityLikeExpression(
       isUtilityNamespaceCall(unwrappedExpression))
   );
 }
-
-export {
-  hasAsyncLogic,
-  hasAwait,
-  hasBlankLineBeforeComment,
-  hasCapturableActResult,
-  hasMutation,
-  isMeaningfulActStatement,
-  isSetupLikeStatement,
-};

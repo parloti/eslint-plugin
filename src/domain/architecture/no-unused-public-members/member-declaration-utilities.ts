@@ -49,7 +49,7 @@ const HOST_KEYWORDS = /\b(?:class|interface|type|const)\b/;
  * const members = collectPublicMembers(sourceFile, checker, parserServices);
  * ```
  */
-const collectPublicMembers = (
+export const collectPublicMembers = (
   sourceFile: ts.SourceFile,
   checker: ts.TypeChecker,
   parserServices: ParserServices,
@@ -119,5 +119,3 @@ const collectPublicMembers = (
 
   return members;
 };
-
-export { collectPublicMembers };

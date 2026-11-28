@@ -19,7 +19,7 @@ import { containsSerializedMember } from "./member-usage-value-utilities";
  * const isJson = isStandardJsonStringifyCall(node, checker, program);
  * ```
  */
-const isStandardJsonStringifyCall = (
+export const isStandardJsonStringifyCall = (
   node: ts.Node,
   checker: ts.TypeChecker,
   program: ts.Program,
@@ -54,7 +54,7 @@ const isStandardJsonStringifyCall = (
  * const used = isWholeObjectRead(node, checker, member, program, scope);
  * ```
  */
-const isWholeObjectRead = (
+export const isWholeObjectRead = (
   node: ts.Node,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -91,5 +91,3 @@ const isWholeObjectRead = (
       ))
   );
 };
-
-export { isStandardJsonStringifyCall, isWholeObjectRead };

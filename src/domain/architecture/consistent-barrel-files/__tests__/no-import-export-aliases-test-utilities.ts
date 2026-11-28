@@ -39,7 +39,7 @@ const createSourceCode = (body: ESTree.Program["body"]): SourceCode =>
  * const reports = runRule(createBody());
  * ```
  */
-const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
+export const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
   const reports: RuleReport[] = [];
   const sourceCode = createSourceCode(body);
 
@@ -69,4 +69,3 @@ const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
 };
 
 /** Companion marker for test isolation. */
-export { runRule };

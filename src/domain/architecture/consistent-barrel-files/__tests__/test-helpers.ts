@@ -14,7 +14,7 @@ import { cwd } from "node:process";
  * const directory = createRepoDirectory("tmp");
  * ```
  */
-const createRepoDirectory = (root: "src" | "tmp"): string => {
+export const createRepoDirectory = (root: "src" | "tmp"): string => {
   const baseDirectory = path.join(cwd(), root);
   mkdirSync(baseDirectory, { recursive: true });
   return mkdtempSync(path.join(baseDirectory, "barrel-files-"));
@@ -29,7 +29,7 @@ const createRepoDirectory = (root: "src" | "tmp"): string => {
  * const program = createProgram([]);
  * ```
  */
-const createProgram = (body: ESTree.Program["body"]): AST.Program => ({
+export const createProgram = (body: ESTree.Program["body"]): AST.Program => ({
   body,
   comments: [],
   loc: { end: { column: 0, line: 1 }, start: { column: 0, line: 1 } },
@@ -48,7 +48,7 @@ const createProgram = (body: ESTree.Program["body"]): AST.Program => ({
  * const literal = createLiteral("./feature");
  * ```
  */
-const createLiteral = (value: string): ESTree.Literal =>
+export const createLiteral = (value: string): ESTree.Literal =>
   ({ raw: `'${value}'`, type: "Literal", value }) satisfies ESTree.Literal;
 
 /**
@@ -73,7 +73,7 @@ const createIdentifier = (name: string): ESTree.Identifier =>
  * const specifier = createExportSpecifier("feature");
  * ```
  */
-const createExportSpecifier = (
+export const createExportSpecifier = (
   localName: string,
   exportedName = localName,
 ): ESTree.ExportSpecifier =>
@@ -93,7 +93,7 @@ const createExportSpecifier = (
  * const specifier = createImportSpecifier("feature");
  * ```
  */
-const createImportSpecifier = (
+export const createImportSpecifier = (
   localName: string,
   importedName = localName,
 ): ESTree.ImportSpecifier =>
@@ -112,7 +112,7 @@ const createImportSpecifier = (
  * const specifier = createImportDefaultSpecifier("feature");
  * ```
  */
-const createImportDefaultSpecifier = (
+export const createImportDefaultSpecifier = (
   localName: string,
 ): ESTree.ImportDefaultSpecifier =>
   ({
@@ -129,7 +129,7 @@ const createImportDefaultSpecifier = (
  * const declaration = createImportDeclaration();
  * ```
  */
-const createImportDeclaration = (
+export const createImportDeclaration = (
   specifiers: ESTree.ImportDeclaration["specifiers"] = [],
 ): ESTree.ImportDeclaration =>
   ({
@@ -147,7 +147,7 @@ const createImportDeclaration = (
  * const declaration = createExportAll();
  * ```
  */
-const createExportAll = (): ESTree.ExportAllDeclaration =>
+export const createExportAll = (): ESTree.ExportAllDeclaration =>
   ({
     attributes: [],
     exported: createIdentifier("all"),
@@ -163,7 +163,7 @@ const createExportAll = (): ESTree.ExportAllDeclaration =>
  * const declaration = createExportNamedFrom();
  * ```
  */
-const createExportNamedFrom = (): ESTree.ExportNamedDeclaration =>
+export const createExportNamedFrom = (): ESTree.ExportNamedDeclaration =>
   ({
     attributes: [],
     source: createLiteral("./feature"),
@@ -179,20 +179,21 @@ const createExportNamedFrom = (): ESTree.ExportNamedDeclaration =>
  * const declaration = createExportWithDeclaration();
  * ```
  */
-const createExportWithDeclaration = (): ESTree.ExportNamedDeclaration => {
-  const declaration = {
-    declarations: [],
-    kind: "const",
-    type: "VariableDeclaration",
-  } satisfies ESTree.VariableDeclaration;
+export const createExportWithDeclaration =
+  (): ESTree.ExportNamedDeclaration => {
+    const declaration = {
+      declarations: [],
+      kind: "const",
+      type: "VariableDeclaration",
+    } satisfies ESTree.VariableDeclaration;
 
-  return {
-    attributes: [],
-    declaration,
-    specifiers: [],
-    type: "ExportNamedDeclaration",
-  } satisfies ESTree.ExportNamedDeclaration;
-};
+    return {
+      attributes: [],
+      declaration,
+      specifiers: [],
+      type: "ExportNamedDeclaration",
+    } satisfies ESTree.ExportNamedDeclaration;
+  };
 
 /**
  * Creates an exported interface declaration for tests.
@@ -202,16 +203,17 @@ const createExportWithDeclaration = (): ESTree.ExportNamedDeclaration => {
  * const declaration = createExportInterfaceDeclaration();
  * ```
  */
-const createExportInterfaceDeclaration = (): ESTree.Program["body"][number] =>
-  ({
-    declaration: {
-      body: { body: [], type: "TSInterfaceBody" },
-      id: createIdentifier("Feature"),
-      type: "TSInterfaceDeclaration",
-    },
-    specifiers: [],
-    type: "ExportNamedDeclaration",
-  }) as unknown as ESTree.Program["body"][number];
+export const createExportInterfaceDeclaration =
+  (): ESTree.Program["body"][number] =>
+    ({
+      declaration: {
+        body: { body: [], type: "TSInterfaceBody" },
+        id: createIdentifier("Feature"),
+        type: "TSInterfaceDeclaration",
+      },
+      specifiers: [],
+      type: "ExportNamedDeclaration",
+    }) as unknown as ESTree.Program["body"][number];
 
 /**
  * Creates an exported type alias declaration for tests.
@@ -221,16 +223,17 @@ const createExportInterfaceDeclaration = (): ESTree.Program["body"][number] =>
  * const declaration = createExportTypeAliasDeclaration();
  * ```
  */
-const createExportTypeAliasDeclaration = (): ESTree.Program["body"][number] =>
-  ({
-    declaration: {
-      id: createIdentifier("Feature"),
-      type: "TSTypeAliasDeclaration",
-      typeAnnotation: { type: "TSStringKeyword" },
-    },
-    specifiers: [],
-    type: "ExportNamedDeclaration",
-  }) as unknown as ESTree.Program["body"][number];
+export const createExportTypeAliasDeclaration =
+  (): ESTree.Program["body"][number] =>
+    ({
+      declaration: {
+        id: createIdentifier("Feature"),
+        type: "TSTypeAliasDeclaration",
+        typeAnnotation: { type: "TSStringKeyword" },
+      },
+      specifiers: [],
+      type: "ExportNamedDeclaration",
+    }) as unknown as ESTree.Program["body"][number];
 
 /**
  * Creates a named export without a source value.
@@ -241,7 +244,7 @@ const createExportTypeAliasDeclaration = (): ESTree.Program["body"][number] =>
  * const declaration = createExportWithoutSource();
  * ```
  */
-const createExportWithoutSource = (
+export const createExportWithoutSource = (
   specifiers: ESTree.ExportSpecifier[] = [],
 ): ESTree.ExportNamedDeclaration =>
   ({
@@ -259,7 +262,7 @@ const createExportWithoutSource = (
  * const declaration = createExportDefaultIdentifier("feature");
  * ```
  */
-const createExportDefaultIdentifier = (
+export const createExportDefaultIdentifier = (
   name: string,
 ): ESTree.ExportDefaultDeclaration =>
   ({
@@ -276,24 +279,6 @@ const createExportDefaultIdentifier = (
  * const body = createBody();
  * ```
  */
-const createBody = (
+export const createBody = (
   ...statements: ESTree.Program["body"][number][]
 ): ESTree.Program["body"] => statements;
-
-export {
-  createBody,
-  createExportAll,
-  createExportDefaultIdentifier,
-  createExportInterfaceDeclaration,
-  createExportNamedFrom,
-  createExportSpecifier,
-  createExportTypeAliasDeclaration,
-  createExportWithDeclaration,
-  createExportWithoutSource,
-  createImportDeclaration,
-  createImportDefaultSpecifier,
-  createImportSpecifier,
-  createLiteral,
-  createProgram,
-  createRepoDirectory,
-};

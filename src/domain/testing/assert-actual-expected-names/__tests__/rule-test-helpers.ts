@@ -3,6 +3,21 @@ import type * as ESTree from "estree";
 
 import type { LocatedNode, TestBlockAnalysis } from "../../aaa/types";
 
+/** Mocked AAA analysis input used to load the rule. */
+export interface LoadRuleInput {
+  /** Parsed test-block analysis. */
+  analysis: unknown;
+
+  /** Assertion identifier lookup keyed by assertion node. */
+  assertionIdentifiers: Map<unknown, AssertionIdentifier>;
+
+  /** Set of nodes treated as assertions. */
+  assertionNodes: ReadonlySet<unknown>;
+
+  /** Declared identifiers available inside Assert. */
+  declaredIdentifiers: Map<string, Rule.Node>;
+}
+
 /** Mocked AAA module shape used by the assertion-name rule tests. */
 interface AssertActualExpectedNamesAnalysisModule {
   /** Mocked analyzer result. */
@@ -51,21 +66,6 @@ interface AssertionIdentifiers {
   expected: string | undefined;
 }
 
-/** Mocked AAA analysis input used to load the rule. */
-interface LoadRuleInput {
-  /** Parsed test-block analysis. */
-  analysis: unknown;
-
-  /** Assertion identifier lookup keyed by assertion node. */
-  assertionIdentifiers: Map<unknown, AssertionIdentifier>;
-
-  /** Set of nodes treated as assertions. */
-  assertionNodes: ReadonlySet<unknown>;
-
-  /** Declared identifiers available inside Assert. */
-  declaredIdentifiers: Map<string, Rule.Node>;
-}
-
 /** Captured rule context and emitted reports. */
 interface RuleContextState {
   /** Mock ESLint rule context. */
@@ -92,7 +92,7 @@ const ruleMockState: RuleMockState = { activeLoadRuleInput: void 0 };
  * const mockedAnalysis = createAnalysisModule();
  * ```
  */
-function createAnalysisModule(): AssertActualExpectedNamesAnalysisModule {
+export function createAnalysisModule(): AssertActualExpectedNamesAnalysisModule {
   return {
     analyzeTestBlock: (): TestBlockAnalysis | undefined =>
       ruleMockState.activeLoadRuleInput?.analysis as
@@ -108,7 +108,7 @@ function createAnalysisModule(): AssertActualExpectedNamesAnalysisModule {
  * const mockedAssertions = createAssertionsModule();
  * ```
  */
-function createAssertionsModule(): AssertActualExpectedNamesAssertionsModule {
+export function createAssertionsModule(): AssertActualExpectedNamesAssertionsModule {
   return {
     getAssertDeclaredIdentifiers: (): Map<
       string,
@@ -133,6 +133,60 @@ function createAssertionsModule(): AssertActualExpectedNamesAssertionsModule {
 }
 
 /**
+ * Loads the rule with mocked AAA identifier analysis.
+ * @param input Mocked analysis state.
+ * @returns Imported rule module.
+ * @example
+ * ```typescript
+ * const ruleModule = await loadRule({ analysis: void 0, assertionIdentifiers: new Map(), assertionNodes: new Set(), declaredIdentifiers: new Map() });
+ * ```
+ */
+export async function loadRule(
+  input: LoadRuleInput,
+): Promise<AssertActualExpectedNamesModule> {
+  ruleMockState.activeLoadRuleInput = input;
+
+  return import("../rule");
+}
+
+/**
+ * Restores the mocked analysis input to an empty default fixture.
+ * @example
+ * ```typescript
+ * resetRuleMockState();
+ * ```
+ */
+export function resetRuleMockState(): void {
+  ruleMockState.activeLoadRuleInput = {
+    analysis: void 0,
+    assertionIdentifiers: new Map<unknown, AssertionIdentifier>(),
+    assertionNodes: new Set<unknown>(),
+    declaredIdentifiers: new Map<string, Rule.Node>(),
+  };
+}
+
+/**
+ * Runs the rule against one synthetic call expression.
+ * @param input Mocked analysis state.
+ * @returns Reports emitted by the rule.
+ * @example
+ * ```typescript
+ * const reports = await runRule({ analysis: void 0, assertionIdentifiers: new Map(), assertionNodes: new Set(), declaredIdentifiers: new Map() });
+ * ```
+ */
+export async function runRule(
+  input: LoadRuleInput,
+): Promise<Rule.ReportDescriptor[]> {
+  const { assertActualExpectedNamesRule } = await loadRule(input);
+  const { context, reports } = createContext();
+  const listener = assertActualExpectedNamesRule.create(context).CallExpression;
+
+  listener?.({ type: "CallExpression" } as never);
+
+  return reports;
+}
+
+/**
  * Builds a mock ESLint context that records emitted reports.
  * @returns Captured context state.
  * @example
@@ -152,64 +206,3 @@ function createContext(): RuleContextState {
     reports,
   };
 }
-
-/**
- * Loads the rule with mocked AAA identifier analysis.
- * @param input Mocked analysis state.
- * @returns Imported rule module.
- * @example
- * ```typescript
- * const ruleModule = await loadRule({ analysis: void 0, assertionIdentifiers: new Map(), assertionNodes: new Set(), declaredIdentifiers: new Map() });
- * ```
- */
-async function loadRule(
-  input: LoadRuleInput,
-): Promise<AssertActualExpectedNamesModule> {
-  ruleMockState.activeLoadRuleInput = input;
-
-  return import("../rule");
-}
-
-/**
- * Restores the mocked analysis input to an empty default fixture.
- * @example
- * ```typescript
- * resetRuleMockState();
- * ```
- */
-function resetRuleMockState(): void {
-  ruleMockState.activeLoadRuleInput = {
-    analysis: void 0,
-    assertionIdentifiers: new Map<unknown, AssertionIdentifier>(),
-    assertionNodes: new Set<unknown>(),
-    declaredIdentifiers: new Map<string, Rule.Node>(),
-  };
-}
-
-/**
- * Runs the rule against one synthetic call expression.
- * @param input Mocked analysis state.
- * @returns Reports emitted by the rule.
- * @example
- * ```typescript
- * const reports = await runRule({ analysis: void 0, assertionIdentifiers: new Map(), assertionNodes: new Set(), declaredIdentifiers: new Map() });
- * ```
- */
-async function runRule(input: LoadRuleInput): Promise<Rule.ReportDescriptor[]> {
-  const { assertActualExpectedNamesRule } = await loadRule(input);
-  const { context, reports } = createContext();
-  const listener = assertActualExpectedNamesRule.create(context).CallExpression;
-
-  listener?.({ type: "CallExpression" } as never);
-
-  return reports;
-}
-
-export type { LoadRuleInput };
-export {
-  createAnalysisModule,
-  createAssertionsModule,
-  loadRule,
-  resetRuleMockState,
-  runRule,
-};

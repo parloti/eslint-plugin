@@ -25,6 +25,77 @@ const namedDeclarationTypes = new Set<string>([
 ]);
 
 /**
+ * Collects declarations from every lexical scope in a source file.
+ * @param scopeManager Parser scope information.
+ * @returns Names that could capture a generated type reference.
+ * @example
+ * ```typescript
+ * const names = collectScopeNames(sourceCode.scopeManager);
+ * ```
+ */
+export function collectScopeNames(
+  scopeManager: ScopeManager | undefined,
+): Set<string> {
+  const names = new Set<string>();
+  const scopes = scopeManager?.scopes ?? [];
+
+  for (const scope of scopes) {
+    const variables = scope.variables ?? [];
+
+    for (const variable of variables) {
+      if (typeof variable.name === "string") {
+        names.add(variable.name);
+      }
+    }
+  }
+
+  return names;
+}
+
+/**
+ * Collects all import, value, and type names declared at module scope.
+ * @param statements Program statements to inspect.
+ * @returns Names already declared at module scope.
+ * @example
+ * ```typescript
+ * const names = collectTopLevelNames(program.body);
+ * ```
+ */
+export function collectTopLevelNames(
+  statements: readonly unknown[],
+): Set<string> {
+  const names = new Set<string>();
+
+  for (const statement of statements as TSESTree.ProgramStatement[]) {
+    if (statement.type === AST_NODE_TYPES.ImportDeclaration) {
+      for (const specifier of statement.specifiers) {
+        names.add(specifier.local.name);
+      }
+      continue;
+    }
+
+    if (
+      statement.type === AST_NODE_TYPES.ExportNamedDeclaration ||
+      statement.type === AST_NODE_TYPES.ExportDefaultDeclaration
+    ) {
+      if (
+        statement.declaration !== null &&
+        isNamedDeclaration(statement.declaration)
+      ) {
+        collectDeclarationNames(statement.declaration, names);
+      }
+      continue;
+    }
+
+    if (isNamedDeclaration(statement)) {
+      collectDeclarationNames(statement, names);
+    }
+  }
+
+  return names;
+}
+
+/**
  * Adds names introduced by one supported top-level declaration.
  * @param declaration Top-level declaration to inspect.
  * @param names Mutable output set.
@@ -100,75 +171,6 @@ function collectPatternNames(pattern: TSESTree.Node, names: Set<string>): void {
 }
 
 /**
- * Collects declarations from every lexical scope in a source file.
- * @param scopeManager Parser scope information.
- * @returns Names that could capture a generated type reference.
- * @example
- * ```typescript
- * const names = collectScopeNames(sourceCode.scopeManager);
- * ```
- */
-function collectScopeNames(
-  scopeManager: ScopeManager | undefined,
-): Set<string> {
-  const names = new Set<string>();
-  const scopes = scopeManager?.scopes ?? [];
-
-  for (const scope of scopes) {
-    const variables = scope.variables ?? [];
-
-    for (const variable of variables) {
-      if (typeof variable.name === "string") {
-        names.add(variable.name);
-      }
-    }
-  }
-
-  return names;
-}
-
-/**
- * Collects all import, value, and type names declared at module scope.
- * @param statements Program statements to inspect.
- * @returns Names already declared at module scope.
- * @example
- * ```typescript
- * const names = collectTopLevelNames(program.body);
- * ```
- */
-function collectTopLevelNames(statements: readonly unknown[]): Set<string> {
-  const names = new Set<string>();
-
-  for (const statement of statements as TSESTree.ProgramStatement[]) {
-    if (statement.type === AST_NODE_TYPES.ImportDeclaration) {
-      for (const specifier of statement.specifiers) {
-        names.add(specifier.local.name);
-      }
-      continue;
-    }
-
-    if (
-      statement.type === AST_NODE_TYPES.ExportNamedDeclaration ||
-      statement.type === AST_NODE_TYPES.ExportDefaultDeclaration
-    ) {
-      if (
-        statement.declaration !== null &&
-        isNamedDeclaration(statement.declaration)
-      ) {
-        collectDeclarationNames(statement.declaration, names);
-      }
-      continue;
-    }
-
-    if (isNamedDeclaration(statement)) {
-      collectDeclarationNames(statement, names);
-    }
-  }
-
-  return names;
-}
-
-/**
  * Checks whether a program statement contains a supported declaration.
  * @param node Program node to inspect.
  * @returns Whether the node is a supported declaration.
@@ -180,5 +182,3 @@ function collectTopLevelNames(statements: readonly unknown[]): Set<string> {
 function isNamedDeclaration(node: TSESTree.Node): node is NamedDeclaration {
   return namedDeclarationTypes.has(node.type);
 }
-
-export { collectScopeNames, collectTopLevelNames };

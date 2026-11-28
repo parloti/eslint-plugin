@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 
 /** Type definition for rule data. */
-type Comment = ReturnType<
+export type Comment = ReturnType<
   Rule.RuleContext["sourceCode"]["getAllComments"]
 >[number];
 
@@ -94,7 +94,7 @@ const collapseContent = (lines: string[]): string =>
  * getCollapsedContent();
  * ```
  */
-const getCollapsedContent = (comment: Comment): string | undefined => {
+export const getCollapsedContent = (comment: Comment): string | undefined => {
   const contentLines = getContentLines(comment.value);
 
   if (shouldSkipContent(contentLines)) {
@@ -103,6 +103,3 @@ const getCollapsedContent = (comment: Comment): string | undefined => {
 
   return contentLines.length === 1 ? collapseContent(contentLines) : void 0;
 };
-
-export { getCollapsedContent };
-export type { Comment };

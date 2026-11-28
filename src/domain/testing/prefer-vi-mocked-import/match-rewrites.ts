@@ -6,28 +6,6 @@ import { hasRange } from "./match-helpers";
 import { walkNode } from "./match-walk";
 
 /**
- * Adds declaration identifier range to the allowed set.
- * @param allowedRanges Allowed range set.
- * @param declaration Declaration to include.
- * @example
- * ```typescript
- * const allowed = new Set<string>();
- * addDeclarationIdRange(allowed, void 0);
- * ```
- */
-function addDeclarationIdRange(
-  allowedRanges: Set<string>,
-  declaration: Declaration | undefined,
-): void {
-  if (declaration === void 0) {
-    return;
-  }
-
-  const rangeKey = `${declaration.declarationIdRange[0].toFixed(0)}:${declaration.declarationIdRange[1].toFixed(0)}`;
-  allowedRanges.add(rangeKey);
-}
-
-/**
  * Returns false if a binding local is used outside allowed rewrite sites.
  * @param program Program node containing mock usage.
  * @param allowedIdentifierRanges Identifier ranges that are safe to rewrite.
@@ -39,7 +17,7 @@ function addDeclarationIdRange(
  * void safe;
  * ```
  */
-function areLocalsSafeToInline(
+export function areLocalsSafeToInline(
   program: ESTree.Program,
   allowedIdentifierRanges: Set<string>,
   localNames: Set<string>,
@@ -75,7 +53,7 @@ function areLocalsSafeToInline(
  * void ranges;
  * ```
  */
-function buildAllowedRanges(
+export function buildAllowedRanges(
   bindings: Binding[],
   declarations: Map<string, Declaration>,
   rewrites: MemberRewrite[],
@@ -110,7 +88,7 @@ function buildAllowedRanges(
  * void rewrites;
  * ```
  */
-function collectMemberRewrites(
+export function collectMemberRewrites(
   program: ESTree.Program,
   localToExported: Map<string, string>,
 ): MemberRewrite[] {
@@ -123,6 +101,28 @@ function collectMemberRewrites(
   });
 
   return rewrites;
+}
+
+/**
+ * Adds declaration identifier range to the allowed set.
+ * @param allowedRanges Allowed range set.
+ * @param declaration Declaration to include.
+ * @example
+ * ```typescript
+ * const allowed = new Set<string>();
+ * addDeclarationIdRange(allowed, void 0);
+ * ```
+ */
+function addDeclarationIdRange(
+  allowedRanges: Set<string>,
+  declaration: Declaration | undefined,
+): void {
+  if (declaration === void 0) {
+    return;
+  }
+
+  const rangeKey = `${declaration.declarationIdRange[0].toFixed(0)}:${declaration.declarationIdRange[1].toFixed(0)}`;
+  allowedRanges.add(rangeKey);
 }
 
 /**
@@ -159,5 +159,3 @@ function toMemberRewrite(
     ? void 0
     : { exportedName, localObjectRange: object.range };
 }
-
-export { areLocalsSafeToInline, buildAllowedRanges, collectMemberRewrites };

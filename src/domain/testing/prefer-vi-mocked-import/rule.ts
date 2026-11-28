@@ -4,7 +4,7 @@ import { buildFixes } from "./fix";
 import { collectMatches } from "./match";
 
 /** Enforce inline `vi.fn()` mocks inside `vi.mock`/`vi.doMock` factories. */
-const preferViMockedImportRule: Rule.RuleModule = {
+export const preferViMockedImportRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     ({
       Program: (): void => {
@@ -51,5 +51,3 @@ const preferViMockedImportRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { preferViMockedImportRule };

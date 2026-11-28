@@ -32,7 +32,7 @@ const loopParentTypes = new Set([
  * const sourceCode = getSourceCode(context);
  * ```
  */
-const getSourceCode = (context: Rule.RuleContext): SourceCodeAccess =>
+export const getSourceCode = (context: Rule.RuleContext): SourceCodeAccess =>
   context.sourceCode as unknown as SourceCodeAccess;
 
 /**
@@ -44,7 +44,7 @@ const getSourceCode = (context: Rule.RuleContext): SourceCodeAccess =>
  * const sourceText = getSourceText(sourceCode);
  * ```
  */
-const getSourceText = (sourceCode: SourceCodeAccess): string =>
+export const getSourceText = (sourceCode: SourceCodeAccess): string =>
   typeof sourceCode.text === "string" ? sourceCode.text : sourceCode.getText();
 
 /**
@@ -191,7 +191,7 @@ const hasSeparatorComment = (
  * const ranged = getRangedDeclarations(node.declarations ?? []);
  * ```
  */
-const getRangedDeclarations = (
+export const getRangedDeclarations = (
   declarations: readonly VariableDeclaratorNode[],
 ): readonly RangedVariableDeclaratorNode[] | undefined => {
   const rangedDeclarations: RangedVariableDeclaratorNode[] = [];
@@ -218,7 +218,7 @@ const getRangedDeclarations = (
  * const fixable = canFix(node, declarations, sourceText);
  * ```
  */
-const canFix = (
+export const canFix = (
   node: VariableDeclarationNode,
   declarations: readonly VariableDeclaratorNode[],
   sourceText: string,
@@ -247,7 +247,7 @@ const canFix = (
  * const replacement = buildReplacement(node, declarations, sourceCode);
  * ```
  */
-const buildReplacement = (
+export const buildReplacement = (
   node: FixableVariableDeclarationNode,
   declarations: readonly RangedVariableDeclaratorNode[],
   sourceCode: SourceCodeAccess,
@@ -259,12 +259,4 @@ const buildReplacement = (
   return declarations
     .map((declaration) => `${node.kind} ${sourceCode.getText(declaration)};`)
     .join(`${lineSeparator}${indent}`);
-};
-
-export {
-  buildReplacement,
-  canFix,
-  getRangedDeclarations,
-  getSourceCode,
-  getSourceText,
 };

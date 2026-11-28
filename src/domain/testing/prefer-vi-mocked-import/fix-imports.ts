@@ -27,6 +27,31 @@ interface InsertGroup {
 }
 
 /**
+ * Builds shared import fixes for every file match.
+ * @param matches Autofix contexts produced by the matcher.
+ * @param fixer ESLint fixer.
+ * @returns Import fixes de-duplicated by module and insertion site.
+ * @example
+ * ```typescript
+ * const fixes = buildCombinedImportFixes([], {} as never);
+ * void fixes;
+ * ```
+ */
+export function buildCombinedImportFixes(
+  matches: RuleMatch[],
+  fixer: Rule.RuleFixer,
+): Rule.Fix[] {
+  const newline = matches[0]?.newline ?? "\n";
+  const combinedPlans = combineImportPlans(matches);
+  const insertGroups = collectInsertGroups(combinedPlans);
+
+  return [
+    ...buildCombinedUpdateFixes(combinedPlans, fixer),
+    ...buildInsertGroupFixes(insertGroups, fixer, newline),
+  ];
+}
+
+/**
  * Adds one import statement to its insertion group.
  * @param insertGroups Import statements grouped by insertion point.
  * @param plan Combined import plan for one module.
@@ -55,31 +80,6 @@ function addInsertStatement(
   );
   group.statements.sort((left, right) => left.localeCompare(right));
   insertGroups.set(key, group);
-}
-
-/**
- * Builds shared import fixes for every file match.
- * @param matches Autofix contexts produced by the matcher.
- * @param fixer ESLint fixer.
- * @returns Import fixes de-duplicated by module and insertion site.
- * @example
- * ```typescript
- * const fixes = buildCombinedImportFixes([], {} as never);
- * void fixes;
- * ```
- */
-function buildCombinedImportFixes(
-  matches: RuleMatch[],
-  fixer: Rule.RuleFixer,
-): Rule.Fix[] {
-  const newline = matches[0]?.newline ?? "\n";
-  const combinedPlans = combineImportPlans(matches);
-  const insertGroups = collectInsertGroups(combinedPlans);
-
-  return [
-    ...buildCombinedUpdateFixes(combinedPlans, fixer),
-    ...buildInsertGroupFixes(insertGroups, fixer, newline),
-  ];
 }
 
 /**
@@ -296,5 +296,3 @@ function mergeImportPlanUpdate(
     combinedPlan.update = match.importPlan.update;
   }
 }
-
-export { buildCombinedImportFixes };

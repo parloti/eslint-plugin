@@ -29,6 +29,69 @@ interface FenceLineInfo {
 }
 
 /**
+ * Parses a fence line for its leading prefix and language.
+ * @param line Fence line to parse.
+ * @returns Parsed fence info when matched.
+ * @example
+ * ```typescript
+ * const info = parseFenceLine(" * ```typescript");
+ * ```
+ */
+export function parseFenceLine(line: string): FenceLineInfo | undefined {
+  const fenceMatch = /^(?<leading>\s*\*?\s*)```(?<lang>[^\s`]+)?[ \t]*$/u.exec(
+    line,
+  );
+
+  if (fenceMatch === null) {
+    return void 0;
+  }
+
+  const groups = fenceMatch.groups ?? {};
+  const leading =
+    typeof groups["leading"] === "string" ? groups["leading"] : "";
+  const language = typeof groups["lang"] === "string" ? groups["lang"] : "";
+
+  return { language, leading };
+}
+
+/**
+ * Removes fenced blocks that contain no content.
+ * @param original Original comment text.
+ * @returns Updated comment text when a fence is removed.
+ * @example
+ * ```typescript
+ * const updated = removeEmptyFences("* ```typescript\n* ```\n* ok");
+ * ```
+ */
+export function removeEmptyFences(original: string): string | undefined {
+  const lineBreak = original.includes("\r\n") ? "\r\n" : "\n";
+  const lines = original.split(/\r?\n/u);
+  const initialState: EmptyFenceState = {
+    currentFence: [],
+    hasFenceContent: false,
+    hasNonEmptyFence: false,
+    inFence: false,
+    output: [],
+    removed: false,
+  };
+  let state = initialState;
+
+  for (const line of lines) {
+    const fenceInfo = parseFenceLine(line);
+    state =
+      fenceInfo === void 0
+        ? updateContentState(state, line)
+        : updateFenceState(state, line);
+  }
+
+  const finalState = finalizeFenceState(state);
+
+  return finalState.removed && finalState.hasNonEmptyFence
+    ? finalState.output.join(lineBreak)
+    : void 0;
+}
+
+/**
  * Closes a fence and updates the state.
  * @param state Current fence state.
  * @param line Fence line being processed.
@@ -114,69 +177,6 @@ function openFence(state: EmptyFenceState, line: string): EmptyFenceState {
 }
 
 /**
- * Parses a fence line for its leading prefix and language.
- * @param line Fence line to parse.
- * @returns Parsed fence info when matched.
- * @example
- * ```typescript
- * const info = parseFenceLine(" * ```typescript");
- * ```
- */
-function parseFenceLine(line: string): FenceLineInfo | undefined {
-  const fenceMatch = /^(?<leading>\s*\*?\s*)```(?<lang>[^\s`]+)?[ \t]*$/u.exec(
-    line,
-  );
-
-  if (fenceMatch === null) {
-    return void 0;
-  }
-
-  const groups = fenceMatch.groups ?? {};
-  const leading =
-    typeof groups["leading"] === "string" ? groups["leading"] : "";
-  const language = typeof groups["lang"] === "string" ? groups["lang"] : "";
-
-  return { language, leading };
-}
-
-/**
- * Removes fenced blocks that contain no content.
- * @param original Original comment text.
- * @returns Updated comment text when a fence is removed.
- * @example
- * ```typescript
- * const updated = removeEmptyFences("* ```typescript\n* ```\n* ok");
- * ```
- */
-function removeEmptyFences(original: string): string | undefined {
-  const lineBreak = original.includes("\r\n") ? "\r\n" : "\n";
-  const lines = original.split(/\r?\n/u);
-  const initialState: EmptyFenceState = {
-    currentFence: [],
-    hasFenceContent: false,
-    hasNonEmptyFence: false,
-    inFence: false,
-    output: [],
-    removed: false,
-  };
-  let state = initialState;
-
-  for (const line of lines) {
-    const fenceInfo = parseFenceLine(line);
-    state =
-      fenceInfo === void 0
-        ? updateContentState(state, line)
-        : updateFenceState(state, line);
-  }
-
-  const finalState = finalizeFenceState(state);
-
-  return finalState.removed && finalState.hasNonEmptyFence
-    ? finalState.output.join(lineBreak)
-    : void 0;
-}
-
-/**
  * Updates the state with a non-fence line.
  * @param state Current fence state.
  * @param line Line being processed.
@@ -217,5 +217,3 @@ function updateFenceState(
 ): EmptyFenceState {
   return state.inFence ? closeFence(state, line) : openFence(state, line);
 }
-
-export { parseFenceLine, removeEmptyFences };

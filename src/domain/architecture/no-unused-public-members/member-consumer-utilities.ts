@@ -18,7 +18,7 @@ import { isSupportedMember } from "./member-host-utilities";
  * const consumers = index.getConsumers("value");
  * ```
  */
-const buildMemberConsumerIndex = (
+export const buildMemberConsumerIndex = (
   program: ts.Program,
   sourceFiles: Iterable<ts.SourceFile>,
 ) => {
@@ -73,5 +73,3 @@ const buildMemberConsumerIndex = (
     memberNames: new Set(declarations.keys()),
   };
 };
-
-export { buildMemberConsumerIndex };

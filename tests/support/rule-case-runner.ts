@@ -4,7 +4,7 @@ import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 
 /** One end-to-end rule case executed through the flat-config linter. */
-interface EndToEndRuleCase {
+export interface EndToEndRuleCase {
   /** Source code under test. */
   code: string;
 
@@ -21,6 +21,18 @@ interface EndToEndRuleCase {
   options?: unknown[];
 
   /** Expected autofix output when the rule supplies fixes. */
+  output?: string;
+}
+
+/** Result returned after running one rule case. */
+export interface RuleCaseRunResult {
+  /** Full diagnostics emitted by the lint run. */
+  diagnostics: RuleCaseDiagnostic[];
+
+  /** Message ids emitted by the rule. */
+  messageIds: (string | undefined)[];
+
+  /** Fixed output when the rule case requested an autofix run. */
   output?: string;
 }
 
@@ -43,18 +55,6 @@ interface RuleCaseDiagnostic {
 
   /** ESTree node type reported by ESLint for this finding. */
   nodeType: string | undefined;
-}
-
-/** Result returned after running one rule case. */
-interface RuleCaseRunResult {
-  /** Full diagnostics emitted by the lint run. */
-  diagnostics: RuleCaseDiagnostic[];
-
-  /** Message ids emitted by the rule. */
-  messageIds: (string | undefined)[];
-
-  /** Fixed output when the rule case requested an autofix run. */
-  output?: string;
 }
 
 /** One expected rule message identified by its message id. */
@@ -136,7 +136,7 @@ const toRuleCaseDiagnostic = (
  * void result;
  * ```
  */
-const runRuleCase = (
+export const runRuleCase = (
   ruleName: string,
   rule: Rule.RuleModule,
   testCase: EndToEndRuleCase,
@@ -159,6 +159,3 @@ const runRuleCase = (
 
   return { diagnostics, messageIds, ...(output !== void 0 && { output }) };
 };
-
-export { runRuleCase };
-export type { EndToEndRuleCase, RuleCaseRunResult };

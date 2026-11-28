@@ -84,7 +84,7 @@ const createClassConsumerFixtureFiles = (
 });
 
 /** Relative file contents composing the mixed consumer fixture project. */
-const MIXED_CONSUMER_FIXTURE_FILES = {
+export const MIXED_CONSUMER_FIXTURE_FILES = {
   "src/consumer.ts": [
     "import { feature } from './feature';",
     "void feature.id;",
@@ -103,7 +103,7 @@ const MIXED_CONSUMER_FIXTURE_FILES = {
 };
 
 /** Exported value element describing the `feature` fixture export. */
-const EXPORTED_FEATURE_VALUE_ELEMENT: ExportedElement = {
+export const EXPORTED_FEATURE_VALUE_ELEMENT: ExportedElement = {
   exportedName: "feature",
   exportKind: "value",
   node: { type: "ExportNamedDeclaration" } as never,
@@ -124,7 +124,7 @@ const EXPORTED_ALIAS_TYPE_ELEMENT: ExportedElement = {
  * const usages = collectValueFixtureUsages();
  * ```
  */
-const collectValueFixtureUsages = () =>
+export const collectValueFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-exports-",
     VALUE_FIXTURE_FILES,
@@ -151,7 +151,7 @@ const collectValueFixtureUsages = () =>
  * const usages = collectTypeFixtureUsages();
  * ```
  */
-const collectTypeFixtureUsages = () =>
+export const collectTypeFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-types-",
     TYPE_FIXTURE_FILES,
@@ -178,7 +178,7 @@ const collectTypeFixtureUsages = () =>
  * const usages = collectTypeofValueFixtureUsages();
  * ```
  */
-const collectTypeofValueFixtureUsages = () =>
+export const collectTypeofValueFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-typeof-",
     TYPEOF_FIXTURE_FILES,
@@ -201,7 +201,7 @@ const collectTypeofValueFixtureUsages = () =>
  * const usages = collectShorthandPropertyFixtureUsages();
  * ```
  */
-const collectShorthandPropertyFixtureUsages = () =>
+export const collectShorthandPropertyFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-shorthand-",
     SHORTHAND_FIXTURE_FILES,
@@ -229,7 +229,7 @@ const collectShorthandPropertyFixtureUsages = () =>
  * const usages = collectClassConsumerFixtureUsages("export class Child extends Base {}");
  * ```
  */
-const collectClassConsumerFixtureUsages = (
+export const collectClassConsumerFixtureUsages = (
   consumerSource: string,
   baseSource?: string,
 ) =>
@@ -249,13 +249,3 @@ const collectClassConsumerFixtureUsages = (
         },
       ),
   );
-
-export {
-  collectClassConsumerFixtureUsages,
-  collectShorthandPropertyFixtureUsages,
-  collectTypeFixtureUsages,
-  collectTypeofValueFixtureUsages,
-  collectValueFixtureUsages,
-  EXPORTED_FEATURE_VALUE_ELEMENT,
-  MIXED_CONSUMER_FIXTURE_FILES,
-};

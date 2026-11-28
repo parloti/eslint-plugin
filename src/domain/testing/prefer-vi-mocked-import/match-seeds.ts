@@ -7,7 +7,7 @@ import {
 } from "./match-helpers";
 
 /** Type definition for rule data. */
-interface MatchSeed {
+export interface MatchSeed {
   /** Returned object expression from the mock factory. */
   factoryObject: ESTree.ObjectExpression;
 
@@ -34,7 +34,7 @@ interface MatchSeed {
  * void seeds;
  * ```
  */
-function collectSeeds(program: ESTree.Program): MatchSeed[] {
+export function collectSeeds(program: ESTree.Program): MatchSeed[] {
   if (!Array.isArray(program.body)) {
     return [];
   }
@@ -146,6 +146,3 @@ function getMockCallExpression(
     ? expression
     : void 0;
 }
-
-export type { MatchSeed };
-export { collectSeeds };

@@ -81,7 +81,7 @@ const createTypedRuleEslint = (
  * const lintFixture = createFixtureLintRunner(fixtureManager);
  * ```
  */
-const createFixtureLintRunner =
+export const createFixtureLintRunner =
   (fixtureManager: TemporaryFixtureManager) =>
   async (run: NoUnusedPublicMembersFixtureRun): Promise<string[]> => {
     const fixtureSet = fixtureManager.createFixtureSet(
@@ -103,5 +103,3 @@ const createFixtureLintRunner =
     ]);
     return (result?.messages ?? []).map((message) => message.messageId ?? "");
   };
-
-export { createFixtureLintRunner };

@@ -14,7 +14,7 @@ import type { ExportKind } from "./types";
  * const program = getTypeScriptProgram(context);
  * ```
  */
-const getTypeScriptProgram = (
+export const getTypeScriptProgram = (
   context: Rule.RuleContext,
 ): ts.Program | undefined => {
   try {
@@ -115,7 +115,7 @@ type UsagePosition = "any" | ExportKind;
  * const position = resolveUsagePosition("value", classSymbol);
  * ```
  */
-const resolveUsagePosition = (
+export const resolveUsagePosition = (
   exportKind: ExportKind,
   symbol: ts.Symbol,
 ): UsagePosition => {
@@ -134,7 +134,7 @@ const resolveUsagePosition = (
  * const position = getConcreteUsagePosition(identifier);
  * ```
  */
-const getConcreteUsagePosition = (
+export const getConcreteUsagePosition = (
   identifier: ts.Identifier,
 ): ExportKind | undefined =>
   isDeclarationOnlyIdentifier(identifier)
@@ -142,5 +142,3 @@ const getConcreteUsagePosition = (
     : isTypePositionIdentifier(identifier)
       ? "type"
       : "value";
-
-export { getConcreteUsagePosition, getTypeScriptProgram, resolveUsagePosition };

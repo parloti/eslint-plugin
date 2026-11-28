@@ -78,6 +78,33 @@ interface ReportLocation {
 }
 
 /**
+ * Reports a single example when it violates the rule.
+ * @param context Report details for this example.
+ * @example
+ * ```typescript
+ * reportExample(context);
+ * ```
+ */
+export function reportExample(context: ReportExampleContext): void {
+  const { comment, context: ruleContext, example, hasOtherExamples } = context;
+  const problem = checkExampleContent(example.content);
+
+  if (problem === void 0) {
+    return;
+  }
+
+  const descriptor = buildReportDescriptor({
+    comment,
+    example,
+    hasOtherExamples,
+    problem,
+    sourceCode: ruleContext.sourceCode,
+  });
+
+  ruleContext.report(descriptor);
+}
+
+/**
  * Build a report descriptor for a single example problem.
  * @param context Input context value.
  * @returns Return value output.
@@ -243,32 +270,3 @@ function getSuggestionMessageId(problem: Problem): string {
     }
   }
 }
-
-/**
- * Reports a single example when it violates the rule.
- * @param context Report details for this example.
- * @example
- * ```typescript
- * reportExample(context);
- * ```
- */
-function reportExample(context: ReportExampleContext): void {
-  const { comment, context: ruleContext, example, hasOtherExamples } = context;
-  const problem = checkExampleContent(example.content);
-
-  if (problem === void 0) {
-    return;
-  }
-
-  const descriptor = buildReportDescriptor({
-    comment,
-    example,
-    hasOtherExamples,
-    problem,
-    sourceCode: ruleContext.sourceCode,
-  });
-
-  ruleContext.report(descriptor);
-}
-
-export { reportExample };

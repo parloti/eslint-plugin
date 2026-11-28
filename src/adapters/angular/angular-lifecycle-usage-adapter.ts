@@ -29,7 +29,7 @@ const ANGULAR_LIFECYCLE_HOOKS: ReadonlyMap<string, readonly string[]> = new Map<
  * const used = angularLifecycleUsageAdapter(sourceFile, checker, member);
  * ```
  */
-const angularLifecycleUsageAdapter: MemberUsageAdapter = (
+export const angularLifecycleUsageAdapter: MemberUsageAdapter = (
   sourceFile,
   checker,
   member,
@@ -136,5 +136,3 @@ const getAngularCoreImportName = (
 
   return undefined;
 };
-
-export { angularLifecycleUsageAdapter };

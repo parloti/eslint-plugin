@@ -75,7 +75,7 @@ const findClosestComment = (
  * const comment = getJsdocComment(sourceCode, node);
  * ```
  */
-const getJsdocComment = (
+export const getJsdocComment = (
   sourceCode: Rule.RuleContext["sourceCode"],
   node: Rule.Node,
 ): Comment | undefined => {
@@ -113,7 +113,7 @@ const getJsdocComment = (
  * const text = getCommentText(sourceCode, comment);
  * ```
  */
-const getCommentText = (
+export const getCommentText = (
   sourceCode: Rule.RuleContext["sourceCode"],
   comment: Comment,
 ): string => {
@@ -124,5 +124,3 @@ const getCommentText = (
     ? sourceCode.text.slice(start, end)
     : "";
 };
-
-export { getCommentText, getJsdocComment };

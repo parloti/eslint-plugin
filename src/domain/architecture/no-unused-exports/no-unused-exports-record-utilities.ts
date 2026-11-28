@@ -7,7 +7,9 @@
  * const record = asRecord({ type: "Identifier" });
  * ```
  */
-const asRecord = (value: unknown): Record<string, unknown> | undefined =>
+export const asRecord = (
+  value: unknown,
+): Record<string, unknown> | undefined =>
   value !== null && typeof value === "object"
     ? (value as Record<string, unknown>)
     : void 0;
@@ -22,7 +24,7 @@ const asRecord = (value: unknown): Record<string, unknown> | undefined =>
  * const items = readArrayProperty({ elements: [1, 2] }, "elements");
  * ```
  */
-const readArrayProperty = (
+export const readArrayProperty = (
   value: unknown,
   key: string,
 ): undefined | unknown[] => {
@@ -41,7 +43,7 @@ const readArrayProperty = (
  * const name = readStringProperty({ name: "feature" }, "name");
  * ```
  */
-const readStringProperty = (
+export const readStringProperty = (
   value: unknown,
   key: string,
 ): string | undefined => {
@@ -49,5 +51,3 @@ const readStringProperty = (
   const property = record?.[key];
   return typeof property === "string" ? property : void 0;
 };
-
-export { asRecord, readArrayProperty, readStringProperty };

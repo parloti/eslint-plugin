@@ -213,7 +213,7 @@ const buildListenerForFile = (
  * const rule = barrelFilesExportsOnlyRule;
  * ```
  */
-const barrelFilesExportsOnlyRule: Rule.RuleModule = {
+export const barrelFilesExportsOnlyRule: Rule.RuleModule = {
   /**
    * Creates listeners for the current lint context.
    * @param context ESLint rule context.
@@ -261,5 +261,3 @@ const barrelFilesExportsOnlyRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { barrelFilesExportsOnlyRule };

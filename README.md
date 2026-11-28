@@ -92,6 +92,7 @@ void codeperfectPlugin.rules["prefer-interface-types"];
 - [`codeperfect/no-unused-exports`](docs/rules/no-unused-exports.md) — Disallow exports unused or consumed only by tests. Avoid exporting internal helpers for testing; test through the public API or extract to a dedicated module.
 - [`codeperfect/no-unused-public-members`](docs/rules/no-unused-public-members.md) — Disallow public members unused by production code. Test through public methods, extract to a separate service/helper, or make members private.
 - `codeperfect/no-useless-delegation`
+- `codeperfect/prefer-inline-exports`
 - `codeperfect/prefer-interface-types`
 - `codeperfect/prefer-vi-mocked-import`
 - `codeperfect/require-act-result-capture`

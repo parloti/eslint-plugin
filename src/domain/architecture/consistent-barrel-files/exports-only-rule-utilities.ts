@@ -23,7 +23,7 @@ interface ExportSourceCandidate {
  * const parserServices = getTypeScriptParserServices(context);
  * ```
  */
-const getTypeScriptParserServices = (
+export const getTypeScriptParserServices = (
   context: Rule.RuleContext,
 ): ParserServicesWithTypeInformation | undefined => {
   try {
@@ -69,7 +69,7 @@ const getCompilerOptionsFromConfig = (
  * const options = getCompilerOptions(filename, parserServices);
  * ```
  */
-const getCompilerOptions = (
+export const getCompilerOptions = (
   filename: string,
   parserServices: ParserServicesWithTypeInformation | undefined,
 ): ts.CompilerOptions | undefined =>
@@ -181,7 +181,7 @@ const isSameOrDescendantTarget = (
  * const valid = hasLocalExportTarget(statement, filename, parserServices, compilerOptions);
  * ```
  */
-const hasLocalExportTarget = (
+export const hasLocalExportTarget = (
   statement: AST.Program["body"][number],
   filename: string,
   parserServices: ParserServicesWithTypeInformation | undefined,
@@ -208,10 +208,4 @@ const hasLocalExportTarget = (
   );
 
   return target !== void 0 && isSameOrDescendantTarget(filename, target);
-};
-
-export {
-  getCompilerOptions,
-  getTypeScriptParserServices,
-  hasLocalExportTarget,
 };

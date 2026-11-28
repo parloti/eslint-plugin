@@ -36,7 +36,7 @@ import {
  * const usages = collectCrossFileUsages(program, "/repo/src/feature.ts", state, "/repo", exportedElement);
  * ```
  */
-const collectCrossFileUsages = (
+export const collectCrossFileUsages = (
   program: ts.Program,
   sourceFilename: string,
   state: NoUnusedExportsState,
@@ -109,7 +109,7 @@ const collectCrossFileUsages = (
  * const classification = classifyExportUsage(usages);
  * ```
  */
-const classifyExportUsage = (
+export const classifyExportUsage = (
   usages: ExportUsage[],
 ): "production" | "test-only" | "unused" => {
   if (usages.length === 0) {
@@ -124,5 +124,3 @@ const classifyExportUsage = (
 
   return "test-only";
 };
-
-export { classifyExportUsage, collectCrossFileUsages };

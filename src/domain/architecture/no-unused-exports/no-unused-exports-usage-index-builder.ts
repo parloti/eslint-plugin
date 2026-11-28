@@ -14,9 +14,9 @@ import {
 } from "./no-unused-exports-symbol-utilities";
 
 /** Position flags used to aggregate equivalent usages in one source file. */
-const PUBLIC_API_USAGE = 1;
-const TYPE_USAGE = 2;
-const VALUE_USAGE = 4;
+export const PUBLIC_API_USAGE = 1;
+export const TYPE_USAGE = 2;
+export const VALUE_USAGE = 4;
 
 /** Option-dependent classification of one indexed source file. */
 export interface UsageFileClassification {
@@ -243,7 +243,9 @@ const buildProgramUsageIndex = (program: ts.Program): ProgramUsageIndex => {
  * const index = getProgramUsageIndex(program);
  * ```
  */
-const getProgramUsageIndex = (program: ts.Program): ProgramUsageIndex => {
+export const getProgramUsageIndex = (
+  program: ts.Program,
+): ProgramUsageIndex => {
   let index = programUsageIndexes.get(program);
 
   if (index === void 0) {
@@ -253,5 +255,3 @@ const getProgramUsageIndex = (program: ts.Program): ProgramUsageIndex => {
 
   return index;
 };
-
-export { getProgramUsageIndex, PUBLIC_API_USAGE, TYPE_USAGE, VALUE_USAGE };

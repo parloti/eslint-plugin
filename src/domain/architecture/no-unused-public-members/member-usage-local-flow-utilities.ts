@@ -23,7 +23,7 @@ import { expressionCarriesMemberValue } from "./member-usage-value-utilities";
  * const transmitted = isLocalCallArgumentTransmitted(call, checker, member, scope);
  * ```
  */
-const isLocalCallArgumentTransmitted = (
+export const isLocalCallArgumentTransmitted = (
   node: ts.Node,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -48,5 +48,3 @@ const isLocalCallArgumentTransmitted = (
     );
   });
 };
-
-export { isLocalCallArgumentTransmitted };

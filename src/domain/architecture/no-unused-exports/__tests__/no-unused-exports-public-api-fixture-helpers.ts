@@ -39,7 +39,7 @@ const OTHER_PUBLIC_API_FIXTURE_FILES = {
  * const usages = collectForwardingOnlyFixtureUsages();
  * ```
  */
-const collectForwardingOnlyFixtureUsages = () =>
+export const collectForwardingOnlyFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-forwarding-",
     FORWARDING_ONLY_FIXTURE_FILES,
@@ -66,7 +66,7 @@ const collectForwardingOnlyFixtureUsages = () =>
  * const usages = collectPublicApiFixtureUsages();
  * ```
  */
-const collectPublicApiExposureFixtureUsages = () =>
+export const collectPublicApiExposureFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-public-api-",
     PUBLIC_API_EXPOSURE_FIXTURE_FILES,
@@ -96,7 +96,7 @@ const collectPublicApiExposureFixtureUsages = () =>
  * const usages = collectEmptyPublicApiFixtureUsages();
  * ```
  */
-const collectEmptyPublicApiFixtureUsages = () =>
+export const collectEmptyPublicApiFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-empty-public-api-",
     EMPTY_PUBLIC_API_FIXTURE_FILES,
@@ -121,7 +121,7 @@ const collectEmptyPublicApiFixtureUsages = () =>
  * const usages = collectOtherPublicApiFixtureUsages();
  * ```
  */
-const collectOtherPublicApiFixtureUsages = () =>
+export const collectOtherPublicApiFixtureUsages = () =>
   withTemporaryProject(
     "no-unused-other-public-api-",
     OTHER_PUBLIC_API_FIXTURE_FILES,
@@ -137,10 +137,3 @@ const collectOtherPublicApiFixtureUsages = () =>
       );
     },
   );
-
-export {
-  collectEmptyPublicApiFixtureUsages,
-  collectForwardingOnlyFixtureUsages,
-  collectOtherPublicApiFixtureUsages,
-  collectPublicApiExposureFixtureUsages,
-};

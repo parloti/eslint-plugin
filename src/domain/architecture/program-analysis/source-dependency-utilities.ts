@@ -45,7 +45,7 @@ const getProgramDependencies = (program: ts.Program): ProgramDependencies => {
  * const dependencies = getSourceDependencies(sourceFile, program);
  * ```
  */
-const getSourceDependencies = (
+export const getSourceDependencies = (
   sourceFile: ts.SourceFile,
   program: ts.Program,
 ): readonly ts.SourceFile[] => {
@@ -93,7 +93,6 @@ const getSourceDependencies = (
  * const globals = getGlobalSourceFiles(program);
  * ```
  */
-const getGlobalSourceFiles = (program: ts.Program): readonly ts.SourceFile[] =>
-  getProgramDependencies(program).globals;
-
-export { getGlobalSourceFiles, getSourceDependencies };
+export const getGlobalSourceFiles = (
+  program: ts.Program,
+): readonly ts.SourceFile[] => getProgramDependencies(program).globals;

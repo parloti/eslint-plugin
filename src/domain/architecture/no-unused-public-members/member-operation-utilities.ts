@@ -128,7 +128,7 @@ const createOperationConsumer = (
  * const used = collectOperationMembers(index.operations, pending, program, scope);
  * ```
  */
-const collectOperationMembers = (
+export const collectOperationMembers = (
   operations: readonly ts.Node[],
   candidates: readonly PublicMember[],
   program: ts.Program,
@@ -181,5 +181,3 @@ const collectOperationMembers = (
   }
   return used;
 };
-
-export { collectOperationMembers };

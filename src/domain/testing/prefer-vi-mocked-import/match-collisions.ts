@@ -3,6 +3,64 @@ import type * as ESTree from "estree";
 import type { RuleMatch } from "./types";
 
 /**
+ * Returns true when import generation for this match could create an unsafe top-level collision.
+ * @param program Program node.
+ * @param moduleSpecifier Module specifier used by the mock.
+ * @param bindings Candidate bindings.
+ * @param declarations Known declarations by local name.
+ * @returns True when the matcher should skip this candidate.
+ * @example
+ * ```typescript
+ * const unsafe = hasUnsafeImportCollisions({ body: [], sourceType: "module", type: "Program" } as never, "./mod", []);
+ * void unsafe;
+ * ```
+ */
+export function hasUnsafeImportCollisions(
+  program: ESTree.Program,
+  moduleSpecifier: string,
+  bindings: RuleMatch["bindings"],
+  declarations: RuleMatch["declarations"],
+): boolean {
+  const requestedExports = new Set(
+    bindings.map((binding) => binding.exportedName),
+  );
+
+  const topLevelBoundNames = collectTopLevelBoundNames(program);
+  const removableLocalNames = new Set(
+    bindings
+      .map((binding) => binding.localName)
+      .filter((localName) => declarations.has(localName)),
+  );
+  const safelyBoundByTargetImport = new Set<string>();
+
+  for (const statement of program.body) {
+    if (
+      statement.type === "ImportDeclaration" &&
+      statement.source.value === moduleSpecifier &&
+      hasUnsafeTargetImportSpecifiers(
+        statement.specifiers,
+        requestedExports,
+        safelyBoundByTargetImport,
+      )
+    ) {
+      return true;
+    }
+  }
+
+  for (const exportedName of requestedExports) {
+    if (
+      topLevelBoundNames.has(exportedName) &&
+      !safelyBoundByTargetImport.has(exportedName) &&
+      !removableLocalNames.has(exportedName)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Adds identifier names from a binding pattern.
  * @param pattern Binding pattern.
  * @param names Output binding name set.
@@ -112,64 +170,6 @@ function collectTopLevelBoundNames(program: ESTree.Program): Set<string> {
 }
 
 /**
- * Returns true when import generation for this match could create an unsafe top-level collision.
- * @param program Program node.
- * @param moduleSpecifier Module specifier used by the mock.
- * @param bindings Candidate bindings.
- * @param declarations Known declarations by local name.
- * @returns True when the matcher should skip this candidate.
- * @example
- * ```typescript
- * const unsafe = hasUnsafeImportCollisions({ body: [], sourceType: "module", type: "Program" } as never, "./mod", []);
- * void unsafe;
- * ```
- */
-function hasUnsafeImportCollisions(
-  program: ESTree.Program,
-  moduleSpecifier: string,
-  bindings: RuleMatch["bindings"],
-  declarations: RuleMatch["declarations"],
-): boolean {
-  const requestedExports = new Set(
-    bindings.map((binding) => binding.exportedName),
-  );
-
-  const topLevelBoundNames = collectTopLevelBoundNames(program);
-  const removableLocalNames = new Set(
-    bindings
-      .map((binding) => binding.localName)
-      .filter((localName) => declarations.has(localName)),
-  );
-  const safelyBoundByTargetImport = new Set<string>();
-
-  for (const statement of program.body) {
-    if (
-      statement.type === "ImportDeclaration" &&
-      statement.source.value === moduleSpecifier &&
-      hasUnsafeTargetImportSpecifiers(
-        statement.specifiers,
-        requestedExports,
-        safelyBoundByTargetImport,
-      )
-    ) {
-      return true;
-    }
-  }
-
-  for (const exportedName of requestedExports) {
-    if (
-      topLevelBoundNames.has(exportedName) &&
-      !safelyBoundByTargetImport.has(exportedName) &&
-      !removableLocalNames.has(exportedName)
-    ) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-/**
  * Checks whether a target-module import contains unsafe specifiers.
  * @param specifiers Specifiers from an import matching the mocked module.
  * @param requestedExports Export names that must be imported.
@@ -208,5 +208,3 @@ function hasUnsafeTargetImportSpecifiers(
 
   return false;
 }
-
-export { hasUnsafeImportCollisions };

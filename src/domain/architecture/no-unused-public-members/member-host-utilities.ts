@@ -24,7 +24,9 @@ interface MemberHost {
  * const name = getStaticMemberName(ts.factory.createIdentifier("run"));
  * ```
  */
-const getStaticMemberName = (name: ts.Node | undefined): string | undefined => {
+export const getStaticMemberName = (
+  name: ts.Node | undefined,
+): string | undefined => {
   if (
     name === void 0 ||
     ts.isPrivateIdentifier(name) ||
@@ -76,7 +78,7 @@ const getHostName = (node: ts.Node): string => {
  * const symbol = getMemberSymbol(checker, property, "value", hostType);
  * ```
  */
-const getMemberSymbol = (
+export const getMemberSymbol = (
   checker: ts.TypeChecker,
   member: ts.Node,
   memberName: string,
@@ -152,7 +154,7 @@ const getObjectLiteral = (
  * const visible = isPublicClassMember(classMethod);
  * ```
  */
-const isPublicClassMember = (member: ts.Node): boolean => {
+export const isPublicClassMember = (member: ts.Node): boolean => {
   const supportsVisibility =
     ts.isPropertyDeclaration(member) ||
     ts.isMethodDeclaration(member) ||
@@ -183,7 +185,7 @@ const isPublicClassMember = (member: ts.Node): boolean => {
  * const supported = isSupportedMember(typeMember);
  * ```
  */
-const isSupportedMember = (member: ts.Node): boolean =>
+export const isSupportedMember = (member: ts.Node): boolean =>
   ts.isPropertyDeclaration(member) ||
   ts.isMethodDeclaration(member) ||
   ts.isGetAccessorDeclaration(member) ||
@@ -203,7 +205,7 @@ const isSupportedMember = (member: ts.Node): boolean =>
  * const hosts = collectMemberHosts(sourceFile, checker);
  * ```
  */
-const collectMemberHosts = (
+export const collectMemberHosts = (
   sourceFile: ts.SourceFile,
   checker: ts.TypeChecker,
 ): MemberHost[] => {
@@ -281,12 +283,4 @@ const collectMemberHosts = (
   visit(sourceFile);
 
   return hosts;
-};
-
-export {
-  collectMemberHosts,
-  getMemberSymbol,
-  getStaticMemberName,
-  isPublicClassMember,
-  isSupportedMember,
 };

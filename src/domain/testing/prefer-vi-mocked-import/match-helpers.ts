@@ -1,13 +1,13 @@
 import type * as ESTree from "estree";
 
 /** Type definition for rule data. */
+export type Range = [number, number];
+
+/** Type definition for rule data. */
 interface OptionalRangeField {
   /** Potential range payload from unknown node-like values. */
   range?: unknown;
 }
-
-/** Type definition for rule data. */
-type Range = [number, number];
 
 /** Type definition for rule data. */
 type RangeNode = ESTree.Node & {
@@ -25,7 +25,7 @@ type RangeNode = ESTree.Node & {
  * void result;
  * ```
  */
-function getFactoryReturnObject(
+export function getFactoryReturnObject(
   factoryExpression: ESTree.Expression,
 ): ESTree.ObjectExpression | undefined {
   if (factoryExpression.type !== "ArrowFunctionExpression") {
@@ -58,7 +58,7 @@ function getFactoryReturnObject(
  * void specifier;
  * ```
  */
-function getModuleSpecifier(
+export function getModuleSpecifier(
   moduleArgument: ESTree.Expression,
 ): string | undefined {
   if (moduleArgument.type === "ImportExpression") {
@@ -84,7 +84,7 @@ function getModuleSpecifier(
  * void newline;
  * ```
  */
-function getNewline(sourceText: string): "\n" | "\r\n" {
+export function getNewline(sourceText: string): "\n" | "\r\n" {
   return sourceText.includes("\r\n") ? "\r\n" : "\n";
 }
 
@@ -98,7 +98,7 @@ function getNewline(sourceText: string): "\n" | "\r\n" {
  * void ok;
  * ```
  */
-function hasRange(node: ESTree.Node): node is RangeNode {
+export function hasRange(node: ESTree.Node): node is RangeNode {
   const rangeValue = (node as unknown as OptionalRangeField).range;
   return (
     Array.isArray(rangeValue) &&
@@ -118,7 +118,9 @@ function hasRange(node: ESTree.Node): node is RangeNode {
  * void ok;
  * ```
  */
-function isViFunctionCall(expression: ESTree.Expression | null): boolean {
+export function isViFunctionCall(
+  expression: ESTree.Expression | null,
+): boolean {
   if (
     expression?.type !== "CallExpression" ||
     expression.callee.type !== "MemberExpression"
@@ -134,12 +136,3 @@ function isViFunctionCall(expression: ESTree.Expression | null): boolean {
     property.name === "fn"
   );
 }
-
-export type { Range };
-export {
-  getFactoryReturnObject,
-  getModuleSpecifier,
-  getNewline,
-  hasRange,
-  isViFunctionCall,
-};

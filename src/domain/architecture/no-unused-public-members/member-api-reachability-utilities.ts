@@ -15,7 +15,7 @@ interface SourceReachability {
   reachable: Map<ts.SourceFile, Set<ts.SourceFile>>;
 }
 
-const canSourceReachMember = (
+export const canSourceReachMember = (
   sourceFile: ts.SourceFile,
   memberSymbol: ts.Symbol,
   program: ts.Program,
@@ -64,5 +64,3 @@ const canSourceReachMember = (
     reachable.has(declaration.getSourceFile()),
   );
 };
-
-export { canSourceReachMember };

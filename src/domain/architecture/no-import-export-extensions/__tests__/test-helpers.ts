@@ -80,7 +80,7 @@ const createSourceCode = (body: ESTree.Program["body"]): SourceCode =>
  * runRule(createBody());
  * ```
  */
-const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
+export const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
   const reports: RuleReport[] = [];
   const sourceCode = createSourceCode(body);
 
@@ -120,7 +120,7 @@ const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
  * runImportRule("./feature.ts");
  * ```
  */
-const runImportRule = (source: ESTree.Literal | string): RuleReport[] =>
+export const runImportRule = (source: ESTree.Literal | string): RuleReport[] =>
   runRule(
     createBody({
       ...createImportDeclaration(),
@@ -137,7 +137,7 @@ const runImportRule = (source: ESTree.Literal | string): RuleReport[] =>
  * runExportAllRule("./feature.ts");
  * ```
  */
-const runExportAllRule = (source: string): RuleReport[] =>
+export const runExportAllRule = (source: string): RuleReport[] =>
   runRule(
     createBody({
       attributes: [],
@@ -156,7 +156,7 @@ const runExportAllRule = (source: string): RuleReport[] =>
  * runNamedExportRule("./feature.ts");
  * ```
  */
-const runNamedExportRule = (source: string): RuleReport[] =>
+export const runNamedExportRule = (source: string): RuleReport[] =>
   runRule(
     createBody({
       attributes: [],
@@ -194,7 +194,7 @@ const createStubFixer = (): StubFixerCapture => {
  * captureFix(runImportRule("./feature.ts"));
  * ```
  */
-const captureFix = (reports: RuleReport[]): StubFix[] => {
+export const captureFix = (reports: RuleReport[]): StubFix[] => {
   const { fixer, fixes } = createStubFixer();
   reports[0]?.fix?.(fixer);
   return fixes;
@@ -209,17 +209,8 @@ const captureFix = (reports: RuleReport[]): StubFix[] => {
  * captureSuggestionFix(runImportRule("./feature.ts"));
  * ```
  */
-const captureSuggestionFix = (reports: RuleReport[]): StubFix[] => {
+export const captureSuggestionFix = (reports: RuleReport[]): StubFix[] => {
   const { fixer, fixes } = createStubFixer();
   reports[0]?.suggest?.[0]?.fix?.(fixer);
   return fixes;
-};
-
-export {
-  captureFix,
-  captureSuggestionFix,
-  runExportAllRule,
-  runImportRule,
-  runNamedExportRule,
-  runRule,
 };

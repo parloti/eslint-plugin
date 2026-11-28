@@ -29,7 +29,7 @@ interface AssertionIdentifiers {
  * getAssertDeclaredIdentifiers(analysis);
  * ```
  */
-function getAssertDeclaredIdentifiers(
+export function getAssertDeclaredIdentifiers(
   analysis: TestBlockAnalysis,
 ): Map<string, LocatedNode<ESTree.Identifier>> {
   const declaredIdentifiers = new Map<string, LocatedNode<ESTree.Identifier>>();
@@ -52,28 +52,6 @@ function getAssertDeclaredIdentifiers(
 }
 
 /**
- * Gets the outer assertion call expression for one statement when present.
- * @param statement Statement to inspect.
- * @returns Assertion call expression when the statement is expression-based.
- * @example
- * ```typescript
- * const expression = getAssertionExpression(statement);
- * void expression;
- * ```
- */
-function getAssertionExpression(
-  statement: ESTree.Statement,
-): ESTree.CallExpression | undefined {
-  if (statement.type !== "ExpressionStatement") {
-    return void 0;
-  }
-
-  const expression = unwrapExpression(statement.expression);
-
-  return expression?.type === "CallExpression" ? expression : void 0;
-}
-
-/**
  * Extracts assertion identifiers.
  * @param statement Input statement value.
  * @returns Return value output.
@@ -82,7 +60,7 @@ function getAssertionExpression(
  * getAssertionIdentifiers(statement);
  * ```
  */
-function getAssertionIdentifiers(
+export function getAssertionIdentifiers(
   statement: ESTree.Statement,
 ): AssertionIdentifiers {
   if (statement.type !== "ExpressionStatement") {
@@ -116,7 +94,7 @@ function getAssertionIdentifiers(
  * getStatementExpression(statement);
  * ```
  */
-function getStatementExpression(
+export function getStatementExpression(
   statement: ESTree.Statement,
 ): ESTree.Expression | undefined {
   if (statement.type === "ExpressionStatement") {
@@ -141,7 +119,7 @@ function getStatementExpression(
  * hasAssertion(statement);
  * ```
  */
-function hasAssertion(statement: ESTree.Statement): boolean {
+export function hasAssertion(statement: ESTree.Statement): boolean {
   let isAssertionFound = false;
   visitNode(statement, (node) => {
     if (node.type === "CallExpression" && isAssertionCall(node)) {
@@ -160,7 +138,7 @@ function hasAssertion(statement: ESTree.Statement): boolean {
  * isActionExpression(expression);
  * ```
  */
-function isActionExpression(
+export function isActionExpression(
   expression: ESTree.Expression | undefined,
 ): boolean {
   const unwrappedExpression = unwrapExpression(expression);
@@ -168,32 +146,6 @@ function isActionExpression(
     unwrappedExpression?.type === "AwaitExpression" ||
     unwrappedExpression?.type === "CallExpression" ||
     unwrappedExpression?.type === "NewExpression"
-  );
-}
-
-/**
- * Checks whether an assertion actual is a local collection query.
- * @param expression Assertion actual expression.
- * @returns True when the expression is a local collection query.
- * @example
- * ```typescript
- * isAssertionLocalExpression({} as ESTree.Expression);
- * ```
- */
-function isAssertionLocalExpression(
-  expression: ESTree.Expression | undefined,
-): boolean {
-  const methodName =
-    expression?.type === "CallExpression" &&
-    expression.callee.type === "MemberExpression"
-      ? getExpressionName(expression.callee)
-      : void 0;
-
-  return (
-    methodName !== void 0 &&
-    ["every", "filter", "find", "get", "includes", "map", "some"].includes(
-      methodName,
-    )
   );
 }
 
@@ -206,7 +158,7 @@ function isAssertionLocalExpression(
  * isValidAssertStatement(statement);
  * ```
  */
-function isValidAssertStatement(statement: ESTree.Statement): boolean {
+export function isValidAssertStatement(statement: ESTree.Statement): boolean {
   if (hasAssertion(statement)) {
     const assertionExpression = getAssertionExpression(statement);
 
@@ -243,7 +195,7 @@ function isValidAssertStatement(statement: ESTree.Statement): boolean {
  * unwrapExpression(expression);
  * ```
  */
-function unwrapExpression(
+export function unwrapExpression(
   expression: ESTree.Expression | undefined,
 ): ESTree.Expression | undefined {
   let current = expression;
@@ -265,18 +217,59 @@ function unwrapExpression(
  * usesPrefix("actualResult", "actual");
  * ```
  */
-function usesPrefix(name: string, prefix: "actual" | "expected"): boolean {
+export function usesPrefix(
+  name: string,
+  prefix: "actual" | "expected",
+): boolean {
   return name === prefix || name.startsWith(prefix);
 }
 
+/**
+ * Gets the outer assertion call expression for one statement when present.
+ * @param statement Statement to inspect.
+ * @returns Assertion call expression when the statement is expression-based.
+ * @example
+ * ```typescript
+ * const expression = getAssertionExpression(statement);
+ * void expression;
+ * ```
+ */
+function getAssertionExpression(
+  statement: ESTree.Statement,
+): ESTree.CallExpression | undefined {
+  if (statement.type !== "ExpressionStatement") {
+    return void 0;
+  }
+
+  const expression = unwrapExpression(statement.expression);
+
+  return expression?.type === "CallExpression" ? expression : void 0;
+}
+
+/**
+ * Checks whether an assertion actual is a local collection query.
+ * @param expression Assertion actual expression.
+ * @returns True when the expression is a local collection query.
+ * @example
+ * ```typescript
+ * isAssertionLocalExpression({} as ESTree.Expression);
+ * ```
+ */
+function isAssertionLocalExpression(
+  expression: ESTree.Expression | undefined,
+): boolean {
+  const methodName =
+    expression?.type === "CallExpression" &&
+    expression.callee.type === "MemberExpression"
+      ? getExpressionName(expression.callee)
+      : void 0;
+
+  return (
+    methodName !== void 0 &&
+    ["every", "filter", "find", "get", "includes", "map", "some"].includes(
+      methodName,
+    )
+  );
+}
+
 /** Companion marker for test isolation. */
-export {
-  getAssertDeclaredIdentifiers,
-  getAssertionIdentifiers,
-  getStatementExpression,
-  hasAssertion,
-  isActionExpression,
-  isValidAssertStatement,
-  unwrapExpression,
-  usesPrefix,
-};

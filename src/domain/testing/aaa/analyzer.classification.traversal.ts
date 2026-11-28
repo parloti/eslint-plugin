@@ -3,6 +3,25 @@ import type * as ESTree from "estree";
 import { visitNode } from "./analyzer.super.helpers";
 
 /**
+ * Visits a statement while skipping nested function bodies that execute later.
+ * @param statement Input statement value.
+ * @param callback Input callback value.
+ * @example
+ * ```typescript
+ * visitStatementWithoutDeferredBodies(statement, () => {});
+ * ```
+ */
+export function visitStatementWithoutDeferredBodies(
+  statement: ESTree.Statement,
+  callback: (node: ESTree.Node) => void,
+): void {
+  visitNode(statement, (node) => {
+    callback(node);
+    return node === statement || !isDeferredFunctionNode(node);
+  });
+}
+
+/**
  * Checks whether a node introduces deferred execution.
  * @param node Input node value.
  * @returns Return value output.
@@ -18,24 +37,3 @@ function isDeferredFunctionNode(node: ESTree.Node): boolean {
     "FunctionExpression",
   ].includes(node.type);
 }
-
-/**
- * Visits a statement while skipping nested function bodies that execute later.
- * @param statement Input statement value.
- * @param callback Input callback value.
- * @example
- * ```typescript
- * visitStatementWithoutDeferredBodies(statement, () => {});
- * ```
- */
-function visitStatementWithoutDeferredBodies(
-  statement: ESTree.Statement,
-  callback: (node: ESTree.Node) => void,
-): void {
-  visitNode(statement, (node) => {
-    callback(node);
-    return node === statement || !isDeferredFunctionNode(node);
-  });
-}
-
-export { visitStatementWithoutDeferredBodies };

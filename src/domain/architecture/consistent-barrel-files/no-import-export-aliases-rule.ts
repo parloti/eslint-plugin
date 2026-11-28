@@ -141,7 +141,7 @@ const buildListener = (context: Rule.RuleContext): Rule.RuleListener => ({
 });
 
 /** ESLint rule that forbids aliased import/export names unless required by same-file name collisions. */
-const noImportExportAliasesRule: Rule.RuleModule = {
+export const noImportExportAliasesRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     buildListener(context),
   meta: {
@@ -159,5 +159,3 @@ const noImportExportAliasesRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { noImportExportAliasesRule };

@@ -8,7 +8,7 @@ import type {
 } from "./types";
 
 /** Canonical ordering used when comparing AAA phases. */
-const aaaPhaseOrder = {
+export const aaaPhaseOrder = {
   Act: 1,
   Arrange: 0,
   Assert: 2,
@@ -54,7 +54,7 @@ type SupportedTestCallback = LocatedNode<
  * countActStatements(analysis);
  * ```
  */
-function countActStatements(analysis: TestBlockAnalysis): number {
+export function countActStatements(analysis: TestBlockAnalysis): number {
   return getActTopLevelStatements(analysis).length;
 }
 
@@ -67,7 +67,7 @@ function countActStatements(analysis: TestBlockAnalysis): number {
  * getActTopLevelStatements(analysis);
  * ```
  */
-function getActTopLevelStatements(
+export function getActTopLevelStatements(
   analysis: Pick<TestBlockAnalysis, "statements">,
 ): TestBlockAnalysis["statements"] {
   return analysis.statements.filter(
@@ -85,7 +85,7 @@ function getActTopLevelStatements(
  * getFlattenedSections(analysis);
  * ```
  */
-function getFlattenedSections(
+export function getFlattenedSections(
   analysis: Pick<TestBlockAnalysis, "sectionComments">,
 ): FlattenedSection[] {
   return analysis.sectionComments.flatMap((sectionComment) =>
@@ -106,7 +106,10 @@ function getFlattenedSections(
  * getLineStartRange(sourceText, 2);
  * ```
  */
-function getLineStartRange(sourceText: string, line: number): [number, number] {
+export function getLineStartRange(
+  sourceText: string,
+  line: number,
+): [number, number] {
   let currentLine = 1;
   let currentOffset = 0;
   for (const character of sourceText) {
@@ -130,7 +133,7 @@ function getLineStartRange(sourceText: string, line: number): [number, number] {
  * getNewline(sourceText);
  * ```
  */
-function getNewline(text: string): "\n" | "\r\n" {
+export function getNewline(text: string): "\n" | "\r\n" {
   return text.includes("\r\n") ? "\r\n" : "\n";
 }
 
@@ -143,7 +146,7 @@ function getNewline(text: string): "\n" | "\r\n" {
  * getPhaseBoundaryComments(analysis);
  * ```
  */
-function getPhaseBoundaryComments(
+export function getPhaseBoundaryComments(
   analysis: Pick<TestBlockAnalysis, "sectionComments">,
 ): TestBlockAnalysis["sectionComments"] {
   return analysis.sectionComments.filter((sectionComment) =>
@@ -162,7 +165,7 @@ function getPhaseBoundaryComments(
  * getSectionPhases("Arrange & Act");
  * ```
  */
-function getSectionPhases(commentValue: string): AaaPhase[] {
+export function getSectionPhases(commentValue: string): AaaPhase[] {
   const trimmedComment = commentValue.trim();
   if (trimmedComment.length === 0) {
     return [];
@@ -181,7 +184,7 @@ function getSectionPhases(commentValue: string): AaaPhase[] {
  * getStatementPhases(statement, sectionComments);
  * ```
  */
-function getStatementPhases(
+export function getStatementPhases(
   statement: ESTree.Statement,
   sectionComments: TestBlockAnalysis["sectionComments"],
 ): AaaPhase[] {
@@ -208,7 +211,7 @@ function getStatementPhases(
  * getSupportedTestCall(node);
  * ```
  */
-function getSupportedTestCall(
+export function getSupportedTestCall(
   node: ESTree.CallExpression,
 ): SupportedTestCall | undefined {
   const rootName = getTestRootName(node.callee);
@@ -272,15 +275,3 @@ function isAaaPhase(value: string): value is AaaPhase {
 }
 
 /** Companion marker for test isolation. */
-export {
-  aaaPhaseOrder,
-  countActStatements,
-  getActTopLevelStatements,
-  getFlattenedSections,
-  getLineStartRange,
-  getNewline,
-  getPhaseBoundaryComments,
-  getSectionPhases,
-  getStatementPhases,
-  getSupportedTestCall,
-};

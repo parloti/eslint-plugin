@@ -15,7 +15,7 @@ import { hasRange } from "./match-helpers";
  * void bindings;
  * ```
  */
-function collectBindings(
+export function collectBindings(
   objectExpression: ESTree.ObjectExpression,
   declarations: Map<string, Declaration>,
 ): Binding[] {
@@ -60,5 +60,3 @@ function toBinding(
     propertyValueRange: propertyNode.value.range,
   };
 }
-
-export { collectBindings };

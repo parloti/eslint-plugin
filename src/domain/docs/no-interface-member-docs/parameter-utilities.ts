@@ -172,7 +172,7 @@ const getParameters = (node: unknown): unknown[] => {
  * const lookup = getParameterTypeLookup(node);
  * ```
  */
-const getParameterTypeLookup = (
+export const getParameterTypeLookup = (
   node: Rule.Node,
 ): Map<string, TypeAnnotationNode> => {
   const lookup = new Map<string, TypeAnnotationNode>();
@@ -197,8 +197,6 @@ const getParameterTypeLookup = (
  * const ok = isNamedTypeReference(annotation);
  * ```
  */
-const isNamedTypeReference = (
+export const isNamedTypeReference = (
   typeAnnotation: TypeAnnotationNode | undefined,
 ): boolean => typeAnnotation?.type === "TSTypeReference";
-
-export { getParameterTypeLookup, isNamedTypeReference };

@@ -162,7 +162,7 @@ function returnsVoid(
 }
 
 /** Requires Act-phase expressions to capture non-void results before asserting. */
-const requireActResultCaptureRule: Rule.RuleModule = {
+export const requireActResultCaptureRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     ({
       CallExpression(node): void {
@@ -202,5 +202,3 @@ const requireActResultCaptureRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { requireActResultCaptureRule };

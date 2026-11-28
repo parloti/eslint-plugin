@@ -2,6 +2,18 @@ import type { Rule } from "eslint";
 
 import type { TestBlockAnalysis } from "../../aaa/types";
 
+/** Mocked analysis module shape used by the act-result rule tests. */
+export interface RequireActResultCaptureAnalysisModule {
+  /** Mocked analyzer result. */
+  analyzeTestBlock: () => TestBlockAnalysis | undefined;
+}
+
+/** Mocked classification helper module shape used by the act-result rule tests. */
+export interface RequireActResultCaptureClassificationModule {
+  /** Predicate for capturable Act results. */
+  hasCapturableActResult: (node: unknown) => boolean;
+}
+
 /** Holder for the active AAA capture mock state used by the module mock. */
 interface ActiveCaptureStateHolder {
   /** Mock state applied to the currently running test. */
@@ -22,18 +34,6 @@ interface IdentifierNode {
   name: string;
   /** ESTree node type. */
   type: string;
-}
-
-/** Mocked analysis module shape used by the act-result rule tests. */
-interface RequireActResultCaptureAnalysisModule {
-  /** Mocked analyzer result. */
-  analyzeTestBlock: () => TestBlockAnalysis | undefined;
-}
-
-/** Mocked classification helper module shape used by the act-result rule tests. */
-interface RequireActResultCaptureClassificationModule {
-  /** Predicate for capturable Act results. */
-  hasCapturableActResult: (node: unknown) => boolean;
 }
 
 /** Mocked AAA capture state for the current test. */
@@ -61,7 +61,7 @@ interface RuleContextState {
 }
 
 /** Holder for the active AAA capture mock state used by the module mock. */
-const activeCaptureStateHolder: ActiveCaptureStateHolder = {
+export const activeCaptureStateHolder: ActiveCaptureStateHolder = {
   current: { analysis: void 0, capturableNodes: new Set() },
 };
 
@@ -74,7 +74,7 @@ const activeCaptureStateHolder: ActiveCaptureStateHolder = {
  * const node = createIdentifier("result");
  * ```
  */
-const createIdentifier = (name: string): IdentifierNode => ({
+export const createIdentifier = (name: string): IdentifierNode => ({
   name,
   type: "Identifier",
 });
@@ -88,7 +88,7 @@ const createIdentifier = (name: string): IdentifierNode => ({
  * const statement = createCallStatement({ type: "CallExpression" });
  * ```
  */
-const createCallStatement = (
+export const createCallStatement = (
   expression: Record<string, unknown>,
 ): ExpressionStatementNode => ({ expression, type: "ExpressionStatement" });
 
@@ -100,7 +100,7 @@ const createCallStatement = (
  * const mockedAnalysis = createAnalysisModule();
  * ```
  */
-function createAnalysisModule(): RequireActResultCaptureAnalysisModule {
+export function createAnalysisModule(): RequireActResultCaptureAnalysisModule {
   return {
     analyzeTestBlock: (): TestBlockAnalysis | undefined =>
       activeCaptureStateHolder.current.analysis as
@@ -116,7 +116,7 @@ function createAnalysisModule(): RequireActResultCaptureAnalysisModule {
  * const mockedClassification = createClassificationModule();
  * ```
  */
-function createClassificationModule(): RequireActResultCaptureClassificationModule {
+export function createClassificationModule(): RequireActResultCaptureClassificationModule {
   return {
     hasCapturableActResult: (node: unknown): boolean =>
       activeCaptureStateHolder.current.capturableNodes.has(node),
@@ -154,7 +154,7 @@ const createContext = (): RuleContextState => {
  * const module = await loadRule(void 0, new Set());
  * ```
  */
-const loadRule = async (
+export const loadRule = async (
   analysis: unknown,
   capturableNodes: ReadonlySet<unknown>,
 ): Promise<RequireActResultCaptureModule> => {
@@ -173,7 +173,7 @@ const loadRule = async (
  * const reports = await runRule(void 0, new Set());
  * ```
  */
-const runRule = async (
+export const runRule = async (
   analysis: unknown,
   capturableNodes: ReadonlySet<unknown>,
 ): Promise<Rule.ReportDescriptor[]> => {
@@ -187,18 +187,4 @@ const runRule = async (
   listener?.({ type: "CallExpression" } as never);
 
   return reports;
-};
-
-export {
-  activeCaptureStateHolder,
-  createAnalysisModule,
-  createCallStatement,
-  createClassificationModule,
-  createIdentifier,
-  loadRule,
-  runRule,
-};
-export type {
-  RequireActResultCaptureAnalysisModule,
-  RequireActResultCaptureClassificationModule,
 };

@@ -3,7 +3,7 @@ import type { Rule } from "eslint";
 import type { Range } from "./match-helpers";
 
 /** Type definition for rule data. */
-interface Binding {
+export interface Binding {
   /** Name of the mocked export (object property key). */
   exportedName: string;
 
@@ -21,7 +21,7 @@ interface Binding {
 }
 
 /** Type definition for rule data. */
-interface Declaration {
+export interface Declaration {
   /** Range of the identifier being declared (e.g. `x` in `const x = ...`). */
   declarationIdRange: Range;
 
@@ -36,13 +36,7 @@ interface Declaration {
 }
 
 /** Type definition for rule data. */
-interface ImportInsertPlan {
-  /** Range of the last import statement, when present. */
-  afterRange?: Range;
-}
-
-/** Type definition for rule data. */
-interface ImportPlan {
+export interface ImportPlan {
   /** Insert plan when no compatible import exists. */
   insert?: ImportInsertPlan;
 
@@ -54,19 +48,7 @@ interface ImportPlan {
 }
 
 /** Type definition for rule data. */
-interface ImportUpdatePlan {
-  /** Default import local name, when present. */
-  defaultImportName?: string;
-
-  /** Existing named imports from the module. */
-  existingNamedImports: string[];
-
-  /** Range of the import statement to replace. */
-  range: Range;
-}
-
-/** Type definition for rule data. */
-interface MemberRewrite {
+export interface MemberRewrite {
   /** Exported name to use inside `vi.mocked(...)`. */
   exportedName: string;
 
@@ -75,7 +57,7 @@ interface MemberRewrite {
 }
 
 /** Type definition for rule data. */
-interface RuleMatch {
+export interface RuleMatch {
   /** Bindings that can be inlined into the mock factory. */
   bindings: Binding[];
 
@@ -107,4 +89,20 @@ interface RuleMatch {
   sourceText: string;
 }
 
-export type { Binding, Declaration, ImportPlan, MemberRewrite, RuleMatch };
+/** Type definition for rule data. */
+interface ImportInsertPlan {
+  /** Range of the last import statement, when present. */
+  afterRange?: Range;
+}
+
+/** Type definition for rule data. */
+interface ImportUpdatePlan {
+  /** Default import local name, when present. */
+  defaultImportName?: string;
+
+  /** Existing named imports from the module. */
+  existingNamedImports: string[];
+
+  /** Range of the import statement to replace. */
+  range: Range;
+}

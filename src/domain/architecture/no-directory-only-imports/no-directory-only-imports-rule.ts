@@ -68,7 +68,7 @@ const reportDirectoryOnlySpecifier = (
 };
 
 /** ESLint rule that forbids relative module specifiers containing only `.` and `..` segments. */
-const noDirectoryOnlyImportsRule: Rule.RuleModule = {
+export const noDirectoryOnlyImportsRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener => ({
     ExportAllDeclaration(node: ESTree.ExportAllDeclaration): void {
       reportDirectoryOnlySpecifier(context, node.source);
@@ -108,5 +108,3 @@ const noDirectoryOnlyImportsRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { noDirectoryOnlyImportsRule };

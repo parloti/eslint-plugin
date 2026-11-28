@@ -1,5 +1,5 @@
 /** Type definition for rule data. */
-interface RequireTestCompanionOptions {
+export interface RequireTestCompanionOptions {
   /** EnforceIn helper value. */
   enforceIn?: string | string[];
 
@@ -9,5 +9,3 @@ interface RequireTestCompanionOptions {
   /** TestSuffixes helper value. */
   testSuffixes?: string | string[];
 }
-
-export type { RequireTestCompanionOptions };

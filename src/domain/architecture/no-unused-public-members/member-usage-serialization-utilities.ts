@@ -24,7 +24,7 @@ import { expressionCarriesMemberValue } from "./member-usage-value-utilities";
  * const used = isLocalCallArgumentSerialized(node, checker, member, program, scope);
  * ```
  */
-const isLocalCallArgumentSerialized = (
+export const isLocalCallArgumentSerialized = (
   node: ts.Node,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -51,5 +51,3 @@ const isLocalCallArgumentSerialized = (
     );
   });
 };
-
-export { isLocalCallArgumentSerialized };

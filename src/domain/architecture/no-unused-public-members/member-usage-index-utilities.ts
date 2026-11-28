@@ -64,7 +64,7 @@ const isStructuralPropertyName = (node: ts.Node): boolean => {
   );
 };
 
-const getProductionUsageIndex = (
+export const getProductionUsageIndex = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -160,5 +160,3 @@ const getProductionUsageIndex = (
   setMemberProgramCache(program, cacheName, cacheKey, cache);
   return index;
 };
-
-export { getProductionUsageIndex };

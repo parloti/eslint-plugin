@@ -22,6 +22,45 @@ import {
 import { reportStatementViolations } from "./statement-purity-reporters";
 
 /**
+ * Reports all enforce-aaa-phase-purity violations for one test block.
+ * @param context ESLint rule context.
+ * @param analysis Parsed test-block analysis.
+ * @example
+ * ```typescript
+ * reportPhasePurityViolations({ report() {} } as never, { sectionComments: [], statements: [] } as never);
+ * ```
+ */
+export function reportPhasePurityViolations(
+  context: Rule.RuleContext,
+  analysis: TestBlockAnalysis,
+): void {
+  if (!hasRequiredAaaSections(analysis)) {
+    return;
+  }
+
+  let hasMeaningfulAct = false;
+  const assertReferencedIdentifiers = getAssertReferencedIdentifiers(analysis);
+
+  for (const statement of analysis.statements) {
+    const purityState = getStatementPurityState(
+      assertReferencedIdentifiers,
+      statement,
+    );
+
+    hasMeaningfulAct ||=
+      purityState.allowsAct && purityState.isMeaningfulActContent;
+    reportStatementViolations(context, statement, purityState);
+  }
+
+  if (!hasMeaningfulAct) {
+    context.report({
+      messageId: "missingMeaningfulAct",
+      node: analysis.callExpression,
+    });
+  }
+}
+
+/**
  * Collects the phase-purity state for one analyzed statement.
  * @param assertReferencedIdentifiers Referenced identifiers collected from Assert.
  * @param statement Statement entry to classify.
@@ -81,44 +120,3 @@ function hasRequiredAaaSections(analysis: TestBlockAnalysis): boolean {
     ),
   );
 }
-
-/**
- * Reports all enforce-aaa-phase-purity violations for one test block.
- * @param context ESLint rule context.
- * @param analysis Parsed test-block analysis.
- * @example
- * ```typescript
- * reportPhasePurityViolations({ report() {} } as never, { sectionComments: [], statements: [] } as never);
- * ```
- */
-function reportPhasePurityViolations(
-  context: Rule.RuleContext,
-  analysis: TestBlockAnalysis,
-): void {
-  if (!hasRequiredAaaSections(analysis)) {
-    return;
-  }
-
-  let hasMeaningfulAct = false;
-  const assertReferencedIdentifiers = getAssertReferencedIdentifiers(analysis);
-
-  for (const statement of analysis.statements) {
-    const purityState = getStatementPurityState(
-      assertReferencedIdentifiers,
-      statement,
-    );
-
-    hasMeaningfulAct ||=
-      purityState.allowsAct && purityState.isMeaningfulActContent;
-    reportStatementViolations(context, statement, purityState);
-  }
-
-  if (!hasMeaningfulAct) {
-    context.report({
-      messageId: "missingMeaningfulAct",
-      node: analysis.callExpression,
-    });
-  }
-}
-
-export { reportPhasePurityViolations };

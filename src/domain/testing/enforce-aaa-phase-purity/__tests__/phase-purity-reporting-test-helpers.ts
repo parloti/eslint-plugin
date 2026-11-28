@@ -2,14 +2,8 @@ import type { Rule } from "eslint";
 
 import { reportPhasePurityViolations } from "../phase-purity-reporting";
 
-/** Captured result of one context.report invocation. */
-interface MessageCall {
-  /** Reported message identifier. */
-  messageId: string | undefined;
-}
-
 /** Flag payload passed through mocked analyzer helpers. */
-interface NodeFlags {
+export interface NodeFlags {
   /** Whether a statement contains an assertion. */
   containsAssertion?: boolean;
 
@@ -41,6 +35,12 @@ interface NodeFlags {
   type: string;
 }
 
+/** Captured result of one context.report invocation. */
+interface MessageCall {
+  /** Reported message identifier. */
+  messageId: string | undefined;
+}
+
 /** Supported AAA section names in the fixture payload. */
 type PhaseName = "Act" | "Arrange" | "Assert";
 
@@ -67,7 +67,7 @@ interface StatementFixture {
  * const recorder = createMessageIdRecorder();
  * ```
  */
-const createMessageIdRecorder = () => {
+export const createMessageIdRecorder = () => {
   const calls: MessageCall[] = [];
   const context = {
     report: (descriptor: Rule.ReportDescriptor): void => {
@@ -93,7 +93,7 @@ const createMessageIdRecorder = () => {
  * const messageIds = collectMessageIds(createAnalysis([]));
  * ```
  */
-const collectMessageIds = (analysis: unknown): string[] => {
+export const collectMessageIds = (analysis: unknown): string[] => {
   const recorder = createMessageIdRecorder();
 
   reportPhasePurityViolations(recorder.context, analysis as never);
@@ -110,7 +110,7 @@ const collectMessageIds = (analysis: unknown): string[] => {
  * const analysis = createAnalysis([{ node: { type: "ExpressionStatement" }, phases: ["Act"] }]);
  * ```
  */
-const createAnalysis = (
+export const createAnalysis = (
   statements: StatementFixture[],
   sectionPhases: PhaseName[] = ["Act", "Assert"],
 ) =>
@@ -132,8 +132,5 @@ const createAnalysis = (
  * const value = hasFlag({ type: "ExpressionStatement" }, "containsAwait");
  * ```
  */
-const hasFlag = (node: NodeFlags, key: keyof NodeFlags): boolean =>
+export const hasFlag = (node: NodeFlags, key: keyof NodeFlags): boolean =>
   node[key] === true;
-
-export type { NodeFlags };
-export { collectMessageIds, createAnalysis, createMessageIdRecorder, hasFlag };

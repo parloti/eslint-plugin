@@ -187,7 +187,7 @@ const asSourceDeclaration = (
 };
 
 /** ESLint rule that forbids import/export module specifiers with explicit file extensions. */
-const noImportExportExtensionsRule: Rule.RuleModule = {
+export const noImportExportExtensionsRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener => ({
     Program(node: ESTree.Program): void {
       for (const statement of node.body) {
@@ -217,5 +217,3 @@ const noImportExportExtensionsRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { noImportExportExtensionsRule };

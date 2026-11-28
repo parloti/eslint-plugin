@@ -2,10 +2,10 @@ import type { Rule } from "eslint";
 import type * as ESTree from "estree";
 
 /** Named AAA phases recognized by the analyzer. */
-type AaaPhase = "Act" | "Arrange" | "Assert";
+export type AaaPhase = "Act" | "Arrange" | "Assert";
 
 /** Source comment with guaranteed location and range metadata. */
-type LocatedComment = SourceComment & {
+export type LocatedComment = SourceComment & {
   /** Normalized location for the comment. */
   loc: NonNullable<SourceComment["loc"]>;
 
@@ -17,7 +17,7 @@ type LocatedComment = SourceComment & {
  * ESTree node with required location and range metadata.
  * @template TNode Node subtype carried by the wrapper.
  */
-type LocatedNode<TNode extends ESTree.Node = ESTree.Node> = TNode & {
+export type LocatedNode<TNode extends ESTree.Node = ESTree.Node> = TNode & {
   /** Normalized location for the node. */
   loc: NonNullable<ESTree.Node["loc"]>;
 
@@ -26,21 +26,12 @@ type LocatedNode<TNode extends ESTree.Node = ESTree.Node> = TNode & {
 };
 
 /** Raw source comment nodes returned by ESLint. */
-type SourceComment = ReturnType<
+export type SourceComment = ReturnType<
   Rule.RuleContext["sourceCode"]["getAllComments"]
 >[number];
 
-/** Statement annotated with its active AAA phases. */
-interface StatementPhase {
-  /** Statement node that belongs to the analyzed test body. */
-  node: LocatedNode<ESTree.Statement>;
-
-  /** All active phases inherited from the nearest section marker. */
-  phases: AaaPhase[];
-}
-
 /** Derived metadata for a supported test callback. */
-interface TestBlockAnalysis {
+export interface TestBlockAnalysis {
   /** Number of lines inside the callback body. */
   bodyLineCount: number;
 
@@ -65,10 +56,11 @@ interface TestBlockAnalysis {
   statements: StatementPhase[];
 }
 
-export type {
-  AaaPhase,
-  LocatedComment,
-  LocatedNode,
-  SourceComment,
-  TestBlockAnalysis,
-};
+/** Statement annotated with its active AAA phases. */
+interface StatementPhase {
+  /** Statement node that belongs to the analyzed test body. */
+  node: LocatedNode<ESTree.Statement>;
+
+  /** All active phases inherited from the nearest section marker. */
+  phases: AaaPhase[];
+}

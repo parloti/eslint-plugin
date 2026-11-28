@@ -19,7 +19,7 @@ import { collectTopLevelNames } from "./declaration-names";
  * const namedMatches = allocateNames(matches, program.body);
  * ```
  */
-function allocateNames(
+export function allocateNames(
   matches: readonly InlineTypeMatch[],
   topLevelStatements: readonly unknown[],
   reservedNames: ReadonlySet<string> = new Set(),
@@ -48,37 +48,6 @@ function allocateNames(
 }
 
 /**
- * Narrows an unknown value to the small naming node surface.
- * @param value Candidate node value.
- * @returns Naming node when the value is object-like.
- * @example
- * ```typescript
- * const node = asNamingNode(value);
- * ```
- */
-function asNamingNode(value: unknown): NamingNode | undefined {
-  return value !== null && typeof value === "object" ? value : void 0;
-}
-
-/**
- * Returns an identifier name when the supplied value is an identifier node.
- * @param value Candidate identifier node.
- * @returns Identifier name when present.
- * @example
- * ```typescript
- * const name = getIdentifierName(node);
- * ```
- */
-function getIdentifierName(value: unknown): string | undefined {
-  const node = asNamingNode(value);
-
-  return node?.type === AST_NODE_TYPES.Identifier &&
-    typeof node.name === "string"
-    ? node.name
-    : void 0;
-}
-
-/**
  * Gets an identifier name from a parameter, including supported wrappers.
  * @param parameter Parameter node to inspect.
  * @returns Parameter identifier or the required fallback.
@@ -87,7 +56,7 @@ function getIdentifierName(value: unknown): string | undefined {
  * const name = getParameterBaseName(parameter);
  * ```
  */
-function getParameterBaseName(parameter: unknown): string {
+export function getParameterBaseName(parameter: unknown): string {
   let node = asNamingNode(parameter);
 
   while (node !== void 0) {
@@ -120,34 +89,6 @@ function getParameterBaseName(parameter: unknown): string {
 }
 
 /**
- * Returns a static identifier or string-literal property name.
- * @param value Candidate property key.
- * @returns Static property name when present.
- * @example
- * ```typescript
- * const name = getPropertyName(node.key);
- * ```
- */
-function getPropertyName(value: unknown): string | undefined {
-  const node = asNamingNode(value);
-
-  if (
-    node?.type === AST_NODE_TYPES.Identifier &&
-    typeof node.name === "string"
-  ) {
-    return node.name;
-  }
-
-  if (node?.type === AST_NODE_TYPES.Literal) {
-    const literalValue = node.value;
-
-    return typeof literalValue === "string" ? literalValue : void 0;
-  }
-
-  return void 0;
-}
-
-/**
  * Resolves the nearest declared name for a function-like return type.
  * @param functionNode Function-like node owning the return annotation.
  * @returns Nearby identifier or the anonymous-context fallback.
@@ -156,7 +97,7 @@ function getPropertyName(value: unknown): string | undefined {
  * const name = getReturnBaseName(functionNode);
  * ```
  */
-function getReturnBaseName(functionNode: unknown): string {
+export function getReturnBaseName(functionNode: unknown): string {
   const node = asNamingNode(functionNode);
 
   if (node === void 0) {
@@ -197,8 +138,67 @@ function getReturnBaseName(functionNode: unknown): string {
  * const name = getVariableBaseName(variableNode);
  * ```
  */
-function getVariableBaseName(variableNode: unknown): string {
+export function getVariableBaseName(variableNode: unknown): string {
   return getIdentifierName(asNamingNode(variableNode)?.id) ?? "Type";
+}
+
+/**
+ * Narrows an unknown value to the small naming node surface.
+ * @param value Candidate node value.
+ * @returns Naming node when the value is object-like.
+ * @example
+ * ```typescript
+ * const node = asNamingNode(value);
+ * ```
+ */
+function asNamingNode(value: unknown): NamingNode | undefined {
+  return value !== null && typeof value === "object" ? value : void 0;
+}
+
+/**
+ * Returns an identifier name when the supplied value is an identifier node.
+ * @param value Candidate identifier node.
+ * @returns Identifier name when present.
+ * @example
+ * ```typescript
+ * const name = getIdentifierName(node);
+ * ```
+ */
+function getIdentifierName(value: unknown): string | undefined {
+  const node = asNamingNode(value);
+
+  return node?.type === AST_NODE_TYPES.Identifier &&
+    typeof node.name === "string"
+    ? node.name
+    : void 0;
+}
+
+/**
+ * Returns a static identifier or string-literal property name.
+ * @param value Candidate property key.
+ * @returns Static property name when present.
+ * @example
+ * ```typescript
+ * const name = getPropertyName(node.key);
+ * ```
+ */
+function getPropertyName(value: unknown): string | undefined {
+  const node = asNamingNode(value);
+
+  if (
+    node?.type === AST_NODE_TYPES.Identifier &&
+    typeof node.name === "string"
+  ) {
+    return node.name;
+  }
+
+  if (node?.type === AST_NODE_TYPES.Literal) {
+    const literalValue = node.value;
+
+    return typeof literalValue === "string" ? literalValue : void 0;
+  }
+
+  return void 0;
 }
 
 /**
@@ -225,10 +225,3 @@ function toPascalCase(value: string, fallback: string): string {
 
   return name.length > 0 && !/^\d/.test(name) ? name : fallback;
 }
-
-export {
-  allocateNames,
-  getParameterBaseName,
-  getReturnBaseName,
-  getVariableBaseName,
-};

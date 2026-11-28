@@ -9,7 +9,7 @@ import type {
 
 import { isSameSymbol } from "../../domain/architecture/no-unused-exports/no-unused-exports-symbol-utilities";
 
-const expressionUsesMember = (
+export const expressionUsesMember = (
   expression: angular.AST,
   locals: TemplateLocals,
   usage: TemplateUsageContext,
@@ -188,5 +188,3 @@ const expandTemplateLocals = (
     new Set([...visitedLocals, localName]),
   );
 };
-
-export { expressionUsesMember };

@@ -31,7 +31,10 @@ const getUsageTypes = (checker: ts.TypeChecker): UsageTypes => {
  * const type = getUsageType(expression, checker);
  * ```
  */
-const getUsageType = (node: ts.Node, checker: ts.TypeChecker): ts.Type => {
+export const getUsageType = (
+  node: ts.Node,
+  checker: ts.TypeChecker,
+): ts.Type => {
   const facts = getUsageTypes(checker);
   let type = facts.nodes.get(node);
   if (type === void 0) {
@@ -51,7 +54,7 @@ const getUsageType = (node: ts.Node, checker: ts.TypeChecker): ts.Type => {
  * const type = getUsageContextualType(argument, checker);
  * ```
  */
-const getUsageContextualType = (
+export const getUsageContextualType = (
   node: ts.Expression,
   checker: ts.TypeChecker,
 ): ts.Type | undefined => {
@@ -72,7 +75,7 @@ const getUsageContextualType = (
  * const properties = getUsageProperties(type, checker);
  * ```
  */
-const getUsageProperties = (
+export const getUsageProperties = (
   type: ts.Type,
   checker: ts.TypeChecker,
 ): readonly ts.Symbol[] => {
@@ -84,5 +87,3 @@ const getUsageProperties = (
   }
   return properties;
 };
-
-export { getUsageContextualType, getUsageProperties, getUsageType };

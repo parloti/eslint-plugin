@@ -25,7 +25,7 @@ const programCaches: ProgramCaches = { values: new WeakMap() };
  *   | undefined;
  * ```
  */
-const getMemberProgramCache = (
+export const getMemberProgramCache = (
   program: ts.Program,
   cacheName: string,
   cacheKey: string,
@@ -46,7 +46,7 @@ const getMemberProgramCache = (
  * setMemberProgramCache(program, "usage", key, index);
  * ```
  */
-const setMemberProgramCache = (
+export const setMemberProgramCache = (
   program: ts.Program,
   cacheName: string,
   cacheKey: string,
@@ -68,5 +68,3 @@ const setMemberProgramCache = (
 
   caches.set(cacheName, { cacheKey, value });
 };
-
-export { getMemberProgramCache, setMemberProgramCache };

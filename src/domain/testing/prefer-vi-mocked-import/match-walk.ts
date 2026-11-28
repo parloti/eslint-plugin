@@ -1,6 +1,25 @@
 import type * as ESTree from "estree";
 
 /**
+ * Visits a node and all nested child nodes.
+ * @param node Root node to visit.
+ * @param visitor Callback run for each visited node.
+ * @example
+ * ```typescript
+ * walkNode({ type: "Program", body: [], sourceType: "module" } as never, () => {});
+ * ```
+ */
+export function walkNode(
+  node: ESTree.Node,
+  visitor: (currentNode: ESTree.Node) => void,
+): void {
+  visitor(node);
+  for (const childNode of getChildNodes(node)) {
+    walkNode(childNode, visitor);
+  }
+}
+
+/**
  * Returns child nodes for a given AST node.
  * @param node Source node.
  * @returns Flattened list of child nodes.
@@ -50,24 +69,3 @@ function toNodeList(value: unknown): ESTree.Node[] {
 
   return isNode(value) ? [value] : [];
 }
-
-/**
- * Visits a node and all nested child nodes.
- * @param node Root node to visit.
- * @param visitor Callback run for each visited node.
- * @example
- * ```typescript
- * walkNode({ type: "Program", body: [], sourceType: "module" } as never, () => {});
- * ```
- */
-function walkNode(
-  node: ESTree.Node,
-  visitor: (currentNode: ESTree.Node) => void,
-): void {
-  visitor(node);
-  for (const childNode of getChildNodes(node)) {
-    walkNode(childNode, visitor);
-  }
-}
-
-export { walkNode };

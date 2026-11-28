@@ -13,7 +13,7 @@ import {
  * const names = collectPatternIdentifierNames(pattern);
  * ```
  */
-const collectPatternIdentifierNames = (node: unknown): string[] => {
+export const collectPatternIdentifierNames = (node: unknown): string[] => {
   const pattern = asRecord(node);
 
   if (pattern === void 0) {
@@ -67,7 +67,9 @@ const collectPatternIdentifierNames = (node: unknown): string[] => {
  * const name = getExportSpecifierName(specifier);
  * ```
  */
-const getExportSpecifierName = (specifier: unknown): string | undefined => {
+export const getExportSpecifierName = (
+  specifier: unknown,
+): string | undefined => {
   const candidate = asRecord(specifier);
   const exportedName = readStringProperty(candidate?.["exported"], "name");
 
@@ -89,16 +91,10 @@ const getExportSpecifierName = (specifier: unknown): string | undefined => {
  * const name = getExportSpecifierLocalName(specifier);
  * ```
  */
-const getExportSpecifierLocalName = (
+export const getExportSpecifierLocalName = (
   specifier: unknown,
 ): string | undefined => {
   const candidate = asRecord(specifier);
 
   return readStringProperty(candidate?.["local"], "name");
-};
-
-export {
-  collectPatternIdentifierNames,
-  getExportSpecifierLocalName,
-  getExportSpecifierName,
 };

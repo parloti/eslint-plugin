@@ -61,7 +61,10 @@ const writeFile = (filePath: string): void => {
  * createTemporaryFile();
  * ```
  */
-const createTemporaryFile = (root: "src" | "tmp", filename: string): string => {
+export const createTemporaryFile = (
+  root: "src" | "tmp",
+  filename: string,
+): string => {
   const directory = createRepoDirectory(root);
   temporaryDirectories.push(directory);
   const filePath = path.join(directory, filename);
@@ -104,7 +107,7 @@ const createTemporaryFiles = (
  * const [source, test] = createTemporaryPair("tmp", "a.ts", "a.spec.ts");
  * ```
  */
-const createTemporaryPair = (
+export const createTemporaryPair = (
   root: "src" | "tmp",
   first: string,
   second: string,
@@ -194,7 +197,7 @@ const runListeners = (context: Rule.RuleContext): void => {
  * const reports = runRule("/tmp/feature.ts");
  * ```
  */
-const runRule = (
+export const runRule = (
   filename: string,
   options?: RequireTestCompanionOptions,
 ): RuleReport[] => {
@@ -216,15 +219,8 @@ const runRule = (
  * cleanupTemporaryDirectories();
  * ```
  */
-const cleanupTemporaryDirectories = (): void => {
+export const cleanupTemporaryDirectories = (): void => {
   for (const directory of temporaryDirectories) {
     rmSync(directory, { force: true, recursive: true });
   }
-};
-
-export {
-  cleanupTemporaryDirectories,
-  createTemporaryFile,
-  createTemporaryPair,
-  runRule,
 };

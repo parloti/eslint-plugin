@@ -10,7 +10,7 @@
  * void text;
  * ```
  */
-function buildImportStatement(
+export function buildImportStatement(
   moduleSpecifier: string,
   defaultImportName: string | undefined,
   names: readonly string[],
@@ -22,5 +22,3 @@ function buildImportStatement(
     ? `import ${namedText} from ${moduleText};`
     : `import ${defaultImportName}, ${namedText} from ${moduleText};`;
 }
-
-export { buildImportStatement };

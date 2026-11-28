@@ -11,11 +11,11 @@ import {
 import { hasBlankLineBeforeComment } from "../aaa/analyzer.classification.helpers";
 import { buildMissingSectionFixes } from "./missing-section-fixes";
 
+/** Union of valid AAA phase labels emitted for flattened sections. */
+export type FlattenedSectionPhase = FlattenedSection["phase"];
+
 /** Flattened section entry emitted by the AAA analyzer helper. */
 type FlattenedSection = ReturnType<typeof getFlattenedSections>[number];
-
-/** Union of valid AAA phase labels emitted for flattened sections. */
-type FlattenedSectionPhase = FlattenedSection["phase"];
 
 /** Composite input for advancing the AAA section ordering state. */
 interface UpdateSectionOrderInput {
@@ -41,7 +41,7 @@ interface UpdateSectionOrderInput {
  * reportBlankLineSeparators({ report() {} } as never, { sectionComments: [], sourceText: "" } as never);
  * ```
  */
-function reportBlankLineSeparators(
+export function reportBlankLineSeparators(
   context: Rule.RuleContext,
   analysis: TestBlockAnalysis,
 ): void {
@@ -83,7 +83,7 @@ function reportBlankLineSeparators(
  * reportCodeBeforeArrange({ report() {} } as never, { sectionComments: [], statements: [] } as never);
  * ```
  */
-function reportCodeBeforeArrange(
+export function reportCodeBeforeArrange(
   context: Rule.RuleContext,
   analysis: TestBlockAnalysis,
 ): void {
@@ -116,7 +116,7 @@ function reportCodeBeforeArrange(
  * reportEmptySections({ report() {} } as never, { sectionComments: [], statements: [] } as never);
  * ```
  */
-function reportEmptySections(
+export function reportEmptySections(
   context: Rule.RuleContext,
   analysis: TestBlockAnalysis,
 ): void {
@@ -151,7 +151,7 @@ function reportEmptySections(
  * reportMissingSections({ report() {} } as never, { sectionComments: [] } as never);
  * ```
  */
-function reportMissingSections(
+export function reportMissingSections(
   context: Rule.RuleContext,
   analysis: TestBlockAnalysis,
 ): void {
@@ -197,7 +197,7 @@ function reportMissingSections(
  * reportOutOfOrderSections({ report() {} } as never, { sectionComments: [] } as never);
  * ```
  */
-function reportOutOfOrderSections(
+export function reportOutOfOrderSections(
   context: Rule.RuleContext,
   analysis: TestBlockAnalysis,
 ): void {
@@ -235,7 +235,7 @@ function reportOutOfOrderSections(
  * const nextOrder = updateSectionOrder({ context: {} as Rule.RuleContext, lastPhaseOrder: -1, section: {} as never, seenPhases: new Set() });
  * ```
  */
-const updateSectionOrder = (input: UpdateSectionOrderInput): number => {
+export const updateSectionOrder = (input: UpdateSectionOrderInput): number => {
   const { context, lastPhaseOrder, section, seenPhases } = input;
 
   if (seenPhases.has(section.phase)) {
@@ -258,14 +258,4 @@ const updateSectionOrder = (input: UpdateSectionOrderInput): number => {
 
   seenPhases.add(section.phase);
   return Math.max(lastPhaseOrder, currentPhaseOrder);
-};
-
-export type { FlattenedSectionPhase };
-export {
-  reportBlankLineSeparators,
-  reportCodeBeforeArrange,
-  reportEmptySections,
-  reportMissingSections,
-  reportOutOfOrderSections,
-  updateSectionOrder,
 };

@@ -17,7 +17,7 @@ interface AssertionOperands {
  * getAssertOperands(expression);
  * ```
  */
-function getAssertOperands(
+export function getAssertOperands(
   expression: ESTree.CallExpression,
 ): AssertionOperands | undefined {
   if (
@@ -45,7 +45,7 @@ function getAssertOperands(
  * getExpectOperands(expression);
  * ```
  */
-function getExpectOperands(
+export function getExpectOperands(
   expression: ESTree.CallExpression,
 ): AssertionOperands | undefined {
   if (
@@ -87,7 +87,7 @@ function getExpectOperands(
  * getIdentifierName(expression);
  * ```
  */
-function getIdentifierName(
+export function getIdentifierName(
   expression: ESTree.Expression | undefined,
 ): string | undefined {
   return expression?.type === "Identifier" ? expression.name : void 0;
@@ -104,7 +104,7 @@ function getIdentifierName(
  * void actual;
  * ```
  */
-function hasEvaluatedAssertionActual(
+export function hasEvaluatedAssertionActual(
   expression: ESTree.CallExpression,
   isActionExpression: (expression: ESTree.Expression | undefined) => boolean,
 ): boolean {
@@ -123,7 +123,7 @@ function hasEvaluatedAssertionActual(
  * isAssertionCall(node);
  * ```
  */
-function isAssertionCall(node: ESTree.CallExpression): boolean {
+export function isAssertionCall(node: ESTree.CallExpression): boolean {
   return node.callee.type === "Identifier"
     ? ["assert", "assertType", "expect", "expectTypeOf"].includes(
         node.callee.name,
@@ -134,11 +134,3 @@ function isAssertionCall(node: ESTree.CallExpression): boolean {
           (node.callee.object.type === "CallExpression" &&
             isAssertionCall(node.callee.object)));
 }
-
-export {
-  getAssertOperands,
-  getExpectOperands,
-  getIdentifierName,
-  hasEvaluatedAssertionActual,
-  isAssertionCall,
-};

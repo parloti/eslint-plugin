@@ -2,26 +2,8 @@ import type { Rule } from "eslint";
 
 import { noMultipleDeclaratorsRule } from "../rule";
 
-/** Options that shape the mock ESLint source access used by the tests. */
-interface ContextOptions {
-  /** Omits the raw `text` property to exercise the `getText()` fallback path. */
-  omitText?: boolean;
-}
-
-/** Input used to build a mock variable declaration node. */
-interface CreateVariableDeclarationInput {
-  /** Individual declarator source fragments in declaration order. */
-  declaratorTexts: readonly string[];
-  /** Declaration keyword such as `const` or `let`. */
-  kind: string;
-  /** Full file source used to resolve node ranges. */
-  sourceText: string;
-  /** Exact statement text that contains the declaration. */
-  statementText: string;
-}
-
 /** Mock ESTree node shape required by the rule tests. */
-interface MockNode {
+export interface MockNode {
   /** Variable declarators belonging to a declaration statement. */
   declarations?: MockNode[];
   /** TypeScript ambient declaration modifier. */
@@ -38,6 +20,24 @@ interface MockNode {
   range?: Range;
   /** ESTree node type. */
   type: string;
+}
+
+/** Options that shape the mock ESLint source access used by the tests. */
+interface ContextOptions {
+  /** Omits the raw `text` property to exercise the `getText()` fallback path. */
+  omitText?: boolean;
+}
+
+/** Input used to build a mock variable declaration node. */
+interface CreateVariableDeclarationInput {
+  /** Individual declarator source fragments in declaration order. */
+  declaratorTexts: readonly string[];
+  /** Declaration keyword such as `const` or `let`. */
+  kind: string;
+  /** Full file source used to resolve node ranges. */
+  sourceText: string;
+  /** Exact statement text that contains the declaration. */
+  statementText: string;
 }
 
 /** Represents a source range within the original file. */
@@ -72,7 +72,7 @@ interface RuleContextState {
  * const { context, reports } = createContext("const value = 1;");
  * ```
  */
-const createContext = (
+export const createContext = (
   sourceText: string,
   options?: ContextOptions,
 ): RuleContextState => {
@@ -120,7 +120,7 @@ const createContext = (
  * });
  * ```
  */
-const createVariableDeclaration = ({
+export const createVariableDeclaration = ({
   declaratorTexts,
   kind,
   sourceText,
@@ -173,7 +173,7 @@ const createVariableDeclaration = ({
  * runRule(state.context, declaration);
  * ```
  */
-const runRule = (context: Rule.RuleContext, node: MockNode): void => {
+export const runRule = (context: Rule.RuleContext, node: MockNode): void => {
   const listeners = noMultipleDeclaratorsRule.create(context);
   const listener = listeners.VariableDeclaration as
     ((value: Rule.Node) => void) | undefined;
@@ -190,7 +190,7 @@ const runRule = (context: Rule.RuleContext, node: MockNode): void => {
  * const getReplacement = createReplacementReader(reports);
  * ```
  */
-const createReplacementReader = (
+export const createReplacementReader = (
   reports: readonly ReportEntry[],
 ): (() => string | undefined) => {
   const fixer = {
@@ -211,11 +211,3 @@ const createReplacementReader = (
       : fixResult.text;
   };
 };
-
-export {
-  createContext,
-  createReplacementReader,
-  createVariableDeclaration,
-  runRule,
-};
-export type { MockNode };

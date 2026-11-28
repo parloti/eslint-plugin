@@ -26,7 +26,7 @@ import {
  * const create = createNoUnusedPublicMembersListener();
  * ```
  */
-const createNoUnusedPublicMembersListener =
+export const createNoUnusedPublicMembersListener =
   (
     usageAdapters: readonly MemberUsageAdapter[] = [],
   ): ((context: Rule.RuleContext) => Rule.RuleListener) =>
@@ -95,7 +95,7 @@ const createNoUnusedPublicMembersListener =
  * - **Make Members Private or Protected**: Declare internal members as `private` (or `#private`) so the rule ignores them.
  * @see {@link https://github.com/parloti/eslint-plugin/blob/main/docs/rules/no-unused-public-members.md}
  */
-const noUnusedPublicMembersRule: Rule.RuleModule = {
+export const noUnusedPublicMembersRule: Rule.RuleModule = {
   create: createNoUnusedPublicMembersListener(),
   meta: {
     defaultOptions: [
@@ -138,5 +138,3 @@ const noUnusedPublicMembersRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { createNoUnusedPublicMembersListener, noUnusedPublicMembersRule };

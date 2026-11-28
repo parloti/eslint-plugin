@@ -22,7 +22,7 @@ interface RangedVariableDeclaration extends ESTree.VariableDeclaration {
  * void declarations;
  * ```
  */
-function collectDeclarations(
+export function collectDeclarations(
   program: ESTree.Program,
   sourceCode?: Rule.RuleContext["sourceCode"],
 ): Map<string, Declaration> {
@@ -189,5 +189,3 @@ function toDeclaration(
     statementRange: getRemovalRange(statement, sourceCode),
   };
 }
-
-export { collectDeclarations };

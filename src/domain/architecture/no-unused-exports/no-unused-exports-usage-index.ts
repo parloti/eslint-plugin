@@ -26,7 +26,7 @@ interface IndexedUsage {
  * const usages = getIndexedSymbolUsages(program, symbol);
  * ```
  */
-const getIndexedSymbolUsages = (
+export const getIndexedSymbolUsages = (
   program: ts.Program,
   symbol: ts.Symbol,
 ): IndexedUsage[] => {
@@ -63,7 +63,7 @@ const getIndexedSymbolUsages = (
  * const files = getUsageFileClassifications(program, state, repoRoot);
  * ```
  */
-const getUsageFileClassifications = (
+export const getUsageFileClassifications = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -91,5 +91,3 @@ const getUsageFileClassifications = (
 
   return classifications;
 };
-
-export { getIndexedSymbolUsages, getUsageFileClassifications };

@@ -10,7 +10,7 @@ import { blockUsesMember } from "./angular-template-block-usage-utilities";
 import { expressionUsesMember } from "./angular-template-expression-utilities";
 import { withNames } from "./angular-template-usage-context";
 
-const templateNodesUseMember = (
+export const templateNodesUseMember = (
   nodes: AngularTemplateNode[],
   inheritedLocals: TemplateLocals,
   usage: TemplateUsageContext,
@@ -96,5 +96,3 @@ const eventsUseMember = (
     expressionUsesMember(event.handler, eventLocals, usage),
   );
 };
-
-export { templateNodesUseMember };

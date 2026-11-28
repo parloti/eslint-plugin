@@ -43,7 +43,7 @@ const getMemberHostType = (
  * const matches = hasCompatibleMemberShape(valueType, member, checker);
  * ```
  */
-const hasCompatibleMemberShape = (
+export const hasCompatibleMemberShape = (
   valueType: ts.Type,
   member: PublicMember,
   checker: ts.TypeChecker,
@@ -77,7 +77,7 @@ const hasCompatibleMemberShape = (
  * const type = getContextualPropertyType(objectType, "docs", node, checker);
  * ```
  */
-const getContextualPropertyType = (
+export const getContextualPropertyType = (
   objectType: ts.Type | undefined,
   propertyName: string,
   location: ts.Node,
@@ -104,7 +104,7 @@ const getContextualPropertyType = (
  * const parameterType = getCallArgumentType(call, argument, checker);
  * ```
  */
-const getCallArgumentType = (
+export const getCallArgumentType = (
   call: ts.CallExpression,
   argument: ts.Expression,
   checker: ts.TypeChecker,
@@ -134,7 +134,7 @@ const getCallArgumentType = (
  * const declarationOnly = isDeclarationOnlyMethod(declaration);
  * ```
  */
-const isDeclarationOnlyMethod = (declaration: ts.Node): boolean =>
+export const isDeclarationOnlyMethod = (declaration: ts.Node): boolean =>
   ts.isCallSignatureDeclaration(declaration) ||
   ts.isFunctionTypeNode(declaration) ||
   ts.isMethodSignature(declaration) ||
@@ -176,7 +176,7 @@ const getPropertyOrIndexType = (
  * const used = isMemberHandoff(expression, targetType, member, checker, scope);
  * ```
  */
-const isMemberHandoff = (
+export const isMemberHandoff = (
   sourceExpression: ts.Expression,
   targetType: ts.Type | undefined,
   member: PublicMember,
@@ -230,12 +230,4 @@ const isMemberHandoff = (
     (checker.isTypeAssignableTo(hostPropertyType, receivingPropertyType) ||
       checker.isTypeAssignableTo(receivingPropertyType, hostPropertyType))
   );
-};
-
-export {
-  getCallArgumentType,
-  getContextualPropertyType,
-  hasCompatibleMemberShape,
-  isDeclarationOnlyMethod,
-  isMemberHandoff,
 };

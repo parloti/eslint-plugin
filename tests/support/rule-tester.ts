@@ -110,7 +110,7 @@ RuleTester.itOnly = registerItOnly;
  * void ruleTester;
  * ```
  */
-const createRuleTester = (): EndToEndRuleTester => {
+export const createRuleTester = (): EndToEndRuleTester => {
   const ruleTester = new RuleTester({
     languageOptions: { ecmaVersion: 2022, parser, sourceType: "module" },
   });
@@ -136,7 +136,7 @@ const createRuleTester = (): EndToEndRuleTester => {
  * defineRuleTesterSuite("demo-rule", demoRule, { invalid: [], valid: [] });
  * ```
  */
-const defineRuleTesterSuite = (
+export const defineRuleTesterSuite = (
   name: string,
   rule: Rule.RuleModule,
   tests: RuleTesterSuite,
@@ -157,7 +157,7 @@ const defineRuleTesterSuite = (
  * }));
  * ```
  */
-const defineTemporaryFixtureRuleTesterSuite = (
+export const defineTemporaryFixtureRuleTesterSuite = (
   name: string,
   rule: Rule.RuleModule,
   createTests: (fixtureManager: TemporaryFixtureManager) => RuleTesterSuite,
@@ -166,10 +166,4 @@ const defineTemporaryFixtureRuleTesterSuite = (
 
   vitest.afterAll(fixtureManager.cleanupTemporaryDirectories);
   defineRuleTesterSuite(name, rule, createTests(fixtureManager));
-};
-
-export {
-  createRuleTester,
-  defineRuleTesterSuite,
-  defineTemporaryFixtureRuleTesterSuite,
 };

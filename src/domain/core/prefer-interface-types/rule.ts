@@ -104,7 +104,7 @@ const checkVariableDeclarator = (
 };
 
 /** ESLint rule requiring named interface/type aliases for object types. */
-const preferInterfaceTypesRule: Rule.RuleModule = {
+export const preferInterfaceTypesRule: Rule.RuleModule = {
   /**
    * Creates listeners that validate function-like and variable annotations.
    * @param context Rule execution context.
@@ -197,5 +197,3 @@ const preferInterfaceTypesRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { preferInterfaceTypesRule };

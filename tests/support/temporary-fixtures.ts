@@ -3,7 +3,7 @@ import path from "node:path";
 import { cwd } from "node:process";
 
 /** Fixture files and paths created for one temporary project. */
-interface FixtureSet {
+export interface FixtureSet {
   /** Temporary fixture directory path. */
   directory: string;
 
@@ -25,7 +25,7 @@ interface FixtureSet {
 }
 
 /** Helpers for creating and cleaning up temporary fixture projects. */
-interface TemporaryFixtureManager {
+export interface TemporaryFixtureManager {
   /** Removes all temporary directories created by this manager. */
   cleanupTemporaryDirectories: () => void;
 
@@ -63,7 +63,7 @@ const toPosixPath = (filePath: string): string =>
  * void fixtureManager;
  * ```
  */
-const createTemporaryFixtureManager = (): TemporaryFixtureManager => {
+export const createTemporaryFixtureManager = (): TemporaryFixtureManager => {
   const temporaryDirectories: string[] = [];
 
   const createFixtureSet = (
@@ -113,6 +113,3 @@ const createTemporaryFixtureManager = (): TemporaryFixtureManager => {
 
   return { cleanupTemporaryDirectories, createFixtureSet };
 };
-
-export { createTemporaryFixtureManager };
-export type { FixtureSet, TemporaryFixtureManager };

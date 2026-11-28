@@ -14,7 +14,7 @@ import { createPackageSubpathImportMatcher } from "../package-subpath-import-uti
  * withTemporaryFiles({ "package.json": "{}" }, (root) => root);
  * ```
  */
-const withTemporaryFiles = <Result>(
+export const withTemporaryFiles = <Result>(
   files: Readonly<Record<string, string>>,
   callback: (temporaryRoot: string) => Result,
 ): Result => {
@@ -42,7 +42,7 @@ const withTemporaryFiles = <Result>(
  * const packageJson = createPackageJson({ "#src/*": "./src/*" });
  * ```
  */
-const createPackageJson = (value: unknown): string =>
+export const createPackageJson = (value: unknown): string =>
   JSON.stringify({ imports: value });
 
 /**
@@ -56,7 +56,7 @@ const createPackageJson = (value: unknown): string =>
  * matchPackageImport(files, "src/feature.ts", "./feature");
  * ```
  */
-const matchPackageImport = (
+export const matchPackageImport = (
   files: Readonly<Record<string, string>>,
   filename: string,
   sourceSpecifier: string,
@@ -69,5 +69,3 @@ const matchPackageImport = (
 
     return matchAlias(sourceSpecifier);
   });
-
-export { createPackageJson, matchPackageImport, withTemporaryFiles };

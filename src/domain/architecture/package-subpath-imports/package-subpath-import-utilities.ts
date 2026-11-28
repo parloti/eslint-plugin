@@ -165,7 +165,7 @@ const isRelativeModuleSpecifier = (source: string): boolean =>
  * const matchAlias = createPackageSubpathImportMatcher(filename, cwd);
  * ```
  */
-const createPackageSubpathImportMatcher = (
+export const createPackageSubpathImportMatcher = (
   filename: string,
   workingDirectory: string = cwd(),
 ): ((sourceSpecifier: string) => string | undefined) => {
@@ -278,5 +278,3 @@ const createPackageSubpathImportMatcher = (
     return void 0;
   };
 };
-
-export { createPackageSubpathImportMatcher };

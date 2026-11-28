@@ -1,3 +1,24 @@
+/** Type definition for type annotation nodes inspected by this rule. */
+export interface TypeAnnotationNode {
+  /** Source range used for safe autofix replacement. */
+  range?: [number, number];
+
+  /** Type field value. */
+  type: string;
+
+  /** Nested annotation for parenthesized types. */
+  typeAnnotation?: unknown;
+
+  /** Nested member annotations for union/intersection types. */
+  types?: unknown[];
+}
+
+/** Type definition for variable declarator nodes with optional identifiers. */
+export interface VariableDeclaratorNode {
+  /** Identifier or binding pattern for the variable declarator. */
+  id?: unknown;
+}
+
 /** Type definition for function-like nodes carrying parameters and return types. */
 interface FunctionLikeNode {
   /** Params helper value. */
@@ -29,27 +50,6 @@ interface TypeAnnotationContainer {
     /** TypeAnnotation helper value. */
     typeAnnotation?: TypeAnnotationNode;
   };
-}
-
-/** Type definition for type annotation nodes inspected by this rule. */
-interface TypeAnnotationNode {
-  /** Source range used for safe autofix replacement. */
-  range?: [number, number];
-
-  /** Type field value. */
-  type: string;
-
-  /** Nested annotation for parenthesized types. */
-  typeAnnotation?: unknown;
-
-  /** Nested member annotations for union/intersection types. */
-  types?: unknown[];
-}
-
-/** Type definition for variable declarator nodes with optional identifiers. */
-interface VariableDeclaratorNode {
-  /** Identifier or binding pattern for the variable declarator. */
-  id?: unknown;
 }
 
 /**
@@ -86,7 +86,7 @@ const getNestedTypeAnnotation = (
  * const annotation = getTypeAnnotationNode(node);
  * ```
  */
-const getTypeAnnotationNode = (
+export const getTypeAnnotationNode = (
   node: unknown,
 ): TypeAnnotationNode | undefined => {
   if (node === null || typeof node !== "object") {
@@ -110,7 +110,7 @@ const getTypeAnnotationNode = (
  * const annotation = getReturnTypeAnnotation(node);
  * ```
  */
-const getReturnTypeAnnotation = (
+export const getReturnTypeAnnotation = (
   node: unknown,
 ): TypeAnnotationNode | undefined => {
   if (node === null || typeof node !== "object") {
@@ -131,7 +131,7 @@ const getReturnTypeAnnotation = (
  * getParameters();
  * ```
  */
-const getParameters = (node: unknown): unknown[] => {
+export const getParameters = (node: unknown): unknown[] => {
   if (node === null || typeof node !== "object") {
     return [];
   }
@@ -150,7 +150,7 @@ const getParameters = (node: unknown): unknown[] => {
  * const inlineObjectType = getInlineObjectTypeLiteral(annotation);
  * ```
  */
-const getInlineObjectTypeLiteral = (
+export const getInlineObjectTypeLiteral = (
   node: TypeAnnotationNode | undefined,
 ): TypeAnnotationNode | undefined => {
   if (node === void 0) {
@@ -183,11 +183,3 @@ const getInlineObjectTypeLiteral = (
 
   return void 0;
 };
-
-export {
-  getInlineObjectTypeLiteral,
-  getParameters,
-  getReturnTypeAnnotation,
-  getTypeAnnotationNode,
-};
-export type { TypeAnnotationNode, VariableDeclaratorNode };

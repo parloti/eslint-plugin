@@ -80,7 +80,7 @@ const reportVariableDeclaration = (
 };
 
 /** ESLint rule implementation for single-declarator variable statements. */
-const noMultipleDeclaratorsRule: Rule.RuleModule = {
+export const noMultipleDeclaratorsRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener => ({
     VariableDeclaration: (node: Rule.Node): void => {
       reportVariableDeclaration(context, node as VariableDeclarationNode);
@@ -105,5 +105,3 @@ const noMultipleDeclaratorsRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { noMultipleDeclaratorsRule };

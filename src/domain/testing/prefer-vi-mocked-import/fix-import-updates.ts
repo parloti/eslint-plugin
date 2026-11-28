@@ -30,7 +30,7 @@ interface CombinedImportPlanLike {
  * void fixes;
  * ```
  */
-function buildCombinedUpdateFixes(
+export function buildCombinedUpdateFixes(
   combinedPlans: Map<string, CombinedImportPlanLike>,
   fixer: Rule.RuleFixer,
 ): Rule.Fix[] {
@@ -77,5 +77,3 @@ function toCombinedUpdateFix(
 
   return fixer.replaceTextRange(range, statementText);
 }
-
-export { buildCombinedUpdateFixes };

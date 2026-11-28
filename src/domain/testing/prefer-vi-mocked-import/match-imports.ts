@@ -19,6 +19,33 @@ interface RangedImportDeclaration extends ESTree.ImportDeclaration {
 }
 
 /**
+ * Resolves whether imports should be updated in place or inserted.
+ * @param program Program node to inspect.
+ * @param moduleSpecifier Target module path.
+ * @param names Import names that must exist.
+ * @returns Insert or update plan for the import section.
+ * @example
+ * ```typescript
+ * const plan = resolveImportPlan({ body: [], sourceType: "module", type: "Program" } as never, "./x", ["a"]);
+ * void plan;
+ * ```
+ */
+export function resolveImportPlan(
+  program: ESTree.Program,
+  moduleSpecifier: string,
+  names: string[],
+): ImportPlan {
+  const imports = getImportDeclarations(program);
+  const existingImport = imports.find((statement) =>
+    isMatchingImport(statement, moduleSpecifier),
+  );
+
+  return existingImport === void 0
+    ? createInsertPlan(names, imports.at(-1)?.range)
+    : createUpdatePlan(existingImport, names);
+}
+
+/**
  * Builds an import plan for insertion mode.
  * @param names Names to import.
  * @param afterRange Range to insert after.
@@ -159,33 +186,6 @@ function isMatchingImport(
 }
 
 /**
- * Resolves whether imports should be updated in place or inserted.
- * @param program Program node to inspect.
- * @param moduleSpecifier Target module path.
- * @param names Import names that must exist.
- * @returns Insert or update plan for the import section.
- * @example
- * ```typescript
- * const plan = resolveImportPlan({ body: [], sourceType: "module", type: "Program" } as never, "./x", ["a"]);
- * void plan;
- * ```
- */
-function resolveImportPlan(
-  program: ESTree.Program,
-  moduleSpecifier: string,
-  names: string[],
-): ImportPlan {
-  const imports = getImportDeclarations(program);
-  const existingImport = imports.find((statement) =>
-    isMatchingImport(statement, moduleSpecifier),
-  );
-
-  return existingImport === void 0
-    ? createInsertPlan(names, imports.at(-1)?.range)
-    : createUpdatePlan(existingImport, names);
-}
-
-/**
  * Extracts imported identifier name from one specifier.
  * @param specifier Import clause entry.
  * @returns Imported identifier name.
@@ -203,5 +203,3 @@ function toImportedName(
     ? specifier.imported.name
     : void 0;
 }
-
-export { resolveImportPlan };

@@ -21,7 +21,7 @@ interface CapturedReports {
  * const { context, messageIds } = createRecordingContext();
  * ```
  */
-const createRecordingContext = (): CapturedReports => {
+export const createRecordingContext = (): CapturedReports => {
   const messageIds: string[] = [];
   const context = {
     report: (descriptor: Rule.ReportDescriptor): void => {
@@ -44,7 +44,7 @@ const createRecordingContext = (): CapturedReports => {
  * const sectionComment = createSectionCommentFixture(["Arrange"], 2);
  * ```
  */
-const createSectionCommentFixture = (
+export const createSectionCommentFixture = (
   phases: string[],
   line: number,
 ): TestBlockAnalysis["sectionComments"][number] =>
@@ -68,7 +68,7 @@ const createSectionCommentFixture = (
  * const statement = createStatementFixture(["Arrange"], 3);
  * ```
  */
-const createStatementFixture = (
+export const createStatementFixture = (
   phases: string[],
   line: number,
 ): TestBlockAnalysis["statements"][number] =>
@@ -92,7 +92,7 @@ const createStatementFixture = (
  * const analysis = createAnalysisFixture([], []);
  * ```
  */
-const createAnalysisFixture = (
+export const createAnalysisFixture = (
   sectionComments: TestBlockAnalysis["sectionComments"],
   statements: TestBlockAnalysis["statements"],
 ): TestBlockAnalysis =>
@@ -116,7 +116,7 @@ const createAnalysisFixture = (
  * const run = createSectionOrderRun(1, "Arrange", []);
  * ```
  */
-const createSectionOrderRun = (
+export const createSectionOrderRun = (
   lastPhaseOrder: number,
   phase: string,
   seenPhaseNames: string[],
@@ -132,12 +132,4 @@ const createSectionOrderRun = (
     } as Parameters<typeof updateSectionOrder>[0],
     messageIds,
   };
-};
-
-export {
-  createAnalysisFixture,
-  createRecordingContext,
-  createSectionCommentFixture,
-  createSectionOrderRun,
-  createStatementFixture,
 };

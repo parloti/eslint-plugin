@@ -141,7 +141,7 @@ const isOpaqueMethodContractHandoff = (
  * const used = isCallArgumentMember(node, checker, member, scope);
  * ```
  */
-const isCallArgumentMember = (
+export const isCallArgumentMember = (
   node: ts.Node,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -186,7 +186,7 @@ const isCallArgumentMember = (
  * const used = isObjectContractHandoff(node, checker, member, scope);
  * ```
  */
-const isObjectContractHandoff = (
+export const isObjectContractHandoff = (
   node: ts.Node,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -274,5 +274,3 @@ const isObjectContractHandoff = (
 
   return false;
 };
-
-export { isCallArgumentMember, isObjectContractHandoff };

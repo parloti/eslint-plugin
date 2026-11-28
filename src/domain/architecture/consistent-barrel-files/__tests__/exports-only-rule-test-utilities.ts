@@ -112,7 +112,7 @@ const createRuleContext = (
  * const reports = runRule("index.ts", createBody());
  * ```
  */
-const runRule = (
+export const runRule = (
   filename: string,
   body: ESTree.Program["body"],
   options: readonly unknown[] = [],
@@ -137,7 +137,7 @@ const runRule = (
  * const messages = runTypedBarrel('export * from "#conditional";');
  * ```
  */
-const runTypedBarrel = (sourceText: string): string[] => {
+export const runTypedBarrel = (sourceText: string): string[] => {
   const temporaryRoot = path.join(cwd(), "tmp");
   mkdirSync(temporaryRoot, { recursive: true });
   const projectRoot = mkdtempSync(
@@ -214,7 +214,7 @@ const runTypedBarrel = (sourceText: string): string[] => {
  * const runner = createTemporaryRunner([]);
  * ```
  */
-const createTemporaryRunner = (
+export const createTemporaryRunner = (
   temporaryDirectories: string[],
 ): TemporaryRunner => {
   const runForTemporaryFile = (options: TemporaryFileOptions): RuleReport[] => {
@@ -248,5 +248,3 @@ const createTemporaryRunner = (
     runTemporaryIndex,
   };
 };
-
-export { createTemporaryRunner, runRule, runTypedBarrel };

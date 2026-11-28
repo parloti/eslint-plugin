@@ -1,12 +1,12 @@
 import type { Rule } from "eslint";
 
 /** Type definition for rule data. */
-type Comment = ReturnType<
+export type Comment = ReturnType<
   Rule.RuleContext["sourceCode"]["getAllComments"]
 >[number];
 
 /** Type definition for rule data. */
-interface CommentLine {
+export interface CommentLine {
   /** End field value. */
   end: number;
 
@@ -21,7 +21,7 @@ interface CommentLine {
 }
 
 /** Type definition for rule data. */
-interface ParameterMemberTag {
+export interface ParameterMemberTag {
   /** Basename field value. */
   basename: string;
 
@@ -33,9 +33,7 @@ interface ParameterMemberTag {
 }
 
 /** Type definition for rule data. */
-interface TypeAnnotationNode {
+export interface TypeAnnotationNode {
   /** Type field value. */
   type: string;
 }
-
-export type { Comment, CommentLine, ParameterMemberTag, TypeAnnotationNode };

@@ -69,6 +69,7 @@ describe("ready-to-use presets", () => {
       "codeperfect/no-unused-exports",
       "codeperfect/no-unused-public-members",
       "codeperfect/no-useless-delegation",
+      "codeperfect/prefer-inline-exports",
       "codeperfect/prefer-interface-types",
       "codeperfect/prefer-package-subpath-imports",
       "codeperfect/prefer-vi-mocked-import",
@@ -112,6 +113,7 @@ describe("ready-to-use presets", () => {
     const expectedRuleKeys = [
       "codeperfect/no-multiple-declarators",
       "codeperfect/no-useless-delegation",
+      "codeperfect/prefer-inline-exports",
       "codeperfect/prefer-interface-types",
     ];
 

@@ -64,7 +64,7 @@ const buildListenerForFile = (
  * const rule = noReexportsOutsideBarrelsRule;
  * ```
  */
-const noReexportsOutsideBarrelsRule: Rule.RuleModule = {
+export const noReexportsOutsideBarrelsRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     buildListenerForFile(
       context,
@@ -103,5 +103,3 @@ const noReexportsOutsideBarrelsRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { noReexportsOutsideBarrelsRule };

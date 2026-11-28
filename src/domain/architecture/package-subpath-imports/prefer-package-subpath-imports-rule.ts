@@ -97,7 +97,7 @@ const reportPackageSubpathImport = (
 };
 
 /** ESLint rule that prefers package.json subpath imports over matching relative paths. */
-const preferPackageSubpathImportsRule: Rule.RuleModule = {
+export const preferPackageSubpathImportsRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener => {
     const matchPackageImportAlias = createPackageSubpathImportMatcher(
       context.filename,
@@ -153,5 +153,3 @@ const preferPackageSubpathImportsRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { preferPackageSubpathImportsRule };

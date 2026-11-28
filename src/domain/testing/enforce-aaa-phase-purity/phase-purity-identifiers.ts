@@ -11,6 +11,50 @@ interface NodeCandidate {
 }
 
 /**
+ * Collects all identifiers referenced from the Assert phase.
+ * @param analysis Parsed test-block analysis.
+ * @returns Referenced identifier names from Assert statements.
+ * @example
+ * ```typescript
+ * getAssertReferencedIdentifiers({ statements: [] } as never);
+ * ```
+ */
+export function getAssertReferencedIdentifiers(
+  analysis: TestBlockAnalysis,
+): Set<string> {
+  const identifiers = new Set<string>();
+
+  for (const statement of analysis.statements) {
+    collectAssertStatementIdentifiers(statement, identifiers);
+  }
+
+  return identifiers;
+}
+
+/**
+ * Checks whether an Act-phase declaration is later referenced from Assert.
+ * @param assertReferencedIdentifiers Referenced identifiers collected from Assert.
+ * @param statement Statement to inspect.
+ * @returns True when one declared identifier is asserted later.
+ * @example
+ * ```typescript
+ * isActResultAsserted(new Set<string>(), { type: "ExpressionStatement" } as never);
+ * ```
+ */
+export function isActResultAsserted(
+  assertReferencedIdentifiers: Set<string>,
+  statement: ESTree.Statement,
+): boolean {
+  for (const identifier of getActDeclaredIdentifiers(statement)) {
+    if (assertReferencedIdentifiers.has(identifier)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/**
  * Collects referenced identifiers from one Assert-phase statement.
  * @param statement Statement to inspect.
  * @param identifiers Identifier set updated in place.
@@ -119,50 +163,6 @@ function getActDeclaredIdentifiers(statement: ESTree.Statement): Set<string> {
 }
 
 /**
- * Collects all identifiers referenced from the Assert phase.
- * @param analysis Parsed test-block analysis.
- * @returns Referenced identifier names from Assert statements.
- * @example
- * ```typescript
- * getAssertReferencedIdentifiers({ statements: [] } as never);
- * ```
- */
-function getAssertReferencedIdentifiers(
-  analysis: TestBlockAnalysis,
-): Set<string> {
-  const identifiers = new Set<string>();
-
-  for (const statement of analysis.statements) {
-    collectAssertStatementIdentifiers(statement, identifiers);
-  }
-
-  return identifiers;
-}
-
-/**
- * Checks whether an Act-phase declaration is later referenced from Assert.
- * @param assertReferencedIdentifiers Referenced identifiers collected from Assert.
- * @param statement Statement to inspect.
- * @returns True when one declared identifier is asserted later.
- * @example
- * ```typescript
- * isActResultAsserted(new Set<string>(), { type: "ExpressionStatement" } as never);
- * ```
- */
-function isActResultAsserted(
-  assertReferencedIdentifiers: Set<string>,
-  statement: ESTree.Statement,
-): boolean {
-  for (const identifier of getActDeclaredIdentifiers(statement)) {
-    if (assertReferencedIdentifiers.has(identifier)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-/**
  * Checks whether an unknown value is an ESTree node.
  * @param value Unknown value to inspect.
  * @returns True when the value has the shape of an ESTree node.
@@ -179,5 +179,3 @@ function isNode(value: unknown): value is ESTree.Node {
     typeof (value as NodeCandidate).type === "string"
   );
 }
-
-export { getAssertReferencedIdentifiers, isActResultAsserted };

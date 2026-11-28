@@ -127,7 +127,7 @@ const buildMissingListener = (
  * const listener = buildListenerForFile(context, filename, state);
  * ```
  */
-const buildListenerForFile = (
+export const buildListenerForFile = (
   context: Rule.RuleContext,
   filename: string,
   options: ConsistentBarrelFilesState,
@@ -142,5 +142,3 @@ const buildListenerForFile = (
     ? buildListenerForDirectory(context, filename, options)
     : buildForbiddenListener(context, filename, options);
 };
-
-export { buildListenerForFile };

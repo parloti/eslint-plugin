@@ -27,7 +27,7 @@ const customRuleDocumentationBaseUrl =
  * );
  * ```
  */
-function createRuleDocumentation(
+export function createRuleDocumentation(
   ruleName: string,
   description: string,
 ): CustomRuleDocumentation {
@@ -50,5 +50,3 @@ function createRuleDocumentation(
 function getCustomRuleDocumentationUrl(ruleName: string): string {
   return `${customRuleDocumentationBaseUrl}/${ruleName}.md`;
 }
-
-export { createRuleDocumentation };

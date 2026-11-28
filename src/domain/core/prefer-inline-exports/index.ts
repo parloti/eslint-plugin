@@ -1,0 +1,1 @@
+export { preferInlineExportsRule } from "./rule";

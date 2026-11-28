@@ -20,7 +20,7 @@ import {
  * const forwarded = expressionReferencesSymbol(value, symbol, checker);
  * ```
  */
-const expressionReferencesSymbol = (
+export const expressionReferencesSymbol = (
   expression: ts.Expression,
   targetSymbol: ts.Symbol,
   checker: ts.TypeChecker,
@@ -195,5 +195,3 @@ const expressionReferencesSymbol = (
     )
   );
 };
-
-export { expressionReferencesSymbol };

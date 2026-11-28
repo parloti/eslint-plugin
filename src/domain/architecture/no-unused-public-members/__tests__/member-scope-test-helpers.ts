@@ -20,7 +20,7 @@ import { noUnusedPublicMembersRule } from "../rule";
  * const { config, linter } = createScopeLinter(root, program);
  * ```
  */
-const createScopeLinter = (
+export const createScopeLinter = (
   root: string,
   program: ts.Program,
   options: NoUnusedExportsOptions = {},
@@ -48,5 +48,3 @@ const createScopeLinter = (
   ] satisfies LinterTypes.Config[],
   linter: new Linter({ configType: "flat", cwd: root }),
 });
-
-export { createScopeLinter };

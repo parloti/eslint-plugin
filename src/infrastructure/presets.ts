@@ -3,7 +3,7 @@ import type { Linter } from "eslint";
 import { codeperfectPlugin, codeperfectRules } from "./codeperfect-plugin";
 
 /** Represents a ready-to-use preset exported by the package. */
-type CodeperfectPreset = Pick<Linter.Config, "plugins" | "rules">;
+export type CodeperfectPreset = Pick<Linter.Config, "plugins" | "rules">;
 
 /** Represents the enabled rule entries inside a preset. */
 type CodeperfectRuleEntries = Partial<
@@ -33,6 +33,7 @@ const architectureRuleNames = [
 const coreRuleNames = [
   "no-multiple-declarators",
   "no-useless-delegation",
+  "prefer-inline-exports",
   "prefer-interface-types",
 ] as const satisfies readonly CodeperfectRuleName[];
 
@@ -73,6 +74,7 @@ const allRuleNames = [
   "no-reexports-outside-barrels",
   "no-unused-exports",
   "no-unused-public-members",
+  "prefer-inline-exports",
   "prefer-interface-types",
   "prefer-package-subpath-imports",
   "prefer-vi-mocked-import",
@@ -119,22 +121,19 @@ function createRules(
 }
 
 /** Preset that enables every package-owned rule. */
-const all = createPreset(allRuleNames);
+export const all = createPreset(allRuleNames);
 
 /** Preset that enables architecture-focused rules. */
-const architecture = createPreset(architectureRuleNames);
+export const architecture = createPreset(architectureRuleNames);
 
 /** Preset that enables core rules. */
-const core = createPreset(coreRuleNames);
+export const core = createPreset(coreRuleNames);
 
 /** Preset that enables documentation rules. */
-const documentation = createPreset(documentationRuleNames);
+export const documentation = createPreset(documentationRuleNames);
 
 /** Preset that enables testing rules. */
-const testing = createPreset(testingRuleNames);
+export const testing = createPreset(testingRuleNames);
 
 /** Preset that enables AAA-specific testing rules. */
-const aaa = createPreset(aaaRuleNames);
-
-export { aaa, all, architecture, core, documentation, testing };
-export type { CodeperfectPreset };
+export const aaa = createPreset(aaaRuleNames);

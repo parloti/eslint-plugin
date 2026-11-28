@@ -1,12 +1,12 @@
 import type { Rule } from "eslint";
 
 /** Type definition for rule data. */
-type Comment = ReturnType<
+export type Comment = ReturnType<
   Rule.RuleContext["sourceCode"]["getAllComments"]
 >[number];
 
 /** Type definition for rule data. */
-interface Example {
+export interface Example {
   /** Content field value. */
   content: string;
 
@@ -24,7 +24,5 @@ interface Example {
 }
 
 /** Type definition for rule data. */
-type Problem =
+export type Problem =
   "contentOutsideFence" | "emptyExample" | "missingFence" | "missingLanguage";
-
-export type { Comment, Example, Problem };

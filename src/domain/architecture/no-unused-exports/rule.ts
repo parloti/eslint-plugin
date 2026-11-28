@@ -30,7 +30,7 @@ import {
  * - **Move to Test Utilities**: If the symbol is genuinely only needed for testing, move it to a test file or a dedicated test utilities folder.
  * @see {@link https://github.com/parloti/eslint-plugin/blob/main/docs/rules/no-unused-exports.md}
  */
-const noUnusedExportsRule: Rule.RuleModule = {
+export const noUnusedExportsRule: Rule.RuleModule = {
   create(context: Rule.RuleContext): Rule.RuleListener {
     const state = getOptions(context.options);
     const filename = context.filename;
@@ -129,5 +129,3 @@ const noUnusedExportsRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { noUnusedExportsRule };

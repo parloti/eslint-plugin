@@ -171,7 +171,7 @@ const getComparisonDeclaredIdentifiers = (
 };
 
 /** Enforces actual/expected-style prefixes for assert-phase comparison variables. */
-const assertActualExpectedNamesRule: Rule.RuleModule = {
+export const assertActualExpectedNamesRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     ({
       CallExpression(node): void {
@@ -213,5 +213,3 @@ const assertActualExpectedNamesRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { assertActualExpectedNamesRule };

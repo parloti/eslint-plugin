@@ -12,7 +12,7 @@ import type {
  * const parts = splitModuleSpecifier("./feature?raw");
  * ```
  */
-const splitModuleSpecifier = (source: string): ModuleSpecifierParts => {
+export const splitModuleSpecifier = (source: string): ModuleSpecifierParts => {
   const queryIndex = source.indexOf("?");
   const hashIndex = source.indexOf("#");
   const endIndexCandidates = [queryIndex, hashIndex].filter(
@@ -39,7 +39,7 @@ const splitModuleSpecifier = (source: string): ModuleSpecifierParts => {
  * const aliasSpecifier = matchPackageSubpathImportAlias(alias, "src/feature");
  * ```
  */
-const matchPackageSubpathImportAlias = (
+export const matchPackageSubpathImportAlias = (
   alias: PackageSubpathImportAlias,
   packagePath: string,
 ): string | undefined => {
@@ -64,5 +64,3 @@ const matchPackageSubpathImportAlias = (
 
   return `${aliasPrefix}${wildcardValue}${aliasSuffix}`;
 };
-
-export { matchPackageSubpathImportAlias, splitModuleSpecifier };

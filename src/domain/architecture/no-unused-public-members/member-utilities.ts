@@ -78,7 +78,7 @@ const getProgramSourceFileIndex = (
  * const unused = collectUnusedPublicMembers(sourceFile, program, state, repoRoot, services);
  * ```
  */
-const collectUnusedPublicMembers = (
+export const collectUnusedPublicMembers = (
   sourceFile: ts.SourceFile,
   program: ts.Program,
   state: NoUnusedExportsState,
@@ -141,7 +141,7 @@ const collectUnusedPublicMembers = (
  * );
  * ```
  */
-const getProgramSourceFile = (
+export const getProgramSourceFile = (
   program: ts.Program,
   filename: string,
   projectRoot: string,
@@ -159,7 +159,5 @@ const getProgramSourceFile = (
  * const projectRoot = getProjectRoot(program);
  * ```
  */
-const getProjectRoot = (program: ts.Program): string =>
+export const getProjectRoot = (program: ts.Program): string =>
   path.resolve(program.getCurrentDirectory());
-
-export { collectUnusedPublicMembers, getProgramSourceFile, getProjectRoot };

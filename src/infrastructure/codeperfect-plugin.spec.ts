@@ -19,6 +19,7 @@ describe("codeperfect plugin", () => {
       "no-unused-exports",
       "no-unused-public-members",
       "no-useless-delegation",
+      "prefer-inline-exports",
       "prefer-interface-types",
       "prefer-package-subpath-imports",
       "prefer-vi-mocked-import",
@@ -108,6 +109,11 @@ const expectedRuleContracts = [
     "no-useless-delegation",
     "suggestion",
     "Disallow named functions that only delegate directly to another call.",
+  ],
+  [
+    "prefer-inline-exports",
+    "suggestion",
+    "Prefer exporting local declarations inline instead of with a separate export statement.",
   ],
   [
     "prefer-interface-types",

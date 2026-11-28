@@ -14,6 +14,7 @@ import {
   noUnusedExportsRule,
   noUnusedPublicMembersRule,
   noUselessDelegationRule,
+  preferInlineExportsRule,
   preferInterfaceTypesRule,
   preferPackageSubpathImportsRule,
   preferViMockedImportRule,
@@ -25,7 +26,7 @@ import {
 } from "../domain";
 
 /** Rule registry exposed by the package plugin. */
-const codeperfectRules = {
+export const codeperfectRules = {
   "assert-actual-expected-names": assertActualExpectedNamesRule,
   "barrel-files-exports-only": barrelFilesExportsOnlyRule,
   "consistent-barrel-files": consistentBarrelFilesRule,
@@ -39,6 +40,7 @@ const codeperfectRules = {
   "no-unused-exports": noUnusedExportsRule,
   "no-unused-public-members": noUnusedPublicMembersRule,
   "no-useless-delegation": noUselessDelegationRule,
+  "prefer-inline-exports": preferInlineExportsRule,
   "prefer-interface-types": preferInterfaceTypesRule,
   "prefer-package-subpath-imports": preferPackageSubpathImportsRule,
   "prefer-vi-mocked-import": preferViMockedImportRule,
@@ -50,9 +52,7 @@ const codeperfectRules = {
 } as const satisfies Record<string, Rule.RuleModule>;
 
 /** ESLint plugin object exported by the package. */
-const codeperfectPlugin = {
+export const codeperfectPlugin = {
   meta: { name: "@codeperfect/eslint-plugin" },
   rules: codeperfectRules,
 } satisfies NonNullable<Linter.Config["plugins"]>[string];
-
-export { codeperfectPlugin, codeperfectRules };

@@ -20,7 +20,7 @@ const programExportCaches = new WeakMap<
  * const comparable = toComparableAbsolutePath("/repo/src/feature.ts");
  * ```
  */
-const toComparableAbsolutePath = (inputPath: string): string => {
+export const toComparableAbsolutePath = (inputPath: string): string => {
   const absolutePath = path.normalize(path.resolve(inputPath));
 
   return absolutePath.toLowerCase();
@@ -35,7 +35,7 @@ const toComparableAbsolutePath = (inputPath: string): string => {
  * const keys = getDeclarationKeys(symbol);
  * ```
  */
-const getDeclarationKeys = (symbol: ts.Symbol): Set<string> => {
+export const getDeclarationKeys = (symbol: ts.Symbol): Set<string> => {
   const cached = declarationKeyCache.get(symbol);
   if (cached !== void 0) {
     return cached;
@@ -63,7 +63,7 @@ const getDeclarationKeys = (symbol: ts.Symbol): Set<string> => {
  * const same = isSameSymbol(left, right);
  * ```
  */
-const isSameSymbol = (left: ts.Symbol, right: ts.Symbol): boolean => {
+export const isSameSymbol = (left: ts.Symbol, right: ts.Symbol): boolean => {
   if (left === right) {
     return true;
   }
@@ -90,7 +90,7 @@ const isSameSymbol = (left: ts.Symbol, right: ts.Symbol): boolean => {
  * const resolved = resolveCanonicalSymbol(symbol, checker);
  * ```
  */
-const resolveCanonicalSymbol = (
+export const resolveCanonicalSymbol = (
   symbol: ts.Symbol,
   checker: ts.TypeChecker,
 ): ts.Symbol => {
@@ -116,7 +116,7 @@ const resolveCanonicalSymbol = (
  * const symbol = getExportedSymbol(program, sourceFilename, "feature");
  * ```
  */
-const getExportedSymbol = (
+export const getExportedSymbol = (
   program: ts.Program,
   sourceFilename: string,
   exportedName: string,
@@ -162,12 +162,4 @@ const getExportedSymbol = (
   cache.exports.set(filename, exports);
 
   return exports.get(exportedName);
-};
-
-export {
-  getDeclarationKeys,
-  getExportedSymbol,
-  isSameSymbol,
-  resolveCanonicalSymbol,
-  toComparableAbsolutePath,
 };

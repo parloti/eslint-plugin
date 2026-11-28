@@ -6,7 +6,7 @@ import { reportExample } from "./reporting";
 /**
  * ESLint rule requiring \@example tags to use fenced code blocks with a language.
  */
-const requireExampleLanguageRule: Rule.RuleModule = {
+export const requireExampleLanguageRule: Rule.RuleModule = {
   create(context: Rule.RuleContext): Rule.RuleListener {
     const { sourceCode } = context;
 
@@ -54,5 +54,3 @@ const requireExampleLanguageRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { requireExampleLanguageRule };

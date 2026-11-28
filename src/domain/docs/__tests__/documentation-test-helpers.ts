@@ -17,7 +17,7 @@ type FixResult = Exclude<ReturnType<Rule.ReportFixer>, null>;
  * createFixer();
  * ```
  */
-const createFixer = (): Rule.RuleFixer => ({
+export const createFixer = (): Rule.RuleFixer => ({
   insertTextAfter: (syntaxElement, text): Rule.Fix => {
     const [, endOffset] = syntaxElement.range ?? [0, 0];
 
@@ -63,7 +63,7 @@ const isFixIterable = (fixResult: FixResult): fixResult is Iterable<Rule.Fix> =>
  * getFixText();
  * ```
  */
-const getFixText = (fixResult?: FixResult): string | undefined => {
+export const getFixText = (fixResult?: FixResult): string | undefined => {
   if (fixResult === void 0) {
     return void 0;
   }
@@ -79,7 +79,7 @@ const getFixText = (fixResult?: FixResult): string | undefined => {
  * getFixes();
  * ```
  */
-const getFixes = (reports: FixReportEntry[]): Rule.Fix[] => {
+export const getFixes = (reports: FixReportEntry[]): Rule.Fix[] => {
   const fixer = createFixer();
   const fixes: Rule.Fix[] = [];
 
@@ -108,7 +108,7 @@ const getFixes = (reports: FixReportEntry[]): Rule.Fix[] => {
  * applyFixes();
  * ```
  */
-const applyFixes = (sourceText: string, fixes: Rule.Fix[]): string => {
+export const applyFixes = (sourceText: string, fixes: Rule.Fix[]): string => {
   const sorted = fixes.toSorted(
     (left, right) => right.range[0] - left.range[0],
   );
@@ -125,5 +125,3 @@ const applyFixes = (sourceText: string, fixes: Rule.Fix[]): string => {
 
   return output;
 };
-
-export { applyFixes, createFixer, getFixes, getFixText };

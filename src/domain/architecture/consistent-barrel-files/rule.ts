@@ -11,7 +11,7 @@ import { getOptions } from "./consistent-barrel-files-options";
  * const rule = consistentBarrelFilesRule;
  * ```
  */
-const consistentBarrelFilesRule: Rule.RuleModule = {
+export const consistentBarrelFilesRule: Rule.RuleModule = {
   create(context: Rule.RuleContext): Rule.RuleListener {
     const { filename, options } = context;
 
@@ -55,5 +55,3 @@ const consistentBarrelFilesRule: Rule.RuleModule = {
     type: "problem",
   },
 };
-
-export { consistentBarrelFilesRule };

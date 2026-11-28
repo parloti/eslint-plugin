@@ -1,7 +1,7 @@
 import type { Rule, SourceCode } from "eslint";
 
 /** Type definition for rule data. */
-type Comment = ReturnType<
+export type Comment = ReturnType<
   Rule.RuleContext["sourceCode"]["getAllComments"]
 >[number];
 
@@ -48,11 +48,10 @@ interface SingleJsdocContext {
  * const comment = createComment("*\n * ok\n ", [0, 10]);
  * ```
  */
-const createComment = (value: string, range?: [number, number]): Comment => ({
-  range,
-  type: "Block",
-  value,
-});
+export const createComment = (
+  value: string,
+  range?: [number, number],
+): Comment => ({ range, type: "Block", value });
 
 /**
  * Creates a source code wrapper with comments.
@@ -64,7 +63,10 @@ const createComment = (value: string, range?: [number, number]): Comment => ({
  * const sourceCode = createSourceCode("function demo() {}", []);
  * ```
  */
-const createSourceCode = (text: string, comments: Comment[]): SourceCode =>
+export const createSourceCode = (
+  text: string,
+  comments: Comment[],
+): SourceCode =>
   ({
     getAllComments: (): Comment[] => comments,
     text,
@@ -93,7 +95,7 @@ const createFunctionNode = (sourceText: string): Rule.Node =>
  * const context = createDualJsdocContext();
  * ```
  */
-const createDualJsdocContext = (): DualJsdocContext => {
+export const createDualJsdocContext = (): DualJsdocContext => {
   const sourceText = [
     "/**\n * first\n */",
     "/**\n * second\n */",
@@ -121,7 +123,7 @@ const createDualJsdocContext = (): DualJsdocContext => {
  * const context = createSingleJsdocContext();
  * ```
  */
-const createSingleJsdocContext = (): SingleJsdocContext => {
+export const createSingleJsdocContext = (): SingleJsdocContext => {
   const sourceText = ["/**\n * ok\n */", "function demo() {}"].join("\n");
   const comment = createComment("*\n * ok\n ", [
     0,
@@ -143,7 +145,7 @@ const createSingleJsdocContext = (): SingleJsdocContext => {
  * const context = createNonJsdocContext();
  * ```
  */
-const createNonJsdocContext = (): JsdocLookupContext => {
+export const createNonJsdocContext = (): JsdocLookupContext => {
   const sourceText = "// line\nfunction demo() {}";
   const comment = { range: [0, 7], type: "Line", value: " line" } as Comment;
 
@@ -161,7 +163,7 @@ const createNonJsdocContext = (): JsdocLookupContext => {
  * const context = createRangeMissingContext();
  * ```
  */
-const createRangeMissingContext = (): JsdocLookupContext => {
+export const createRangeMissingContext = (): JsdocLookupContext => {
   const sourceText = "function demo() {}";
   const comment = { type: "Block", value: "*\n * ok\n " } as Comment;
 
@@ -170,13 +172,3 @@ const createRangeMissingContext = (): JsdocLookupContext => {
     sourceCode: createSourceCode(sourceText, [comment]),
   };
 };
-
-export {
-  createComment,
-  createDualJsdocContext,
-  createNonJsdocContext,
-  createRangeMissingContext,
-  createSingleJsdocContext,
-  createSourceCode,
-};
-export type { Comment };

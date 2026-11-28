@@ -7,7 +7,7 @@ import {
 } from "../aaa/analyzer.analysis.helpers";
 
 /** Requires the Act phase to contain a single top-level statement. */
-const singleActStatementRule: Rule.RuleModule = {
+export const singleActStatementRule: Rule.RuleModule = {
   create: (context: Rule.RuleContext): Rule.RuleListener =>
     ({
       CallExpression(node): void {
@@ -46,5 +46,3 @@ const singleActStatementRule: Rule.RuleModule = {
     type: "suggestion",
   },
 };
-
-export { singleActStatementRule };

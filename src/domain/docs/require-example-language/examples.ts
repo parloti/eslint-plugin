@@ -136,6 +136,63 @@ const updateFenceStateForLine = (
 };
 
 /**
+ * Builds an Example from parsed header and body data.
+ * @param context Parsed example context.
+ * @returns Example metadata extracted from the parsed data.
+ * @example
+ * ```typescript
+ * const example = buildExampleFromParts(context);
+ * ```
+ */
+export function buildExampleFromParts(
+  context: ExampleFromPartsContext,
+): Example {
+  const { bodyLines, commentValue, endOffset, header, startOffset } = context;
+  const content = buildExampleContent({ body: bodyLines.join("\n"), header });
+  const lineMeta = getLineMeta({ commentValue, startOffset });
+
+  return {
+    content: content.trim(),
+    endOffset,
+    lineIndex: lineMeta.lineIndex,
+    prefix: getPrefix(header),
+    startOffset,
+  };
+}
+
+/**
+ * Checks example content for required fences and language.
+ * @param content Example content to inspect.
+ * @returns Problem identifier when the content is invalid.
+ * @example
+ * ```typescript
+ * const problem = checkExampleContent("```typescript\nconst ok = true;\n```");
+ * ```
+ */
+export function checkExampleContent(content: string): Problem | undefined {
+  if (content.trim().length === 0) {
+    return "emptyExample";
+  }
+
+  const { hasEmptyFence, hasOutsideFenceContent, missingLanguage, sawFence } =
+    analyzeFenceContent(content);
+
+  if (missingLanguage) {
+    return "missingLanguage";
+  }
+
+  if (sawFence && hasOutsideFenceContent) {
+    return "contentOutsideFence";
+  }
+
+  if (sawFence && hasEmptyFence) {
+    return "emptyExample";
+  }
+
+  return sawFence ? void 0 : "missingFence";
+}
+
+/**
  * Analyzes fenced code blocks for missing language identifiers.
  * @param content Example content to analyze.
  * @returns Fence analysis results.
@@ -190,60 +247,3 @@ function buildExampleContent(context: ExampleContentContext): string {
 
   return inlineContent.length > 0 ? `${inlineContent}\n${body}` : body;
 }
-
-/**
- * Builds an Example from parsed header and body data.
- * @param context Parsed example context.
- * @returns Example metadata extracted from the parsed data.
- * @example
- * ```typescript
- * const example = buildExampleFromParts(context);
- * ```
- */
-function buildExampleFromParts(context: ExampleFromPartsContext): Example {
-  const { bodyLines, commentValue, endOffset, header, startOffset } = context;
-  const content = buildExampleContent({ body: bodyLines.join("\n"), header });
-  const lineMeta = getLineMeta({ commentValue, startOffset });
-
-  return {
-    content: content.trim(),
-    endOffset,
-    lineIndex: lineMeta.lineIndex,
-    prefix: getPrefix(header),
-    startOffset,
-  };
-}
-
-/**
- * Checks example content for required fences and language.
- * @param content Example content to inspect.
- * @returns Problem identifier when the content is invalid.
- * @example
- * ```typescript
- * const problem = checkExampleContent("```typescript\nconst ok = true;\n```");
- * ```
- */
-function checkExampleContent(content: string): Problem | undefined {
-  if (content.trim().length === 0) {
-    return "emptyExample";
-  }
-
-  const { hasEmptyFence, hasOutsideFenceContent, missingLanguage, sawFence } =
-    analyzeFenceContent(content);
-
-  if (missingLanguage) {
-    return "missingLanguage";
-  }
-
-  if (sawFence && hasOutsideFenceContent) {
-    return "contentOutsideFence";
-  }
-
-  if (sawFence && hasEmptyFence) {
-    return "emptyExample";
-  }
-
-  return sawFence ? void 0 : "missingFence";
-}
-
-export { buildExampleFromParts, checkExampleContent };

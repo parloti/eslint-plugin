@@ -3,7 +3,7 @@ import type * as ESTree from "estree";
 import type { LocatedComment, SourceComment } from "./types";
 
 /** Array mutator methods that imply observable state changes. */
-const arrayMutationMethods = new Set([
+export const arrayMutationMethods = new Set([
   "copyWithin",
   "fill",
   "pop",
@@ -47,7 +47,7 @@ const utilityMethodNames = new Set([
 ]);
 
 /** Method names that usually behave like void side-effect helpers. */
-const voidLikeMethodNames = new Set([
+export const voidLikeMethodNames = new Set([
   "clear",
   "debug",
   "dispatch",
@@ -72,7 +72,7 @@ const voidLikeMethodNames = new Set([
  * getExpressionName(expression);
  * ```
  */
-function getExpressionName(
+export function getExpressionName(
   expression: ESTree.Expression | ESTree.PrivateIdentifier | ESTree.Super,
 ): string | undefined {
   if (expression.type === "Super") {
@@ -98,26 +98,10 @@ function getExpressionName(
  * getInvokedName(expression);
  * ```
  */
-function getInvokedName(
+export function getInvokedName(
   expression: ESTree.CallExpression | ESTree.NewExpression,
 ): string | undefined {
   return getExpressionName(expression.callee);
-}
-
-/**
- * Splits an identifier into lowercase word tokens.
- * @param identifier Input identifier value.
- * @returns Return value output.
- * @example
- * ```typescript
- * getNameWords("scheduleAndFlush");
- * ```
- */
-function getNameWords(identifier: string): string[] {
-  return identifier
-    .split(/(?=[A-Z])|[_-]/u)
-    .map((segment) => segment.toLowerCase())
-    .filter((segment) => segment.length > 0);
 }
 
 /**
@@ -129,7 +113,7 @@ function getNameWords(identifier: string): string[] {
  * isCallableExpression(expression);
  * ```
  */
-function isCallableExpression(
+export function isCallableExpression(
   expression: ESTree.Expression | undefined,
 ): expression is ESTree.CallExpression | ESTree.NewExpression {
   return (
@@ -147,7 +131,9 @@ function isCallableExpression(
  * isLocatedComment(comment);
  * ```
  */
-function isLocatedComment(comment: SourceComment): comment is LocatedComment {
+export function isLocatedComment(
+  comment: SourceComment,
+): comment is LocatedComment {
   return (
     comment.loc !== null && comment.loc !== void 0 && comment.range !== void 0
   );
@@ -163,7 +149,7 @@ function isLocatedComment(comment: SourceComment): comment is LocatedComment {
  * isRangeWithin(range, container);
  * ```
  */
-function isRangeWithin(
+export function isRangeWithin(
   range: [number, number],
   container: [number, number],
 ): boolean {
@@ -180,7 +166,7 @@ function isRangeWithin(
  * isUtilityConstructor(expression, "Map");
  * ```
  */
-function isUtilityConstructor(
+export function isUtilityConstructor(
   expression: ESTree.CallExpression | ESTree.NewExpression,
   calleeName: string,
 ): boolean {
@@ -207,7 +193,7 @@ function isUtilityConstructor(
  * isUtilityNamedCall("setupFixture");
  * ```
  */
-function isUtilityNamedCall(calleeName: string): boolean {
+export function isUtilityNamedCall(calleeName: string): boolean {
   return utilityMethodNames.has(calleeName) || setupLikeNames.test(calleeName);
 }
 
@@ -220,7 +206,7 @@ function isUtilityNamedCall(calleeName: string): boolean {
  * isUtilityNamespaceCall(expression);
  * ```
  */
-function isUtilityNamespaceCall(
+export function isUtilityNamespaceCall(
   expression: ESTree.CallExpression | ESTree.NewExpression,
 ): boolean {
   return (
@@ -239,20 +225,22 @@ function isUtilityNamespaceCall(
  * isVoidLikeMethodName("scheduleAndFlush");
  * ```
  */
-function isVoidLikeMethodName(calleeName: string): boolean {
+export function isVoidLikeMethodName(calleeName: string): boolean {
   return getNameWords(calleeName).some((word) => voidLikeMethodNames.has(word));
 }
 
-export {
-  arrayMutationMethods,
-  getExpressionName,
-  getInvokedName,
-  isCallableExpression,
-  isLocatedComment,
-  isRangeWithin,
-  isUtilityConstructor,
-  isUtilityNamedCall,
-  isUtilityNamespaceCall,
-  isVoidLikeMethodName,
-  voidLikeMethodNames,
-};
+/**
+ * Splits an identifier into lowercase word tokens.
+ * @param identifier Input identifier value.
+ * @returns Return value output.
+ * @example
+ * ```typescript
+ * getNameWords("scheduleAndFlush");
+ * ```
+ */
+function getNameWords(identifier: string): string[] {
+  return identifier
+    .split(/(?=[A-Z])|[_-]/u)
+    .map((segment) => segment.toLowerCase())
+    .filter((segment) => segment.length > 0);
+}

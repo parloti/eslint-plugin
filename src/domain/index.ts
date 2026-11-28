@@ -12,6 +12,7 @@ export {
 export {
   noMultipleDeclaratorsRule,
   noUselessDelegationRule,
+  preferInlineExportsRule,
   preferInterfaceTypesRule,
 } from "./core";
 export {

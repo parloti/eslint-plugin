@@ -122,7 +122,7 @@ const shouldLintFile = (
  * const listener = buildListenerForFilename(context, filename, options);
  * ```
  */
-const buildListenerForFilename = (
+export const buildListenerForFilename = (
   context: Rule.RuleContext,
   filename: string,
   options: RequireTestCompanionState,
@@ -147,5 +147,3 @@ const buildListenerForFilename = (
     suffix: testSuffix,
   });
 };
-
-export { buildListenerForFilename };

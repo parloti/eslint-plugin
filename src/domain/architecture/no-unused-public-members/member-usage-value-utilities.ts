@@ -23,7 +23,7 @@ import {
  * const used = containsSerializedMember(type, checker, member, new Set(), 5);
  * ```
  */
-const containsSerializedMember = (
+export const containsSerializedMember = (
   type: ts.Type,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -87,7 +87,7 @@ const containsSerializedMember = (
  * const carries = expressionCarriesMemberValue(value, checker, member, scope);
  * ```
  */
-const expressionCarriesMemberValue = (
+export const expressionCarriesMemberValue = (
   expression: ts.Expression,
   checker: ts.TypeChecker,
   member: PublicMember,
@@ -139,5 +139,3 @@ const expressionCarriesMemberValue = (
     )
   );
 };
-
-export { containsSerializedMember, expressionCarriesMemberValue };

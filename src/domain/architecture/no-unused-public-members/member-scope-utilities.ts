@@ -13,15 +13,15 @@ import {
   setMemberProgramCache,
 } from "./member-program-cache-utilities";
 
-interface AnalysisScopeIndex {
-  fileToScope: Map<string, MemberAnalysisScope>;
-  scopes: MemberAnalysisScope[];
-}
-
-interface MemberAnalysisScope {
+export interface MemberAnalysisScope {
   apiFiles: ts.SourceFile[];
   root: string;
   sourceFiles: Set<ts.SourceFile>;
+}
+
+interface AnalysisScopeIndex {
+  fileToScope: Map<string, MemberAnalysisScope>;
+  scopes: MemberAnalysisScope[];
 }
 
 const compiledMinimatchCache = new Map<
@@ -172,7 +172,7 @@ const getMemberAnalysisScopeIndex = (
  * const scope = getMemberAnalysisScope(program, state, repoRoot, filename);
  * ```
  */
-const getMemberAnalysisScope = (
+export const getMemberAnalysisScope = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -210,7 +210,7 @@ const getMemberAnalysisScope = (
  * const entries = getMemberApiSourceFiles(program, state, repoRoot);
  * ```
  */
-const getMemberApiSourceFiles = (
+export const getMemberApiSourceFiles = (
   program: ts.Program,
   state: NoUnusedExportsState,
   repoRoot: string,
@@ -218,6 +218,3 @@ const getMemberApiSourceFiles = (
   getMemberAnalysisScopeIndex(program, state, repoRoot).scopes.flatMap(
     (scope) => scope.apiFiles,
   );
-
-export { getMemberAnalysisScope, getMemberApiSourceFiles };
-export type { MemberAnalysisScope };

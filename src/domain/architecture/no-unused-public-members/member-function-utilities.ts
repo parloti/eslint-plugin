@@ -1,12 +1,12 @@
 import ts from "typescript";
 
+export type LocalFunction = ts.SignatureDeclaration & { body: ts.ConciseBody };
+
 interface FunctionFacts {
   allCalls: readonly ts.CallExpression[];
   calls: readonly ts.CallExpression[];
   returns: readonly ts.Expression[];
 }
-
-type LocalFunction = ts.SignatureDeclaration & { body: ts.ConciseBody };
 
 const functionFacts = new WeakMap<LocalFunction, FunctionFacts>();
 
@@ -19,7 +19,7 @@ const functionFacts = new WeakMap<LocalFunction, FunctionFacts>();
  * if (hasFunctionBody(declaration)) inspect(declaration.body);
  * ```
  */
-const hasFunctionBody = (
+export const hasFunctionBody = (
   declaration: ts.SignatureDeclaration | undefined,
 ): declaration is LocalFunction =>
   declaration !== void 0 &&
@@ -35,7 +35,7 @@ const hasFunctionBody = (
  * const facts = getFunctionFacts(declaration);
  * ```
  */
-const getFunctionFacts = (declaration: LocalFunction): FunctionFacts => {
+export const getFunctionFacts = (declaration: LocalFunction): FunctionFacts => {
   const cached = functionFacts.get(declaration);
   if (cached !== void 0) {
     return cached;
@@ -75,6 +75,3 @@ const getFunctionFacts = (declaration: LocalFunction): FunctionFacts => {
   functionFacts.set(declaration, facts);
   return facts;
 };
-
-export { getFunctionFacts, hasFunctionBody };
-export type { LocalFunction };

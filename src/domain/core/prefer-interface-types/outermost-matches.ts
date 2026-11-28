@@ -9,7 +9,7 @@ import type { NamedInlineTypeMatch, NamingNode } from "./types";
  * const outermostMatches = getOutermostMatches(matches);
  * ```
  */
-function getOutermostMatches(
+export function getOutermostMatches(
   matches: readonly NamedInlineTypeMatch[],
 ): readonly NamedInlineTypeMatch[] {
   const matchedNodes = new Set<unknown>(matches.map((match) => match.node));
@@ -28,5 +28,3 @@ function getOutermostMatches(
     return true;
   });
 }
-
-export { getOutermostMatches };

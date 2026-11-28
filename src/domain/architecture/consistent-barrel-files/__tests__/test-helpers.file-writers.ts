@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
  * writeBarrel("/tmp/index.ts");
  * ```
  */
-const writeBarrel = (filePath: string): void => {
+export const writeBarrel = (filePath: string): void => {
   writeFileSync(filePath, "export * from './feature';", "utf8");
 };
 
@@ -20,8 +20,6 @@ const writeBarrel = (filePath: string): void => {
  * writeFeature("/tmp/feature.ts");
  * ```
  */
-const writeFeature = (filePath: string): void => {
+export const writeFeature = (filePath: string): void => {
   writeFileSync(filePath, "export const feature = 1;", "utf8");
 };
-
-export { writeBarrel, writeFeature };

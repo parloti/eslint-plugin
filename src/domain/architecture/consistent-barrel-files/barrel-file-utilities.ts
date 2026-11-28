@@ -45,7 +45,7 @@ interface DirectoryModuleFile {
  * const names = normalizeAllowedBarrelNames(["index", "barrel"]);
  * ```
  */
-const normalizeAllowedBarrelNames = (value: unknown): string[] => {
+export const normalizeAllowedBarrelNames = (value: unknown): string[] => {
   if (!Array.isArray(value)) {
     return [...DEFAULT_ALLOWED_BARREL_NAMES];
   }
@@ -113,7 +113,7 @@ const getModuleFileStem = (filename: string): string | undefined => {
  * const lintable = isLintableModuleFile(`${cwd()}/src/index.ts`);
  * ```
  */
-const isLintableModuleFile = (filename: string): boolean => {
+export const isLintableModuleFile = (filename: string): boolean => {
   return (
     getRepoRelativePath(filename) !== void 0 &&
     getModuleFileStem(filename) !== void 0
@@ -130,7 +130,7 @@ const isLintableModuleFile = (filename: string): boolean => {
  * const barrel = isBarrelFile(`${cwd()}/src/index.ts`, new Set(["index"]));
  * ```
  */
-const isBarrelFile = (
+export const isBarrelFile = (
   filename: string,
   allowedBarrelNames: ReadonlySet<string>,
 ): boolean => {
@@ -174,7 +174,7 @@ const getDirectoryModuleFiles = (directory: string): DirectoryModuleFile[] => {
  * const state = getDirectoryBarrelState(`${cwd()}/src`, new Set(["index"]));
  * ```
  */
-const getDirectoryBarrelState = (
+export const getDirectoryBarrelState = (
   directory: string,
   allowedBarrelNames: ReadonlySet<string>,
 ): DirectoryBarrelState => {
@@ -191,11 +191,4 @@ const getDirectoryBarrelState = (
     hasNonBarrelModuleFile: primaryNonBarrelModuleFile !== void 0,
     primaryAllowedBarrelFile,
   };
-};
-
-export {
-  getDirectoryBarrelState,
-  isBarrelFile,
-  isLintableModuleFile,
-  normalizeAllowedBarrelNames,
 };

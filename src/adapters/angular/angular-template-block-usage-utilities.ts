@@ -10,7 +10,7 @@ import type {
 import { expressionUsesMember } from "./angular-template-expression-utilities";
 import { withAlias, withNames } from "./angular-template-usage-context";
 
-const blockUsesMember = (
+export const blockUsesMember = (
   node: AngularTemplateNode,
   locals: TemplateLocals,
   usage: TemplateUsageContext,
@@ -128,5 +128,3 @@ const blockUsesMember = (
     );
   }
 };
-
-export { blockUsesMember };

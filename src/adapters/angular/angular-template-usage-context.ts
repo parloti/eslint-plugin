@@ -3,33 +3,33 @@ import ts from "typescript";
 
 import type { PublicMember } from "../../domain/architecture/no-unused-public-members/member-declaration-utilities";
 
-type AngularTemplateNode = ReturnType<
+export type AngularTemplateNode = ReturnType<
   typeof angular.parseTemplate
 >["nodes"][number];
 
-type MemberPathSegment = { call: true } | { name: string };
+export type TemplateLocals = ReadonlyMap<string, angular.AST | undefined>;
 
-type TemplateLocals = ReadonlyMap<string, angular.AST | undefined>;
-
-interface TemplateMemberPath {
+export interface TemplateMemberPath {
   root: "component" | "implicit";
   segments: MemberPathSegment[];
 }
 
-type TemplateNodeVisitor = (
+export type TemplateNodeVisitor = (
   nodes: AngularTemplateNode[],
   locals: TemplateLocals,
   usage: TemplateUsageContext,
 ) => boolean;
 
-interface TemplateUsageContext {
+export interface TemplateUsageContext {
   checker: ts.TypeChecker;
   component: ts.ClassDeclaration;
   componentSymbol: ts.Symbol;
   member: PublicMember;
 }
 
-const withNames = (
+type MemberPathSegment = { call: true } | { name: string };
+
+export const withNames = (
   locals: TemplateLocals,
   names: readonly string[],
 ): TemplateLocals => {
@@ -40,17 +40,8 @@ const withNames = (
   return extended;
 };
 
-const withAlias = (
+export const withAlias = (
   locals: TemplateLocals,
   name: string,
   value: angular.AST,
 ): TemplateLocals => new Map([...locals, [name, value]]);
-
-export type {
-  AngularTemplateNode,
-  TemplateLocals,
-  TemplateMemberPath,
-  TemplateNodeVisitor,
-  TemplateUsageContext,
-};
-export { withAlias, withNames };

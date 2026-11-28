@@ -35,7 +35,7 @@ const sourceCommentsCache = new WeakMap<
  * analyzeTestBlock(context, node);
  * ```
  */
-function analyzeTestBlock(
+export function analyzeTestBlock(
   context: Rule.RuleContext,
   node: ESTree.CallExpression,
 ): TestBlockAnalysis | undefined {
@@ -126,5 +126,3 @@ function isInsideTopLevelStatement(
     );
   });
 }
-
-export { analyzeTestBlock };

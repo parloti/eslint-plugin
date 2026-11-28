@@ -1,11 +1,11 @@
 /** Type definition for rule data. */
-interface BarrelFilesExportsOnlyOptions {
+export interface BarrelFilesExportsOnlyOptions {
   /** AllowedBarrelNames helper value. */
   allowedBarrelNames?: string[];
 }
 
 /** Type definition for rule data. */
-interface ConsistentBarrelFilesOptions {
+export interface ConsistentBarrelFilesOptions {
   /** AllowedNames helper value. */
   allowedNames?: string[];
 
@@ -14,13 +14,7 @@ interface ConsistentBarrelFilesOptions {
 }
 
 /** Type definition for rule data. */
-interface NoReexportsOutsideBarrelsOptions {
+export interface NoReexportsOutsideBarrelsOptions {
   /** AllowedBarrelNames helper value. */
   allowedBarrelNames?: string[];
 }
-
-export type {
-  BarrelFilesExportsOnlyOptions,
-  ConsistentBarrelFilesOptions,
-  NoReexportsOutsideBarrelsOptions,
-};

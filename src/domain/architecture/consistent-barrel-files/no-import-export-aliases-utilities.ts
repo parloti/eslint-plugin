@@ -195,7 +195,9 @@ const addStatementBoundNames = (
  * const names = collectBoundNames(program.body);
  * ```
  */
-const collectBoundNames = (body: ESTree.Program["body"]): Set<string> => {
+export const collectBoundNames = (
+  body: ESTree.Program["body"],
+): Set<string> => {
   const boundNames = new Set<string>();
 
   for (const statement of body) {
@@ -206,4 +208,3 @@ const collectBoundNames = (body: ESTree.Program["body"]): Set<string> => {
 };
 
 /** Companion marker for module isolation. */
-export { collectBoundNames };

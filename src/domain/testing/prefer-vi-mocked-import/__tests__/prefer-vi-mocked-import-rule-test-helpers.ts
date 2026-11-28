@@ -21,7 +21,7 @@ interface FixRunResult {
  * const result = runFix("const value = 1;\n");
  * ```
  */
-const runFix = (code: string): FixRunResult => {
+export const runFix = (code: string): FixRunResult => {
   const linter = new Linter({ configType: "flat" });
 
   const result = linter.verifyAndFix(
@@ -48,5 +48,3 @@ const runFix = (code: string): FixRunResult => {
 
   return { messages: result.messages, output: result.output };
 };
-
-export { runFix };

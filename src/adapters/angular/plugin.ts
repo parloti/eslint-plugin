@@ -17,9 +17,7 @@ const angularNoUnusedPublicMembersRule: Rule.RuleModule = {
 };
 
 /** Plugin namespace used by Angular-specific ESLint configuration. */
-const codeperfectAngularPlugin = {
+export const codeperfectAngularPlugin = {
   meta: { name: "@codeperfect/eslint-plugin/angular" },
   rules: { "no-unused-public-members": angularNoUnusedPublicMembersRule },
 } satisfies NonNullable<Linter.Config["plugins"]>[string];
-
-export { codeperfectAngularPlugin };

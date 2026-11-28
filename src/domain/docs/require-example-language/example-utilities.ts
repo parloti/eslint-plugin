@@ -22,7 +22,7 @@ interface LineMetaContext {
  * const lang = getFenceLanguage(" * ```typescript");
  * ```
  */
-function getFenceLanguage(line: string): string | undefined {
+export function getFenceLanguage(line: string): string | undefined {
   const fenceMatch = /^(?<leading>\s*\*?\s*)```(?<lang>[^\s`]+)?[ \t]*$/u.exec(
     line,
   );
@@ -39,7 +39,7 @@ function getFenceLanguage(line: string): string | undefined {
  * const text = getInlineContent("* @example hello");
  * ```
  */
-function getInlineContent(header: string): string {
+export function getInlineContent(header: string): string {
   const inlineMatch = /^.*@example\b\s?(?<c>.*)$/u.exec(header);
 
   return inlineMatch?.groups?.["c"] ?? "";
@@ -54,7 +54,7 @@ function getInlineContent(header: string): string {
  * const meta = getLineMeta({ commentValue: "* ok", startOffset: 0 });
  * ```
  */
-function getLineMeta(context: LineMetaContext): LineMeta {
+export function getLineMeta(context: LineMetaContext): LineMeta {
   const { commentValue, startOffset } = context;
   const lineIndex =
     commentValue.slice(0, startOffset).split(/\r?\n/u).length - 1;
@@ -71,7 +71,7 @@ function getLineMeta(context: LineMetaContext): LineMeta {
  * const prefix = getPrefix(" * @example");
  * ```
  */
-function getPrefix(header: string): string {
+export function getPrefix(header: string): string {
   const prefixMatch = header.indexOf("@example");
 
   return prefixMatch === -1 ? "" : header.slice(0, prefixMatch);
@@ -86,15 +86,7 @@ function getPrefix(header: string): string {
  * const ok = hasLineContent(" * const value = 1;");
  * ```
  */
-function hasLineContent(line: string): boolean {
+export function hasLineContent(line: string): boolean {
   const trimmed = line.replace(/^\s*\*?\s?/u, "").trim();
   return trimmed.length > 0;
 }
-
-export {
-  getFenceLanguage,
-  getInlineContent,
-  getLineMeta,
-  getPrefix,
-  hasLineContent,
-};

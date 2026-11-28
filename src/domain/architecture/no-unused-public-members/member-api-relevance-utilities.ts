@@ -150,7 +150,7 @@ const getCandidateRelevance = (
  * const relevant = canTypeContainMember(type, memberSymbol, program);
  * ```
  */
-const canTypeContainMember = (
+export const canTypeContainMember = (
   type: ts.Type,
   target: ts.Symbol,
   program: ts.Program,
@@ -242,5 +242,3 @@ const canTypeContainMember = (
     };
   });
 };
-
-export { canTypeContainMember };

@@ -19,7 +19,7 @@ import { isDeclarationOnlyMethod } from "./member-usage-type-utilities";
  * const used = isOpaqueRequestBodyHandoff(call, parameter, checker, scope);
  * ```
  */
-const isOpaqueRequestBodyHandoff = (
+export const isOpaqueRequestBodyHandoff = (
   call: ts.CallExpression,
   parameterSymbol: ts.Symbol,
   checker: ts.TypeChecker,
@@ -75,5 +75,3 @@ const isOpaqueRequestBodyHandoff = (
     );
   });
 };
-
-export { isOpaqueRequestBodyHandoff };

@@ -51,7 +51,7 @@ interface ParserParseResult {
  * parseProgram('it("x", () => {});');
  * ```
  */
-const parseProgram = (code: string): ParserAstWithComments =>
+export const parseProgram = (code: string): ParserAstWithComments =>
   (parser as unknown as ParserFixtureAdapter).parseForESLint(code, {
     loc: true,
     range: true,
@@ -68,7 +68,7 @@ const parseProgram = (code: string): ParserAstWithComments =>
  * createContext(program, sourceText);
  * ```
  */
-const createContext = (
+export const createContext = (
   program: ParserAstWithComments,
   sourceText: string,
 ): Rule.RuleContext =>
@@ -90,7 +90,9 @@ const createContext = (
  * getCallExpression(program);
  * ```
  */
-const getCallExpression = (program: ESTree.Program): ESTree.CallExpression => {
+export const getCallExpression = (
+  program: ESTree.Program,
+): ESTree.CallExpression => {
   const [statement] = program.body;
 
   if (
@@ -113,7 +115,7 @@ const getCallExpression = (program: ESTree.Program): ESTree.CallExpression => {
  * getFirstTwoCallExpressions(program);
  * ```
  */
-const getFirstTwoCallExpressions = (
+export const getFirstTwoCallExpressions = (
   program: ESTree.Program,
 ): [ESTree.CallExpression, ESTree.CallExpression] => {
   const callExpressions: ESTree.CallExpression[] = [];
@@ -145,7 +147,7 @@ const getFirstTwoCallExpressions = (
  * getFirstCallbackStatement(callExpression);
  * ```
  */
-const getFirstCallbackStatement = (
+export const getFirstCallbackStatement = (
   callExpression: ESTree.CallExpression,
 ): ESTree.Statement => {
   const callbackArgument = callExpression.arguments.at(-1);
@@ -177,7 +179,7 @@ const getFirstCallbackStatement = (
  * analyzeMaybeSource('it("x", () => {});');
  * ```
  */
-const analyzeMaybeSource = (
+export const analyzeMaybeSource = (
   sourceText: string,
 ): TestBlockAnalysis | undefined => {
   const program = parseProgram(sourceText);
@@ -198,7 +200,7 @@ const analyzeMaybeSource = (
  * analyzeSource('it("x", () => {});');
  * ```
  */
-const analyzeSource = (sourceText: string): TestBlockAnalysis => {
+export const analyzeSource = (sourceText: string): TestBlockAnalysis => {
   const analysis = analyzeMaybeSource(sourceText);
 
   if (analysis === void 0) {
@@ -218,7 +220,7 @@ const analyzeSource = (sourceText: string): TestBlockAnalysis => {
  * analyzeSourceWithoutFirstCallbackLocation('it("x", () => {});');
  * ```
  */
-const analyzeSourceWithoutFirstCallbackLocation = (
+export const analyzeSourceWithoutFirstCallbackLocation = (
   sourceText: string,
 ): TestBlockAnalysis => {
   const program = parseProgram(sourceText);
@@ -240,13 +242,3 @@ const analyzeSourceWithoutFirstCallbackLocation = (
 };
 
 // Fixture utilities shared by the analyzer analysis specifications.
-export {
-  analyzeMaybeSource,
-  analyzeSource,
-  analyzeSourceWithoutFirstCallbackLocation,
-  createContext,
-  getCallExpression,
-  getFirstCallbackStatement,
-  getFirstTwoCallExpressions,
-  parseProgram,
-};

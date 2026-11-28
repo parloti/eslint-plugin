@@ -110,7 +110,7 @@ const createRuleContext = (
  * const reports = runRule("feature.ts", createBody());
  * ```
  */
-const runRule = (
+export const runRule = (
   filename: string,
   body: ESTree.Program["body"],
   options?: NoReexportsOutsideBarrelsOptions,
@@ -140,7 +140,7 @@ const runRule = (
  * const runner = createTemporaryRunner([]);
  * ```
  */
-const createTemporaryRunner = (
+export const createTemporaryRunner = (
   temporaryDirectories: string[],
 ): TemporaryRunner => {
   const runForTemporaryFile = (options: TemporaryFileOptions): RuleReport[] => {
@@ -178,5 +178,3 @@ const createTemporaryRunner = (
 
   return { runDefaultFeature, runTemporaryFeature, runTemporaryIndex };
 };
-
-export { createTemporaryRunner, runRule };

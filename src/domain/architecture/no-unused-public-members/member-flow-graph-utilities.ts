@@ -14,7 +14,7 @@ interface FlowFacts<Key> {
  * const used = completeFlow(root, completed, describe);
  * ```
  */
-const completeFlow = <Key extends object>(
+export const completeFlow = <Key extends object>(
   root: Key,
   completed: WeakMap<Key, boolean>,
   describe: (key: Key) => FlowFacts<Key>,
@@ -107,5 +107,3 @@ const completeFlow = <Key extends object>(
   }
   return result;
 };
-
-export { completeFlow };

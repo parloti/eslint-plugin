@@ -22,7 +22,7 @@ interface SingleLineJsdocOptions {
  * normalizeMaxLineLength();
  * ```
  */
-const normalizeMaxLineLength = (options: readonly unknown[]): number => {
+export const normalizeMaxLineLength = (options: readonly unknown[]): number => {
   const rawOptions = options[0] as SingleLineJsdocOptions | undefined;
   const maxLineLength = rawOptions?.maxLineLength;
 
@@ -149,7 +149,7 @@ const getSingleLineReplacement = (
  * reportIfSingleLine(context, comment, 80);
  * ```
  */
-const reportIfSingleLine = (
+export const reportIfSingleLine = (
   context: Rule.RuleContext,
   comment: Comment,
   maxLineLength: number,
@@ -179,5 +179,3 @@ const reportIfSingleLine = (
     suggest: [{ fix, messageId: "collapseToSingleLine" }],
   });
 };
-
-export { normalizeMaxLineLength, reportIfSingleLine };

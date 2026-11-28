@@ -146,7 +146,7 @@ const heritageSymbolsByMemberDeclaration = new WeakMap<
  * const symbols = collectHeritageMemberSymbols(scope, checker, member);
  * ```
  */
-const collectHeritageMemberSymbols = (
+export const collectHeritageMemberSymbols = (
   scope: MemberAnalysisScope,
   checker: ts.TypeChecker,
   targetMember: PublicMember,
@@ -227,5 +227,3 @@ const collectHeritageMemberSymbols = (
   cache.set(targetMember.declaration, relatedSymbols);
   return relatedSymbols;
 };
-
-export { collectHeritageMemberSymbols };

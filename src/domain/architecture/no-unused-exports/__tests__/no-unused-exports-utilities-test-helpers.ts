@@ -15,7 +15,7 @@ import { parser } from "typescript-eslint";
  * const program = parseProgram("export const value = 1;");
  * ```
  */
-const parseProgram = (code: string): AST.Program =>
+export const parseProgram = (code: string): AST.Program =>
   parser.parseForESLint(code).ast as AST.Program;
 
 /**
@@ -79,7 +79,7 @@ const writeProjectFiles = (
  * const usages = withTemporaryProject("fixture-", files, (root, program, resolvePath) => usages);
  * ```
  */
-const withTemporaryProject = <Result>(
+export const withTemporaryProject = <Result>(
   prefix: string,
   files: Readonly<Record<string, string>>,
   callback: (
@@ -126,7 +126,7 @@ const withTemporaryProject = <Result>(
  * const symbol = createFakeSymbol("/repo/src/feature.ts", "feature", 0);
  * ```
  */
-const createFakeSymbol = (
+export const createFakeSymbol = (
   fileName: string,
   declarationName: string,
   pos: number,
@@ -153,7 +153,7 @@ const createFakeSymbol = (
  * const program = createFakeProgram([], {} as never);
  * ```
  */
-const createFakeProgram = (
+export const createFakeProgram = (
   sourceFiles: ts.SourceFile[],
   checker: ts.TypeChecker,
 ): ts.Program =>
@@ -161,10 +161,3 @@ const createFakeProgram = (
     getSourceFiles: () => sourceFiles,
     getTypeChecker: () => checker,
   }) as never;
-
-export {
-  createFakeProgram,
-  createFakeSymbol,
-  parseProgram,
-  withTemporaryProject,
-};

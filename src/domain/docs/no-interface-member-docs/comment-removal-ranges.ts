@@ -9,7 +9,7 @@ import type { CommentLine } from "./types";
  * getCommentLines();
  * ```
  */
-const getCommentLines = (commentText: string): CommentLine[] => {
+export const getCommentLines = (commentText: string): CommentLine[] => {
   const lines = commentText.split(/\r?\n/u);
   const results: CommentLine[] = [];
   let offset = 0;
@@ -42,7 +42,7 @@ const getCommentLines = (commentText: string): CommentLine[] => {
  * const range = buildRemovalRange(0, commentText, line);
  * ```
  */
-const buildRemovalRange = (
+export const buildRemovalRange = (
   commentStart: number,
   commentText: string,
   line: CommentLine,
@@ -70,5 +70,3 @@ const buildRemovalRange = (
 
   return [commentStart + line.start, commentStart + line.end];
 };
-
-export { buildRemovalRange, getCommentLines };

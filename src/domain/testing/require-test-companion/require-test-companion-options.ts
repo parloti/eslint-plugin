@@ -13,10 +13,10 @@ const DEFAULT_IGNORE_PATTERNS = ["/*.d.ts", "/index.ts"] as const;
 const DEFAULT_ENFORCE_IN = ["**/src/**"] as const;
 
 /** File extension used to detect TypeScript source files. */
-const TYPESCRIPT_EXTENSION = ".ts";
+export const TYPESCRIPT_EXTENSION = ".ts";
 
 /** Type definition for rule data. */
-interface RequireTestCompanionState {
+export interface RequireTestCompanionState {
   /** EnforceIn field value. */
   enforceIn: string[];
 
@@ -36,7 +36,7 @@ interface RequireTestCompanionState {
  * isLintableFilename();
  * ```
  */
-const isLintableFilename = (filename: string): boolean =>
+export const isLintableFilename = (filename: string): boolean =>
   filename.length > 0 && path.isAbsolute(filename);
 
 /**
@@ -48,7 +48,7 @@ const isLintableFilename = (filename: string): boolean =>
  * isTypeScriptFile();
  * ```
  */
-const isTypeScriptFile = (filename: string): boolean =>
+export const isTypeScriptFile = (filename: string): boolean =>
   filename.endsWith(TYPESCRIPT_EXTENSION) && !filename.endsWith(".d.ts");
 
 /**
@@ -89,7 +89,9 @@ const normalizeList = (
  * getOptions();
  * ```
  */
-const getOptions = (options: readonly unknown[]): RequireTestCompanionState => {
+export const getOptions = (
+  options: readonly unknown[],
+): RequireTestCompanionState => {
   const rawOptions = options[0] as RequireTestCompanionOptions | undefined;
 
   return {
@@ -143,7 +145,7 @@ const normalizePattern = (pattern: string): string =>
  * isPathMatch();
  * ```
  */
-const isPathMatch = (
+export const isPathMatch = (
   filename: string,
   patterns: string[],
   baseDirectory: string,
@@ -161,13 +163,4 @@ const isPathMatch = (
       minimatch(relativePath, normalizePattern(pattern), { dot: true }),
     )
   );
-};
-
-export {
-  getOptions,
-  isLintableFilename,
-  isPathMatch,
-  isTypeScriptFile,
-  type RequireTestCompanionState,
-  TYPESCRIPT_EXTENSION,
 };

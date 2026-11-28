@@ -8,7 +8,7 @@ import {
 } from "./barrel-file-utilities";
 
 /** Type definition for rule data. */
-interface ConsistentBarrelFilesState {
+export interface ConsistentBarrelFilesState {
   /** AllowedNames field value. */
   allowedNames: string[];
 
@@ -28,7 +28,7 @@ interface ConsistentBarrelFilesState {
  * const state = getOptions([{}]);
  * ```
  */
-const getOptions = (
+export const getOptions = (
   options: readonly unknown[],
 ): ConsistentBarrelFilesState => {
   const rawOptions = options[0] as ConsistentBarrelFilesOptions | undefined;
@@ -64,13 +64,13 @@ const isInSourceDirectory = (filename: string): boolean => {
  * const shouldLint = shouldLintFile(`${cwd()}/src/index.ts`, ["index"]);
  * ```
  */
-const shouldLintFile = (filename: string, allowedNames: string[]): boolean => {
+export const shouldLintFile = (
+  filename: string,
+  allowedNames: string[],
+): boolean => {
   return (
     isLintableModuleFile(filename) &&
     isInSourceDirectory(filename) &&
     allowedNames.length > 0
   );
 };
-
-export { getOptions, shouldLintFile };
-export type { ConsistentBarrelFilesState };

@@ -103,7 +103,7 @@ const getMemberName = (normalized: string): ParameterMemberName | undefined => {
  * const tag = parseParameterTagLine(line);
  * ```
  */
-const parseParameterTagLine = (
+export const parseParameterTagLine = (
   line: CommentLine,
 ): ParameterMemberTag | undefined => {
   const content = stripJsdocLine(line.text);
@@ -119,5 +119,3 @@ const parseParameterTagLine = (
     ? void 0
     : { basename: member.basename, fullName: normalized, line };
 };
-
-export { parseParameterTagLine };
