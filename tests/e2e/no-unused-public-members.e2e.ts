@@ -1,7 +1,9 @@
 import { afterAll, describe, expect, it } from "vitest";
 
-import { createTemporaryFixtureManager } from "../support";
-import { createFixtureLintRunner } from "../support/no-unused-public-members-fixtures";
+import {
+  createFixtureLintRunner,
+  createTemporaryFixtureManager,
+} from "../support";
 
 describe("no-unused-public-members e2e", () => {
   const fixtureManager = createTemporaryFixtureManager();

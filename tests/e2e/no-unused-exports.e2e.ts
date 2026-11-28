@@ -6,14 +6,14 @@ import { afterAll, describe, expect, it } from "vitest";
 
 import { codeperfectPlugin } from "#root";
 
-import { createTemporaryFixtureManager } from "../support";
 import {
+  createTemporaryFixtureManager,
   customPublicApiFilesOptions,
   productionFeatureUsageSource,
   temporaryProjectTsconfig,
   testOnlyFeatureUsageSource,
   testOnlyReexportUsageSource,
-} from "../support/no-unused-exports-fixtures";
+} from "../support";
 
 const noUnusedExportsRule = codeperfectPlugin.rules["no-unused-exports"];
 

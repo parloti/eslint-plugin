@@ -85,6 +85,7 @@ void codeperfectPlugin.rules["prefer-interface-types"];
 - [`codeperfect/no-directory-only-imports`](docs/rules/no-directory-only-imports.md) — Disallow relative module specifiers made only from `.` and `..` path segments.
 - `codeperfect/no-import-export-aliases`
 - `codeperfect/no-import-export-extensions`
+- [`codeperfect/no-import-from-sibling-tests`](docs/rules/no-import-from-sibling-tests.md) — Disallow imports from `tests` directories sibling to an enclosing `src` directory.
 - [`codeperfect/prefer-package-subpath-imports`](docs/rules/prefer-package-subpath-imports.md) — Prefer package.json `imports` aliases over matching relative module specifiers.
 - `codeperfect/no-interface-member-docs`
 - `codeperfect/no-multiple-declarators`

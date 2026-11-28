@@ -1,16 +1,8 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { createTemporaryFixtureManager } from "../../../../tests/support";
-import { createFixtureLintRunner } from "../../../../tests/support/no-unused-public-members-fixtures";
+import { runMemberFixtureLint } from "./__tests__";
 
 describe("no-unused-public-members rule edge cases", () => {
-  const fixtureManager = createTemporaryFixtureManager();
-  const runFixtureLint = createFixtureLintRunner(fixtureManager);
-
-  afterAll(() => {
-    fixtureManager.cleanupTemporaryDirectories();
-  });
-
   it("reports unused direct members of untyped const objects without checking nested objects", async () => {
     // Arrange
     const run = {
@@ -35,7 +27,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -68,7 +60,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toHaveLength(12);
@@ -99,7 +91,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([]);
@@ -117,7 +109,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(["unusedPublicMember"]);
@@ -172,7 +164,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -206,7 +198,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -225,7 +217,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([]);
@@ -263,7 +255,7 @@ describe("no-unused-public-members rule edge cases", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([

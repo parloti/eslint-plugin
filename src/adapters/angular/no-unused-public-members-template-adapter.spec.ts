@@ -1,11 +1,12 @@
 import { writeFileSync } from "node:fs";
 import ts from "typescript";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { createTemporaryFixtureManager } from "../../../tests/support";
-import { createFixtureLintRunner } from "../../../tests/support/no-unused-public-members-fixtures";
 import { withTemporaryProject } from "../../domain/architecture/no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
-import { createScopeLinter } from "../../domain/architecture/no-unused-public-members/__tests__";
+import {
+  createScopeLinter,
+  runMemberFixtureLint,
+} from "../../domain/architecture/no-unused-public-members/__tests__";
 import { codeperfectAngularPlugin } from "./plugin";
 
 const angularNoUnusedPublicMembersRule =
@@ -29,13 +30,6 @@ const withAngularRule = (
   }));
 
 describe("Angular no-unused-public-members adapter", () => {
-  const fixtureManager = createTemporaryFixtureManager();
-  const runFixtureLint = createFixtureLintRunner(fixtureManager);
-
-  afterAll(() => {
-    fixtureManager.cleanupTemporaryDirectories();
-  });
-
   it("refreshes external templates for a new checker reusing the same source snapshots", () => {
     // Arrange & Act
     const actual = withTemporaryProject(
@@ -128,7 +122,7 @@ describe("Angular no-unused-public-members adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(["unusedPublicMember"]);
@@ -157,7 +151,7 @@ describe("Angular no-unused-public-members adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -207,7 +201,7 @@ describe("Angular no-unused-public-members adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -254,7 +248,7 @@ describe("Angular no-unused-public-members adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -285,7 +279,7 @@ describe("Angular no-unused-public-members adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(["unusedPublicMember"]);

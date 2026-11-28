@@ -1,0 +1,1 @@
+export { noImportFromSiblingTestsRule } from "./rule";

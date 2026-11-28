@@ -4,6 +4,7 @@ export {
   noDirectoryOnlyImportsRule,
   noImportExportAliasesRule,
   noImportExportExtensionsRule,
+  noImportFromSiblingTestsRule,
   noReexportsOutsideBarrelsRule,
   noUnusedExportsRule,
   noUnusedPublicMembersRule,

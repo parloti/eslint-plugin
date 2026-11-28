@@ -1,19 +1,11 @@
 import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { createTemporaryFixtureManager } from "../../../../tests/support";
-import { createFixtureLintRunner } from "../../../../tests/support/no-unused-public-members-fixtures";
+import { runMemberFixtureLint } from "./__tests__";
 import { noUnusedPublicMembersRule } from "./rule";
 
 describe("no-unused-public-members rule", () => {
-  const fixtureManager = createTemporaryFixtureManager();
-  const runFixtureLint = createFixtureLintRunner(fixtureManager);
-
-  afterAll(() => {
-    fixtureManager.cleanupTemporaryDirectories();
-  });
-
   it("defines its metadata contract", () => {
     // Arrange
     const metadata = noUnusedPublicMembersRule.meta;
@@ -100,7 +92,7 @@ describe("no-unused-public-members rule", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -143,7 +135,7 @@ describe("no-unused-public-members rule", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([
@@ -182,7 +174,7 @@ describe("no-unused-public-members rule", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(["unusedPublicMember"]);
@@ -211,7 +203,7 @@ describe("no-unused-public-members rule", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(["unusedPublicMember"]);
@@ -240,7 +232,7 @@ describe("no-unused-public-members rule", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(["unusedPublicMember"]);
@@ -271,8 +263,8 @@ describe("no-unused-public-members rule", () => {
 
     // Act
     const [actualApiMessages, actualTestOnlyMessages] = await Promise.all([
-      runFixtureLint(run),
-      runFixtureLint({ ...run, targetRelativePath: "src/internal.ts" }),
+      runMemberFixtureLint(run),
+      runMemberFixtureLint({ ...run, targetRelativePath: "src/internal.ts" }),
     ]);
 
     // Assert

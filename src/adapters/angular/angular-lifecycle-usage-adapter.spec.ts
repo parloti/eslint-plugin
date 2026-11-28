@@ -1,8 +1,7 @@
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { createTemporaryFixtureManager } from "../../../tests/support";
-import { createFixtureLintRunner } from "../../../tests/support/no-unused-public-members-fixtures";
 import { codeperfectAngularPlugin } from "../../adapters";
+import { runMemberFixtureLint } from "../../domain/architecture/no-unused-public-members/__tests__";
 
 const angularNoUnusedPublicMembersRule =
   codeperfectAngularPlugin.rules["no-unused-public-members"];
@@ -17,13 +16,6 @@ const angularCoreDeclaration = [
 ].join("\n");
 
 describe("Angular lifecycle usage adapter", () => {
-  const fixtureManager = createTemporaryFixtureManager();
-  const runFixtureLint = createFixtureLintRunner(fixtureManager);
-
-  afterAll(() => {
-    fixtureManager.cleanupTemporaryDirectories();
-  });
-
   it("recognizes lifecycle methods on Angular-managed classes without interfaces", async () => {
     // Arrange
     const run = {
@@ -57,7 +49,7 @@ describe("Angular lifecycle usage adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([]);
@@ -83,7 +75,7 @@ describe("Angular lifecycle usage adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual([]);
@@ -127,7 +119,7 @@ describe("Angular lifecycle usage adapter", () => {
     };
 
     // Act
-    const actualMessages = await runFixtureLint(run);
+    const actualMessages = await runMemberFixtureLint(run);
 
     // Assert
     expect(actualMessages).toStrictEqual(

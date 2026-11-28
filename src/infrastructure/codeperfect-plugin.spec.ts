@@ -13,6 +13,7 @@ describe("codeperfect plugin", () => {
       "no-directory-only-imports",
       "no-import-export-aliases",
       "no-import-export-extensions",
+      "no-import-from-sibling-tests",
       "no-interface-member-docs",
       "no-multiple-declarators",
       "no-reexports-outside-barrels",
@@ -79,6 +80,11 @@ const expectedRuleContracts = [
     "no-import-export-extensions",
     "problem",
     "Forbid explicit file extensions in import/export module specifiers.",
+  ],
+  [
+    "no-import-from-sibling-tests",
+    "problem",
+    "Disallow imports from `tests` directories that are siblings of an enclosing `src` directory.",
   ],
   [
     "no-interface-member-docs",

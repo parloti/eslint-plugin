@@ -1,4 +1,4 @@
-import type { Linter as LinterTypes } from "eslint";
+import type { Linter as LinterTypes, Rule } from "eslint";
 import type * as ts from "typescript";
 
 import { Linter } from "eslint";
@@ -14,6 +14,7 @@ import { noUnusedPublicMembersRule } from "../rule";
  * @param root Temporary project directory.
  * @param program Fixture TypeScript program.
  * @param options Member-rule options.
+ * @param ruleModule Member-rule implementation to register.
  * @returns Linter and its explicit flat configuration.
  * @example
  * ```typescript
@@ -24,6 +25,7 @@ export const createScopeLinter = (
   root: string,
   program: ts.Program,
   options: NoUnusedExportsOptions = {},
+  ruleModule: Rule.RuleModule = noUnusedPublicMembersRule,
 ) => ({
   config: [
     {
@@ -36,7 +38,7 @@ export const createScopeLinter = (
         codeperfect: {
           rules: {
             "no-unused-exports": noUnusedExportsRule,
-            "no-unused-public-members": noUnusedPublicMembersRule,
+            "no-unused-public-members": ruleModule,
           },
         },
       },
