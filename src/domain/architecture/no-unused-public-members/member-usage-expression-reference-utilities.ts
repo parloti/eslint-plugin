@@ -7,13 +7,21 @@ import {
   resolveCanonicalSymbol,
 } from "../no-unused-exports/no-unused-exports-symbol-utilities";
 
+/** Optional tracing state for expression reference analysis. */
+interface ExpressionReferenceOptions {
+  /** Eligible local expression files when called by member analysis. */
+  scope?: MemberAnalysisScope | undefined;
+
+  /** Expressions already inspected. */
+  visitedExpressions?: Set<ts.Node> | undefined;
+}
+
 /**
  * Checks whether an expression can be traced back to a symbol.
  * @param expression Expression to inspect.
  * @param targetSymbol Symbol whose value flow is followed.
  * @param checker TypeScript type checker.
- * @param visitedExpressions Expressions already inspected.
- * @param scope Eligible local expression files when called by member analysis.
+ * @param options Optional tracing state shared across recursive calls.
  * @returns True when the expression derives from the target symbol.
  * @example
  * ```typescript
@@ -24,9 +32,11 @@ export const expressionReferencesSymbol = (
   expression: ts.Expression,
   targetSymbol: ts.Symbol,
   checker: ts.TypeChecker,
-  visitedExpressions: Set<ts.Node> = new Set(),
-  scope?: MemberAnalysisScope,
+  options: ExpressionReferenceOptions = {},
 ): boolean => {
+  const visitedExpressions = options.visitedExpressions ?? new Set<ts.Node>();
+  const scope = options.scope;
+
   if (
     visitedExpressions.has(expression) ||
     (scope !== void 0 && !scope.sourceFiles.has(expression.getSourceFile()))
@@ -58,8 +68,7 @@ export const expressionReferencesSymbol = (
           declaration.initializer,
           targetSymbol,
           checker,
-          visitedExpressions,
-          scope,
+          { scope, visitedExpressions },
         )
       );
     }
@@ -73,13 +82,10 @@ export const expressionReferencesSymbol = (
       return (
         ts.isVariableDeclaration(owner) &&
         owner.initializer !== void 0 &&
-        expressionReferencesSymbol(
-          owner.initializer,
-          targetSymbol,
-          checker,
-          visitedExpressions,
+        expressionReferencesSymbol(owner.initializer, targetSymbol, checker, {
           scope,
-        )
+          visitedExpressions,
+        })
       );
     }
 
@@ -97,8 +103,7 @@ export const expressionReferencesSymbol = (
       expression.expression,
       targetSymbol,
       checker,
-      visitedExpressions,
-      scope,
+      { scope, visitedExpressions },
     );
   }
 
@@ -107,8 +112,7 @@ export const expressionReferencesSymbol = (
       expression.expression,
       targetSymbol,
       checker,
-      visitedExpressions,
-      scope,
+      { scope, visitedExpressions },
     );
   }
 
@@ -117,81 +121,67 @@ export const expressionReferencesSymbol = (
       expression.expression,
       targetSymbol,
       checker,
-      visitedExpressions,
-      scope,
+      { scope, visitedExpressions },
     );
   }
 
   if (ts.isCallExpression(expression)) {
     return expression.arguments.some((argument) =>
-      expressionReferencesSymbol(
-        argument,
-        targetSymbol,
-        checker,
-        visitedExpressions,
+      expressionReferencesSymbol(argument, targetSymbol, checker, {
         scope,
-      ),
+        visitedExpressions,
+      }),
     );
   }
 
   if (ts.isConditionalExpression(expression)) {
     return (
-      expressionReferencesSymbol(
-        expression.whenTrue,
-        targetSymbol,
-        checker,
-        visitedExpressions,
+      expressionReferencesSymbol(expression.whenTrue, targetSymbol, checker, {
         scope,
-      ) ||
-      expressionReferencesSymbol(
-        expression.whenFalse,
-        targetSymbol,
-        checker,
         visitedExpressions,
+      }) ||
+      expressionReferencesSymbol(expression.whenFalse, targetSymbol, checker, {
         scope,
-      )
+        visitedExpressions,
+      })
     );
   }
 
   if (ts.isObjectLiteralExpression(expression)) {
     return expression.properties.some((property) => {
-      return ts.isSpreadAssignment(property)
-        ? expressionReferencesSymbol(
-            property.expression,
-            targetSymbol,
-            checker,
-            visitedExpressions,
-            scope,
-          )
-        : (ts.isPropertyAssignment(property) &&
-            expressionReferencesSymbol(
-              property.initializer,
-              targetSymbol,
-              checker,
-              visitedExpressions,
-              scope,
-            )) ||
-            (ts.isShorthandPropertyAssignment(property) &&
-              expressionReferencesSymbol(
-                property.name,
-                targetSymbol,
-                checker,
-                visitedExpressions,
-                scope,
-              ));
+      if (ts.isSpreadAssignment(property)) {
+        return expressionReferencesSymbol(
+          property.expression,
+          targetSymbol,
+          checker,
+          { scope, visitedExpressions },
+        );
+      }
+      if (ts.isPropertyAssignment(property)) {
+        return expressionReferencesSymbol(
+          property.initializer,
+          targetSymbol,
+          checker,
+          { scope, visitedExpressions },
+        );
+      }
+      return (
+        ts.isShorthandPropertyAssignment(property) &&
+        expressionReferencesSymbol(property.name, targetSymbol, checker, {
+          scope,
+          visitedExpressions,
+        })
+      );
     });
   }
 
   return (
     ts.isArrayLiteralExpression(expression) &&
     expression.elements.some((element) =>
-      expressionReferencesSymbol(
-        element,
-        targetSymbol,
-        checker,
-        visitedExpressions,
+      expressionReferencesSymbol(element, targetSymbol, checker, {
         scope,
-      ),
+        visitedExpressions,
+      }),
     )
   );
 };

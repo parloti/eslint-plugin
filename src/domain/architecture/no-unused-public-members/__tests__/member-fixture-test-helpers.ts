@@ -42,12 +42,10 @@ export const runMemberFixtureLint = (
       "member-fixture-",
       { "src/index.ts": "export {};", ...run.files },
       (root, program, resolvePath) => {
-        const { config, linter } = createScopeLinter(
-          root,
-          program,
-          run.ruleOptions?.[0],
-          run.ruleModule,
-        );
+        const { config, linter } = createScopeLinter(root, program, {
+          options: run.ruleOptions?.[0],
+          ruleModule: run.ruleModule,
+        });
         const filename = resolvePath(run.targetRelativePath);
 
         return linter

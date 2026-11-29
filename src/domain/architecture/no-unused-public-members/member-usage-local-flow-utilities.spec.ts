@@ -191,7 +191,7 @@ describe("no-unused-public-members scoped local flow", () => {
         },
         (root, program, resolvePath) => {
           const broad = createScopeLinter(root, program, {
-            publicApiFiles: ["packages/index.ts"],
+            options: { publicApiFiles: ["packages/index.ts"] },
           });
           const narrow = createScopeLinter(root, program);
           const filename = resolvePath("packages/a/src/feature.ts");

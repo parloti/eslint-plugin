@@ -24,12 +24,20 @@ export interface NoUnusedPublicMembersFixtureRun {
   targetRelativePath: string;
 }
 
+/** Optional rule overrides for the typed ESLint fixture. */
+interface TypedRuleEslintOverrides {
+  /** Optional rule implementation override for adapter-specific fixtures. */
+  ruleModule?: Rule.RuleModule | undefined;
+
+  /** Optional rule options. */
+  ruleOptions?: undefined | unknown[];
+}
+
 /**
  * Creates a typed ESLint instance configured with the new rule.
  * @param directory Fixture project root.
  * @param tsconfigPath Absolute project tsconfig path.
- * @param ruleOptions Optional rule options.
- * @param ruleModule Rule implementation to register.
+ * @param overrides Optional rule overrides.
  * @returns Configured ESLint instance.
  * @example
  * ```typescript
@@ -39,11 +47,11 @@ export interface NoUnusedPublicMembersFixtureRun {
 const createTypedRuleEslint = (
   directory: string,
   tsconfigPath: string,
-  ruleOptions: unknown[] = [],
-  ruleModule: Rule.RuleModule = codeperfectPlugin.rules[
-    "no-unused-public-members"
-  ],
+  overrides: TypedRuleEslintOverrides = {},
 ): ESLint => {
+  const ruleOptions = overrides.ruleOptions ?? [];
+  const ruleModule =
+    overrides.ruleModule ?? codeperfectPlugin.rules["no-unused-public-members"];
   const ruleEntry: Linter.RuleEntry = ["error", ...ruleOptions];
 
   return new ESLint({
@@ -95,8 +103,7 @@ export const createFixtureLintRunner =
     const eslint = createTypedRuleEslint(
       fixtureSet.directory,
       fixtureSet.getFilePath("tsconfig.json"),
-      run.ruleOptions,
-      run.ruleModule,
+      { ruleModule: run.ruleModule, ruleOptions: run.ruleOptions },
     );
     const [result] = await eslint.lintFiles([
       fixtureSet.getFilePath(run.targetRelativePath),

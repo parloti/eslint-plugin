@@ -114,13 +114,9 @@ const parameterReachesSink = (
         }
         for (const [argumentIndex, argument] of call.arguments.entries()) {
           if (
-            !expressionReferencesSymbol(
-              argument,
-              parameter.symbol,
-              checker,
-              new Set(),
+            !expressionReferencesSymbol(argument, parameter.symbol, checker, {
               scope,
-            )
+            })
           ) {
             continue;
           }
@@ -173,13 +169,9 @@ export const isParameterSerialized = (
       isStandardJsonStringifyCall(call, checker, program) &&
       call.arguments.length === 1 &&
       call.arguments[0] !== void 0 &&
-      expressionReferencesSymbol(
-        call.arguments[0],
-        parameter,
-        checker,
-        new Set(),
+      expressionReferencesSymbol(call.arguments[0], parameter, checker, {
         scope,
-      ),
+      }),
   );
 
 /**

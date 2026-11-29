@@ -152,7 +152,7 @@ describe("member expression reference tracing", () => {
       targetExpression,
       targetSymbol,
       checker,
-      visitedExpressions,
+      { visitedExpressions },
     );
 
     // Assert

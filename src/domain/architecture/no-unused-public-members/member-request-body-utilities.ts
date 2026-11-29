@@ -59,8 +59,7 @@ export const isOpaqueRequestBodyHandoff = (
               property.initializer,
               parameterSymbol,
               checker,
-              new Set(),
-              scope,
+              { scope },
             )
           : ts.isShorthandPropertyAssignment(property) &&
             property.name.text === "body" &&
@@ -68,8 +67,7 @@ export const isOpaqueRequestBodyHandoff = (
               property.name,
               parameterSymbol,
               checker,
-              new Set(),
-              scope,
+              { scope },
             ),
       )
     );

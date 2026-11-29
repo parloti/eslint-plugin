@@ -95,11 +95,21 @@ const createComment = (
   value: commentValue,
 });
 
+/** Optional rule-context overrides for tests. */
+interface ContextOverrides {
+  /** Input options value. */
+  options?: SingleLineJsdocOptions | undefined;
+
+  /** Optional sourceCode adapter overrides. */
+  sourceCodeOverrides?: SourceCodeAdapterOverrides | undefined;
+}
+
 /**
  * Creates a rule context with the provided comments.
  * @param comments Input comments value.
- * @param options Input options value.
- * @param sourceCodeOverrides Optional sourceCode adapter overrides.
+ * @param overrides Optional rule options and sourceCode overrides.
+ * @param overrides.options Input options value.
+ * @param overrides.sourceCodeOverrides Optional sourceCode adapter overrides.
  * @returns Rule context state for tests.
  * @example
  * ```typescript
@@ -108,17 +118,16 @@ const createComment = (
  */
 const createContext = (
   comments: Comment[],
-  options?: SingleLineJsdocOptions,
-  sourceCodeOverrides?: SourceCodeAdapterOverrides,
+  overrides: ContextOverrides = {},
 ): RuleContextState => {
   const reports: ReportEntry[] = [];
   const sourceCode = {
     getAllComments: (): Comment[] => comments,
-    ...sourceCodeOverrides,
+    ...overrides.sourceCodeOverrides,
   };
   const context: Rule.RuleContext = {
     id: "single-line-jsdoc",
-    options: options === void 0 ? [] : [options],
+    options: overrides.options === void 0 ? [] : [overrides.options],
     report: (descriptor: Rule.ReportDescriptor): void => {
       const messageId =
         "messageId" in descriptor ? descriptor.messageId : void 0;
@@ -138,13 +147,13 @@ describe("single-line-jsdoc rule", () => {
   const paragraphCommentValue = "*\n * line one\n *\n * line two\n ";
   const tagCommentValue = "*\n * @param foo bar\n ";
   const multiLineCommentValue = "*\n * line one\n * line two\n ";
+  const blockComment = createComment(documentCommentValue, sourceText, {
+    endLine: 3,
+  });
 
   it("reports multi-line JSDoc that fits on one line", () => {
     // Arrange
-    const comment = createComment(documentCommentValue, sourceText, {
-      endLine: 3,
-    });
-    const { context, reports } = createContext([comment]);
+    const { context, reports } = createContext([blockComment]);
     const fixer = createFixer();
 
     // Act
@@ -181,7 +190,7 @@ describe("single-line-jsdoc rule", () => {
       endLine: 3,
     });
     const { context, reports } = createContext([comment], {
-      maxLineLength: 10,
+      options: { maxLineLength: 10 },
     });
 
     // Act
@@ -218,21 +227,20 @@ describe("single-line-jsdoc rule", () => {
     },
   ])("skips JSDoc for function-like targets: $nodeType", (nodeShape) => {
     // Arrange
-    const comment = createComment(documentCommentValue, sourceText, {
-      endLine: 3,
-    });
-    const { context, reports } = createContext([comment], void 0, {
-      getNodeByRangeIndex: () => ({
-        ...(nodeShape.declarations !== void 0 && {
-          declarations: nodeShape.declarations,
+    const { context, reports } = createContext([blockComment], {
+      sourceCodeOverrides: {
+        getNodeByRangeIndex: () => ({
+          ...(nodeShape.declarations !== void 0 && {
+            declarations: nodeShape.declarations,
+          }),
+          ...(nodeShape.declaration !== void 0 && {
+            declaration: nodeShape.declaration,
+          }),
+          ...(nodeShape.value !== void 0 && { value: nodeShape.value }),
+          type: nodeShape.nodeType,
         }),
-        ...(nodeShape.declaration !== void 0 && {
-          declaration: nodeShape.declaration,
-        }),
-        ...(nodeShape.value !== void 0 && { value: nodeShape.value }),
-        type: nodeShape.nodeType,
-      }),
-      getTokenAfter: () => ({ range: [0, 1] }),
+        getTokenAfter: () => ({ range: [0, 1] }),
+      },
     });
 
     // Act
@@ -242,48 +250,28 @@ describe("single-line-jsdoc rule", () => {
     expect(reports).toHaveLength(0);
   });
 
-  it("reports when token-after lookup cannot provide range", () => {
+  it.each([
+    {
+      scenario: "token-after lookup cannot provide range",
+      sourceCodeOverrides: {
+        getNodeByRangeIndex: () => ({ type: "FunctionDeclaration" }),
+        getTokenAfter: () => ({}),
+      },
+    },
+    {
+      scenario: "getNodeByRangeIndex is not a function",
+      sourceCodeOverrides: { getTokenAfter: () => ({ range: [0, 1] }) },
+    },
+    {
+      scenario: "getTokenAfter is not a function",
+      sourceCodeOverrides: {
+        getNodeByRangeIndex: () => ({ type: "FunctionDeclaration" }),
+      },
+    },
+  ])("reports when $scenario", ({ sourceCodeOverrides }) => {
     // Arrange
-    const comment = createComment(documentCommentValue, sourceText, {
-      endLine: 3,
-    });
-    const { context, reports } = createContext([comment], void 0, {
-      getNodeByRangeIndex: () => ({ type: "FunctionDeclaration" }),
-      getTokenAfter: () => ({}),
-    });
-
-    // Act
-    singleLineJsdocRule.create(context);
-
-    // Assert
-    expect(reports).toHaveLength(1);
-    expect(reports[0]?.messageId).toBe("singleLine");
-  });
-
-  it("reports when getNodeByRangeIndex is not a function", () => {
-    // Arrange
-    const comment = createComment(documentCommentValue, sourceText, {
-      endLine: 3,
-    });
-    const { context, reports } = createContext([comment], void 0, {
-      getTokenAfter: () => ({ range: [0, 1] }),
-    });
-
-    // Act
-    singleLineJsdocRule.create(context);
-
-    // Assert
-    expect(reports).toHaveLength(1);
-    expect(reports[0]?.messageId).toBe("singleLine");
-  });
-
-  it("reports when getTokenAfter is not a function", () => {
-    // Arrange
-    const comment = createComment(documentCommentValue, sourceText, {
-      endLine: 3,
-    });
-    const { context, reports } = createContext([comment], void 0, {
-      getNodeByRangeIndex: () => ({ type: "FunctionDeclaration" }),
+    const { context, reports } = createContext([blockComment], {
+      sourceCodeOverrides,
     });
 
     // Act

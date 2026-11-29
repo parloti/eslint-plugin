@@ -48,6 +48,6 @@ const customConfigs = defineConfig(
 );
 
 /** Combined ESLint configuration for the solution. */
-const eslintConfig = defineConfig(codePerfect, ...customConfigs);
+const eslintConfig = defineConfig(codePerfect, customConfigs);
 
 export default eslintConfig;

@@ -21,7 +21,7 @@ describe("no-unused-public-members package ownership", () => {
       (root, program, resolvePath) => {
         const baseline = createScopeLinter(root, program);
         const withTests = createScopeLinter(root, program, {
-          testFilePatterns: ["never.ts"],
+          options: { testFilePatterns: ["never.ts"] },
         });
         const filename = resolvePath("src/feature.ts");
         const first = baseline.linter.verify(source, baseline.config, filename);
@@ -214,7 +214,7 @@ describe("no-unused-public-members package ownership", () => {
           },
           (root, program, resolvePath) => {
             const baseline = createScopeLinter(root, program, {
-              publicApiFiles: ["src/index.ts"],
+              options: { publicApiFiles: ["src/index.ts"] },
             });
             baseline.linter.verify(
               "export class Feature { unused(): void {} }",
@@ -222,7 +222,7 @@ describe("no-unused-public-members package ownership", () => {
               resolvePath("src/feature.ts"),
             );
             const { config, linter } = createScopeLinter(root, program, {
-              publicApiFiles: options,
+              options: { publicApiFiles: options },
             });
             return linter.verify(
               "export class Feature { unused(): void {} }",
@@ -254,7 +254,9 @@ describe("no-unused-public-members package ownership", () => {
       },
       (root, program, resolvePath) => {
         const { config, linter } = createScopeLinter(root, program, {
-          publicApiFiles: ["src/index.ts", "./src/index.ts", "src/public.ts"],
+          options: {
+            publicApiFiles: ["src/index.ts", "./src/index.ts", "src/public.ts"],
+          },
         });
         const filename = resolvePath("src/feature.ts");
         const first = linter.verify(source, config, filename);

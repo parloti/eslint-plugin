@@ -109,13 +109,15 @@ const getPropertyAccess = (
       : ts.isParameter(owner)
         ? getUsageType(owner, checker)
         : void 0;
+    if (sourceType === void 0) {
+      return void 0;
+    }
+
     const nameNode = parent.propertyName ?? parent.name;
 
-    return sourceType === void 0
-      ? void 0
-      : ts.isIdentifier(nameNode) || ts.isStringLiteralLike(nameNode)
-        ? { name: nameNode.text, sourceType }
-        : void 0;
+    return ts.isIdentifier(nameNode) || ts.isStringLiteralLike(nameNode)
+      ? { name: nameNode.text, sourceType }
+      : void 0;
   }
 
   return void 0;
