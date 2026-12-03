@@ -24,6 +24,17 @@ interface AnalysisScopeIndex {
   scopes: MemberAnalysisScope[];
 }
 
+/**
+ * Error raised when `publicApiFiles` cannot assign a host to one analysis folder.
+ * The rule reports it as a lint diagnostic instead of aborting the lint run.
+ */
+export class MemberAnalysisScopeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MemberAnalysisScopeError";
+  }
+}
+
 const compiledMinimatchCache = new Map<
   string,
   InstanceType<typeof Minimatch>
@@ -107,7 +118,7 @@ const collectApiScopes = (
       (other) => other !== scope && containsFile(scope.root, other.root),
     );
     if (overlapping !== void 0) {
-      throw new Error(
+      throw new MemberAnalysisScopeError(
         `Invalid publicApiFiles: overlapping API folders '${scope.root}' (${scope.apiFiles.map((file) => file.fileName).join(", ")}) and '${overlapping.root}' (${overlapping.apiFiles.map((file) => file.fileName).join(", ")}). Configure non-overlapping API entries for no-unused-public-members.`,
       );
     }
@@ -192,8 +203,8 @@ export const getMemberAnalysisScope = (
   }
 
   if (scope === void 0) {
-    throw new Error(
-      `Invalid publicApiFiles: no analysis folder covers '${filename}'. Configure a non-test, non-declaration API entry whose parent contains this host. Patterns: ${state.publicApiFiles.join(", ")}.`,
+    throw new MemberAnalysisScopeError(
+      `Invalid publicApiFiles: no analysis folder covers '${filename}'. Configure a non-test, non-declaration API entry whose parent contains this host, or add a matching publicApiFiles glob. Patterns: ${state.publicApiFiles.join(", ")}.`,
     );
   }
   return scope;

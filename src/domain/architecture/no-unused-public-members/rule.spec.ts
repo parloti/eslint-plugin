@@ -22,7 +22,7 @@ describe("no-unused-public-members rule", () => {
     expect(actualResult).toStrictEqual({
       description:
         "Disallow public members that are unused by production code unless their host is part of the public API.",
-      messages: ["unusedPublicMember"],
+      messages: ["invalidPublicApiFiles", "unusedPublicMember"],
       schemaIsArray: true,
       type: "problem",
     });

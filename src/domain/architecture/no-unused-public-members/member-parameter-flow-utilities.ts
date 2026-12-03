@@ -8,7 +8,7 @@ import { getFunctionFacts, hasFunctionBody } from "./member-function-utilities";
 import { isOpaqueRequestBodyHandoff } from "./member-request-body-utilities";
 import { getResolvedCallDeclaration } from "./member-usage-call-utilities";
 import { expressionReferencesSymbol } from "./member-usage-expression-reference-utilities";
-import { isStandardJsonStringifyCall } from "./member-usage-whole-object-utilities";
+import { isUnfilteredJsonStringifyCall } from "./member-usage-whole-object-utilities";
 
 interface Parameter {
   declaration: LocalFunction;
@@ -166,8 +166,7 @@ export const isParameterSerialized = (
         ? getFunctionFacts(implementation).calls
         : [],
     (call, parameter) =>
-      isStandardJsonStringifyCall(call, checker, program) &&
-      call.arguments.length === 1 &&
+      isUnfilteredJsonStringifyCall(call, checker, program) &&
       call.arguments[0] !== void 0 &&
       expressionReferencesSymbol(call.arguments[0], parameter, checker, {
         scope,

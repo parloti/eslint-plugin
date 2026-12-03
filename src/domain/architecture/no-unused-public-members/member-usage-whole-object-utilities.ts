@@ -19,15 +19,11 @@ import { containsSerializedMember } from "./member-usage-value-utilities";
  * const isJson = isStandardJsonStringifyCall(node, checker, program);
  * ```
  */
-export const isStandardJsonStringifyCall = (
-  node: ts.Node,
+const isStandardJsonStringifyCall = (
+  node: ts.CallExpression,
   checker: ts.TypeChecker,
   program: ts.Program,
 ): boolean => {
-  if (!ts.isCallExpression(node)) {
-    return false;
-  }
-
   const declaration = getResolvedCallDeclaration(node, checker);
 
   return (
@@ -38,6 +34,36 @@ export const isStandardJsonStringifyCall = (
     ts.isInterfaceDeclaration(declaration.parent) &&
     declaration.parent.name.text === "JSON" &&
     program.isSourceFileDefaultLibrary(declaration.getSourceFile())
+  );
+};
+
+/**
+ * Checks whether a call is standard JSON.stringify without a filtering replacer.
+ * A missing, `undefined`, or `null` replacer serializes every own enumerable
+ * property; spacing arguments do not filter members.
+ * @param node Candidate call expression.
+ * @param checker TypeScript type checker.
+ * @param program TypeScript program used to identify standard declarations.
+ * @returns True when the call serializes the whole first argument.
+ * @example
+ * ```typescript
+ * const whole = isUnfilteredJsonStringifyCall(node, checker, program);
+ * ```
+ */
+export const isUnfilteredJsonStringifyCall = (
+  node: ts.CallExpression,
+  checker: ts.TypeChecker,
+  program: ts.Program,
+): boolean => {
+  if (!isStandardJsonStringifyCall(node, checker, program)) {
+    return false;
+  }
+
+  const replacer = node.arguments[1];
+  return (
+    replacer === void 0 ||
+    (ts.isIdentifier(replacer) && replacer.text === "undefined") ||
+    replacer.kind === ts.SyntaxKind.NullKeyword
   );
 };
 
@@ -55,7 +81,7 @@ export const isStandardJsonStringifyCall = (
  * ```
  */
 export const isWholeObjectRead = (
-  node: ts.Node,
+  node: ts.CallExpression | ts.SpreadAssignment,
   checker: ts.TypeChecker,
   member: PublicMember,
   program: ts.Program,
@@ -72,14 +98,10 @@ export const isWholeObjectRead = (
     return carriesMember(node.expression, checker, member, scope);
   }
 
-  if (!ts.isCallExpression(node) || node.arguments.length !== 1) {
-    return false;
-  }
-
   const argument = node.arguments[0];
 
   return (
-    isStandardJsonStringifyCall(node, checker, program) &&
+    isUnfilteredJsonStringifyCall(node, checker, program) &&
     argument !== void 0 &&
     (carriesMember(argument, checker, member, scope) ||
       containsSerializedMember(

@@ -86,17 +86,17 @@ export const collectUnusedPublicMembers = (
   parserServices: ParserServices,
   usageAdapters: readonly MemberUsageAdapter[] = [],
 ) => {
-  const checker = program.getTypeChecker();
-  const members = collectPublicMembers(sourceFile, checker, parserServices);
-  if (members.length === 0) {
-    return members;
-  }
   const scope = getMemberAnalysisScope(
     program,
     state,
     repoRoot,
     sourceFile.fileName,
   );
+  const checker = program.getTypeChecker();
+  const members = collectPublicMembers(sourceFile, checker, parserServices);
+  if (members.length === 0) {
+    return members;
+  }
 
   const pending = members.filter(
     (member) =>

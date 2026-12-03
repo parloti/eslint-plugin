@@ -11,6 +11,7 @@ import {
   isLintableFilename,
   isTestFile,
 } from "../no-unused-exports/no-unused-exports-options";
+import { MemberAnalysisScopeError } from "./member-scope-utilities";
 import {
   collectUnusedPublicMembers,
   getProgramSourceFile,
@@ -63,14 +64,30 @@ export const createNoUnusedPublicMembersListener =
           return;
         }
 
-        for (const member of collectUnusedPublicMembers(
-          sourceFile,
-          program,
-          state,
-          projectRoot,
-          parserServices,
-          usageAdapters,
-        )) {
+        let unusedMembers: ReturnType<typeof collectUnusedPublicMembers>;
+
+        try {
+          unusedMembers = collectUnusedPublicMembers(
+            sourceFile,
+            program,
+            state,
+            projectRoot,
+            parserServices,
+            usageAdapters,
+          );
+        } catch (error) {
+          if (!(error instanceof MemberAnalysisScopeError)) {
+            throw error;
+          }
+          context.report({
+            data: { detail: error.message },
+            messageId: "invalidPublicApiFiles",
+            node: context.sourceCode.ast,
+          });
+          return;
+        }
+
+        for (const member of unusedMembers) {
           context.report({
             data: { hostName: member.hostName, memberName: member.memberName },
             messageId: "unusedPublicMember",
@@ -111,6 +128,7 @@ export const noUnusedPublicMembersRule: Rule.RuleModule = {
       url: "https://github.com/parloti/eslint-plugin/blob/main/docs/rules/no-unused-public-members.md",
     },
     messages: {
+      invalidPublicApiFiles: "{{detail}}",
       unusedPublicMember:
         "Member '{{memberName}}' of '{{hostName}}' is never used by production code. Test through public methods, extract to a separate service/helper, or make it private.",
     },

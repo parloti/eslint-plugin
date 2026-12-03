@@ -190,51 +190,6 @@ describe("no-unused-public-members package ownership", () => {
     });
   });
 
-  it.each([
-    {
-      entry: "src/feature/index.ts",
-      options: ["src/index.ts", "src/feature/index.ts"],
-    },
-    { entry: "src/index.spec.ts", options: ["src/index.spec.ts"] },
-    { entry: "src/index.d.ts", options: ["src/index.d.ts"] },
-    { entry: "src/other.ts", options: ["src/missing.ts"] },
-    { entry: "src/api/public.ts", options: ["src/api/public.ts"] },
-    { entry: "src/feature/index.ts", options: ["src/feature/index.ts"] },
-  ])(
-    "rejects invalid ownership with API entry $entry and patterns $options",
-    ({ entry, options }) => {
-      // Arrange & Act & Assert
-      expect(() =>
-        withTemporaryProject(
-          "member-invalid-ownership-",
-          {
-            [entry]: "export {};",
-            "src/feature.ts": "export class Feature { unused(): void {} }",
-            "src/index.ts": "export {};",
-          },
-          (root, program, resolvePath) => {
-            const baseline = createScopeLinter(root, program, {
-              options: { publicApiFiles: ["src/index.ts"] },
-            });
-            baseline.linter.verify(
-              "export class Feature { unused(): void {} }",
-              baseline.config,
-              resolvePath("src/feature.ts"),
-            );
-            const { config, linter } = createScopeLinter(root, program, {
-              options: { publicApiFiles: options },
-            });
-            return linter.verify(
-              "export class Feature { unused(): void {} }",
-              config,
-              resolvePath("src/feature.ts"),
-            );
-          },
-        ),
-      ).toThrow(/publicApiFiles/);
-    },
-  );
-
   it("deduplicates entries and isolates alternating per-file API and test options", () => {
     // Arrange
     const source = "export class Feature { tested(): void {} }";

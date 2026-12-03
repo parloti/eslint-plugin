@@ -66,9 +66,9 @@ selected by `publicApiFiles`. Multiple entries in one folder share that folder.
 
 Distinct nested folders are configuration errors. An API entry at
 `src/api/public.ts` covers only `src/api`, not all of `src`. If an eligible host
-has no containing folder, the rule throws an actionable `publicApiFiles`
-configuration error instead of searching elsewhere or reporting unsupported
-unused-member findings. Paths are normalized using filesystem case sensitivity;
+has no containing folder, the rule reports an actionable `publicApiFiles`
+configuration error on the file instead of searching elsewhere or reporting
+unsupported unused-member findings. Paths are normalized using filesystem case sensitivity;
 containment follows directory components, not string prefixes.
 
 Effective per-file ESLint options remain isolated. This restriction does not
@@ -85,7 +85,7 @@ The rule resolves uses through explicitly implemented or inherited class and int
 - Object spreads count as reads of the source object's own members, including interface fields.
 - Passing a value to an external typed call counts for members accepted by its parameter contract, whether the argument is an inline literal or a variable. Excess properties and calls to local implementations do not automatically count.
 - External string-index contracts also accept dictionary entries, including union-valued contracts such as request headers. Index-based handoffs require the forwarded value to carry the member's declaration; unrelated matching dictionaries and incompatible value types remain reportable.
-- Standard-library `JSON.stringify(value)` counts as consumption of the value's own members. Calls with a replacer and shadowed serializers do not automatically count.
+- Standard-library `JSON.stringify(value)` counts as consumption of the value's own members, including calls with spacing arguments or an `undefined`/`null` replacer. Calls with an effective replacer (array or function) and shadowed serializers do not automatically count.
 - JSON consumption follows nested data properties and array elements through union/intersection types, up to five nested data levels, with cycle detection. Shallow object spreads do not consume nested fields. Const values retain their own member identity when a type annotation changes their property symbols.
 - Whole-object reads and dictionary handoffs follow resolved local factory return expressions when return annotations erase member identity. Local call arguments also count when the corresponding parameter is forwarded through object-rest/spread aliases and nested local calls to standard `JSON.stringify`; unrelated serialization in the same function does not count. Recursive calls terminate, and returns inside nested functions are not treated as factory results.
 - Factory and forwarding searches stay within the host's eligible production files, including at recursive call steps. Calling a sibling implementation does not search that implementation's body; external type contracts remain usable.
