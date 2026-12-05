@@ -8,7 +8,7 @@
 
 > `const` **codeperfectPlugin**: `object`
 
-Defined in: [codeperfect-plugin.ts:57](https://github.com/parloti/eslint-plugin/blob/bdf75347cef75bfdb932aa14d40928a7b275eefa/src/infrastructure/codeperfect-plugin.ts#L57)
+Defined in: [codeperfect-plugin.ts:57](https://github.com/parloti/eslint-plugin/blob/75ac8e567d8c539f84dac18e328dd64c963cec61/src/infrastructure/codeperfect-plugin.ts#L57)
 
 ESLint plugin object exported by the package.
 
