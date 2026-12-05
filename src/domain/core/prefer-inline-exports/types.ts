@@ -109,7 +109,7 @@ export type SourceRange = [number, number];
 export interface VariableDeclarationNode extends AstNode {
   /** Individual bindings in this statement. */
   declarations: VariableDeclaratorNode[];
-  /** Declaration kind. */
+  /** Variable declaration kind (`var`, `let`, or `const`). */
   kind: string;
   /** Parser node name. */
   type: "VariableDeclaration";

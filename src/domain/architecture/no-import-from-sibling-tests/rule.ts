@@ -13,7 +13,7 @@ import {
 
 /** Describes the module reference on a TypeScript import-equals declaration. */
 interface TypeScriptImportEqualsDeclarationNode {
-  /** Module reference node. */
+  /** Module reference clause carried by the import-equals declaration. */
   moduleReference?: { expression?: unknown; type?: unknown };
 }
 

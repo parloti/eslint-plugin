@@ -30,7 +30,7 @@ interface ExpressionStatementNode {
 
 /** Minimal identifier node used by synthetic fixtures. */
 interface IdentifierNode {
-  /** Identifier name. */
+  /** Text of the identifier. */
   name: string;
   /** ESTree node type. */
   type: string;

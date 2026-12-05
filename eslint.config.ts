@@ -7,6 +7,7 @@ import { all } from "#root";
 /** CodePerfect ESLint configuration. */
 const codePerfect = await config({
   plugins: {
+    boundaries: false,
     codeperfect: false,
     playwright: false,
     "rxjs-x": false,

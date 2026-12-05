@@ -23,7 +23,7 @@ interface BarrelFilesExportsOnlyState {
 
 /** Describes a declaration-like value that may expose a `type` field. */
 interface TypeOnlyDeclarationCandidate {
-  /** Candidate declaration type. */
+  /** AST node `type` value used to detect type-only declarations. */
   type?: unknown;
 }
 
@@ -31,7 +31,7 @@ interface TypeOnlyDeclarationCandidate {
 interface TypeOnlyExportCandidate {
   /** Candidate declaration-level export kind. */
   exportKind?: unknown;
-  /** Candidate export specifiers. */
+  /** Specifier entries inspected for per-specifier type kinds. */
   specifiers?: unknown;
 }
 
