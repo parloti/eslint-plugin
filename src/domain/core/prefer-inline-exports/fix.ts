@@ -12,6 +12,7 @@ import type {
 import { getExportedName, getIdentifierName } from "./analysis";
 import {
   canRemoveWholeStatement,
+  getExportInsertionPoint,
   hasCommentsInside,
   hasRange,
 } from "./fix-safety";
@@ -111,7 +112,10 @@ export const createNamedExportFix = (
 
   return (fixer: Rule.RuleFixer): Rule.Fix[] => {
     const fixes: Rule.Fix[] = Array.from(declarationsToExport, (declaration) =>
-      fixer.insertTextBefore(declaration as unknown as Rule.Node, "export "),
+      fixer.insertTextBefore(
+        getExportInsertionPoint(context, declaration),
+        "export ",
+      ),
     );
 
     fixes.push(
@@ -136,48 +140,37 @@ const canInlineCandidate = (
   statement: ExportNamedDeclarationNode,
   candidate: DeclarationCandidate,
   resolveSpecifier: SpecifierResolver,
-): boolean => {
-  if (
-    candidate.boundNames.length === 0 ||
-    !candidate.boundNames.every((name) => {
-      const matchingSpecifier = statement.specifiers.find((specifier) => {
-        const localName = getIdentifierName(specifier.local);
-        const exportedName = getExportedName(specifier.exported);
+): boolean =>
+  candidate.boundNames.length > 0 &&
+  candidate.boundNames.every((name) => {
+    const matchingSpecifier = statement.specifiers.find((specifier) => {
+      const localName = getIdentifierName(specifier.local);
+      const exportedName = getExportedName(specifier.exported);
 
-        return localName === name && exportedName === name;
-      });
+      return localName === name && exportedName === name;
+    });
 
-      if (matchingSpecifier === void 0) {
-        return false;
-      }
+    if (matchingSpecifier === void 0) {
+      return false;
+    }
 
-      const resolvedCandidates = resolveSpecifier(matchingSpecifier);
-      const isSameDeclaration = resolvedCandidates.some(
-        ({ candidate: resolved }) => resolved.node === candidate.node,
-      );
-      const hasOnlySupportedDefinitions = resolvedCandidates.every(
-        (resolved) => resolved.hasOnlySupportedDefinitions,
-      );
-      const isTypeOnly = isTypeOnlySpecifier(statement, matchingSpecifier);
+    const resolvedCandidates = resolveSpecifier(matchingSpecifier);
+    const isSameDeclaration = resolvedCandidates.some(
+      ({ candidate: resolved }) => resolved.node === candidate.node,
+    );
+    const hasOnlySupportedDefinitions = resolvedCandidates.every(
+      (resolved) => resolved.hasOnlySupportedDefinitions,
+    );
+    const isTypeOnly = isTypeOnlySpecifier(statement, matchingSpecifier);
 
-      return (
-        isSameDeclaration &&
-        hasOnlySupportedDefinitions &&
-        resolvedCandidates.length === 1 &&
-        (!isTypeOnly || candidate.namespace === "type")
-      );
-    }) ||
-    !hasRange(candidate.node)
-  ) {
-    return false;
-  }
-
-  const decorators = (
-    candidate.node as AstNode & { decorators?: readonly AstNode[] }
-  ).decorators;
-
-  return decorators === void 0 || decorators.length === 0;
-};
+    return (
+      isSameDeclaration &&
+      hasOnlySupportedDefinitions &&
+      resolvedCandidates.length === 1 &&
+      (!isTypeOnly || candidate.namespace === "type")
+    );
+  }) &&
+  hasRange(candidate.node);
 
 /**
  * Checks whether an export statement or specifier is marked type-only.

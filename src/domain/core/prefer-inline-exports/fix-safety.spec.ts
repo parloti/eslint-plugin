@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import type { AstNode, ExportNamedDeclarationNode } from "./types";
 
-import { canRemoveWholeStatement, hasCommentsInside } from "./fix-safety";
+import {
+  canRemoveWholeStatement,
+  getExportInsertionPoint,
+  hasCommentsInside,
+} from "./fix-safety";
 
 /**
  * Builds a minimal parser node for fix-safety tests.
@@ -69,6 +73,66 @@ describe("hasCommentsInside", () => {
 
     // Assert
     expect(actual).toBe(true);
+  });
+});
+
+describe("getExportInsertionPoint", () => {
+  it("returns the declaration when it has no decorators", () => {
+    // Arrange
+    const node = createNode("ClassDeclaration");
+    const context = createContext({});
+
+    // Act
+    const actual = getExportInsertionPoint(context, node);
+
+    // Assert
+    expect(actual).toBe(node);
+  });
+
+  it("returns the declaration when decorators have no source range", () => {
+    // Arrange
+    const node = createNode("ClassDeclaration", {
+      decorators: [createNode("Decorator")],
+    });
+    const context = createContext({});
+
+    // Act
+    const actual = getExportInsertionPoint(context, node);
+
+    // Assert
+    expect(actual).toBe(node);
+  });
+
+  it("returns the token after the last decorator", () => {
+    // Arrange
+    const node = createNode("ClassDeclaration", {
+      decorators: [
+        createNode("Decorator", { range: [0, 6] }),
+        createNode("Decorator", { range: [7, 15] }),
+      ],
+    });
+    const token = createNode("Keyword", { value: "class" });
+    const context = createContext({ tokenAfter: token });
+
+    // Act
+    const actual = getExportInsertionPoint(context, node);
+
+    // Assert
+    expect(actual).toBe(token);
+  });
+
+  it("returns the declaration when no token follows the decorator", () => {
+    // Arrange
+    const node = createNode("ClassDeclaration", {
+      decorators: [createNode("Decorator", { range: [0, 6] })],
+    });
+    const context = createContext({});
+
+    // Act
+    const actual = getExportInsertionPoint(context, node);
+
+    // Assert
+    expect(actual).toBe(node);
   });
 });
 

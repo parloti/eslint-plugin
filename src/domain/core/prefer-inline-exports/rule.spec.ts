@@ -88,6 +88,7 @@ describe("prefer-inline-exports rule", () => {
     "interface Foo {}\nconst Foo = 1;\nexport { Foo };",
     'const value = 1;\nexport { value as "value-name" };',
     "enum Status { Ready }\nexport type { Status };",
+    "@Injectable()\nclass EtoroHttpClient {}\nexport { EtoroHttpClient };",
   ])("reports separated local exports: %s", (code) => {
     // Act
     const actual = lint(code);
@@ -179,6 +180,15 @@ describe("prefer-inline-exports rule", () => {
     {
       code: "enum Status { Ready }\nexport { Status };",
       output: "export enum Status { Ready }\n",
+    },
+    {
+      code: "@Injectable()\nclass EtoroHttpClient {}\nexport { EtoroHttpClient };",
+      output: "@Injectable()\nexport class EtoroHttpClient {}\n",
+    },
+    {
+      code: "@First() @Second({ opt: 1 })\nabstract class Service {}\nexport { Service };",
+      output:
+        "@First() @Second({ opt: 1 })\nexport abstract class Service {}\n",
     },
   ])("inlines safe declarations: %#", ({ code, output }) => {
     // Act

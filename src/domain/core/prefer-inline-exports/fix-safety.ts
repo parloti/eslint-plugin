@@ -1,4 +1,4 @@
-import type { Rule } from "eslint";
+import type { AST, Rule } from "eslint";
 
 import type {
   AstNode,
@@ -99,6 +99,33 @@ const removingStatementCouldJoinStatements = (
       firstNextToken.type === "RegularExpression" ||
       firstNextToken.type === "Template")
   );
+};
+
+/**
+ * Finds the node or token before which `export` can be inserted.
+ * Decorators belong to the declaration, so the keyword goes after them to
+ * keep the conventional `@Decorator() export class` form.
+ * @param context Rule execution context.
+ * @param node Declaration receiving the `export` keyword.
+ * @returns Insertion target for the `export` keyword.
+ * @example
+ * ```typescript
+ * const target = getExportInsertionPoint(context, declaration);
+ * ```
+ */
+export const getExportInsertionPoint = (
+  context: Rule.RuleContext,
+  node: AstNode,
+): AST.Token | Rule.Node => {
+  const decorators = (node as AstNode & { decorators?: readonly AstNode[] })
+    .decorators;
+  const lastDecorator = (decorators ?? []).findLast(hasRange);
+  const token =
+    lastDecorator === void 0
+      ? void 0
+      : context.sourceCode.getTokenAfter(lastDecorator as unknown as Rule.Node);
+
+  return (token ?? node) as unknown as AST.Token | Rule.Node;
 };
 
 /**
