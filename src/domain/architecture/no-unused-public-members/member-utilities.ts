@@ -6,6 +6,7 @@ import type { NoUnusedExportsState } from "../no-unused-exports/types";
 import type { MemberUsageAdapter } from "./member-usage-utilities";
 
 import { isProjectSourceFile } from "../no-unused-exports/no-unused-exports-options";
+import { isContractMember } from "./member-contract-utilities";
 import { collectPublicMembers } from "./member-declaration-utilities";
 import { collectOperationMembers } from "./member-operation-utilities";
 import {
@@ -101,6 +102,7 @@ export const collectUnusedPublicMembers = (
   const pending = members.filter(
     (member) =>
       !isPublicApiHost(program, state, repoRoot, member.hostSymbol) &&
+      !isContractMember(checker, member, scope) &&
       !hasProductionReference(
         program,
         state,

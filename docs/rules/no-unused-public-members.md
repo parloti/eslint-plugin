@@ -94,6 +94,7 @@ The rule resolves uses through explicitly implemented or inherited class and int
 - Prototype methods and accessors are not exempted by spreading or serializing a class instance.
 - Dynamic string-key reads count for the entries of the same const registry, including registries annotated with `Record<string, ...>`. A lookup on a different registry does not exempt its entries.
 - Reads through smaller structural contracts count when the host is assignable to that contract, including lifecycle calls through an `OnDestroy`-style interface. Incompatible method signatures remain reportable.
+- Class and interface members that satisfy a member of an `implements` or `extends` contract are exempt: the contract type is the public surface, and consumers may invoke the member through it even when the contract is declared outside the analysis scope.
 - Object destructuring in `for...of` and `for await...of` loops counts as a read of the selected members, including renamed bindings and optional fields with defaults. Unselected members remain reportable.
 - Members exposed through exported type aliases, union/intersection constituents, nested API properties, or exported API call/construct signatures are public API members even when their declaring interfaces are not exported directly. Signature inputs, return values, and array elements are included.
 

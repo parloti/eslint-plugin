@@ -227,3 +227,46 @@ export const collectHeritageMemberSymbols = (
   cache.set(targetMember.declaration, relatedSymbols);
   return relatedSymbols;
 };
+
+/**
+ * Checks whether a member satisfies a member declared by an implemented or
+ * inherited contract type. Contract members are public surface: consumers may
+ * hold the contract type and invoke the member through it, including contracts
+ * declared outside the member's analysis scope.
+ * @param checker TypeScript type checker.
+ * @param member Member whose contract obligations are being checked.
+ * @param scope Analysis scope containing the source files relevant to the member's context.
+ * @returns True when a heritage type declares a member with the same name.
+ * @example
+ * ```typescript
+ * const contracted = isContractMember(checker, member);
+ * ```
+ */
+export const isContractMember = (
+  checker: ts.TypeChecker,
+  member: PublicMember,
+  scope: MemberAnalysisScope,
+): boolean => {
+  const host = member.hostDeclaration;
+
+  return (
+    (ts.isClassDeclaration(host) || ts.isInterfaceDeclaration(host)) &&
+    (host.heritageClauses ?? []).some((clause) =>
+      clause.types.some((heritageType) => {
+        const contractMember = checker.getPropertyOfType(
+          checker.getTypeAtLocation(heritageType),
+          member.memberName,
+        );
+
+        return (
+          contractMember !== void 0 &&
+          (contractMember.declarations?.some(
+            (declaration) =>
+              !scope.sourceFiles.has(declaration.getSourceFile()),
+          ) ??
+            false)
+        );
+      }),
+    )
+  );
+};
