@@ -1,6 +1,6 @@
 import ts from "typescript";
 
-import { resolveCanonicalSymbol } from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { resolveCanonicalSymbol } from "../no-unused-exports";
 import { getGlobalSourceFiles } from "../program-analysis";
 import { canSourceReachMember } from "./member-api-reachability-utilities";
 import { completeFlow } from "./member-flow-graph-utilities";

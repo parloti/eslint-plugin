@@ -2,7 +2,7 @@ import ts from "typescript";
 
 import type { SymbolIndex } from "./member-symbol-index-utilities";
 
-import { resolveCanonicalSymbol } from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { resolveCanonicalSymbol } from "../no-unused-exports";
 import { canTypeContainMember } from "./member-api-relevance-utilities";
 import {
   addIndexedSymbol,

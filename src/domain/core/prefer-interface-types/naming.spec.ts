@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runFix } from "./__tests__/prefer-interface-types-autofix-test-helpers";
+import { runFix } from "./__tests__";
 
 describe("prefer interface types generated names", () => {
   it("uses static method keys and anonymous fallbacks", () => {

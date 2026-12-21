@@ -1,7 +1,9 @@
+import {
+  EXPORTED_FEATURE_VALUE_ELEMENT,
+  withTemporaryProject,
+} from "../../../../__tests__";
 import { getOptions } from "../no-unused-exports-options";
 import { collectCrossFileUsages } from "../no-unused-exports-usage-utilities";
-import { EXPORTED_FEATURE_VALUE_ELEMENT } from "./no-unused-exports-usage-fixture-helpers";
-import { withTemporaryProject } from "./no-unused-exports-utilities-test-helpers";
 
 /** Relative file contents composing the forwarding-only fixture project. */
 const FORWARDING_ONLY_FIXTURE_FILES = {

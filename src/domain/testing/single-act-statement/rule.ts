@@ -1,10 +1,10 @@
 import type { Rule } from "eslint";
 
-import { analyzeTestBlock } from "../aaa/analyzer.analysis";
 import {
+  analyzeTestBlock,
   countActStatements,
   getActTopLevelStatements,
-} from "../aaa/analyzer.analysis.helpers";
+} from "../aaa";
 
 /** Requires the Act phase to contain a single top-level statement. */
 export const singleActStatementRule: Rule.RuleModule = {

@@ -1,7 +1,7 @@
 import * as angular from "@angular/compiler";
 import ts from "typescript";
 
-import type { PublicMember } from "../../domain/architecture/no-unused-public-members/member-declaration-utilities";
+import type { PublicMember } from "../../domain";
 
 export type AngularTemplateNode = ReturnType<
   typeof angular.parseTemplate

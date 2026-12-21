@@ -5,8 +5,8 @@ import path from "node:path";
 import { cwd } from "node:process";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createRepoDirectory } from "./__tests__/test-helpers";
-import { writeFeature } from "./__tests__/test-helpers.file-writers";
+import { createRepoDirectory } from "../../../__tests__";
+import { writeFeature } from "./__tests__";
 import { buildListenerForFile } from "./consistent-barrel-files-listeners";
 import { getOptions } from "./consistent-barrel-files-options";
 

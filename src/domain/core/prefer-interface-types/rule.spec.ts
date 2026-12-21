@@ -9,7 +9,7 @@ import {
   createTypeAnnotation,
   runDeferredListenerCase,
   runListenerCase,
-} from "./__tests__/prefer-interface-types-test-helpers";
+} from "./__tests__";
 import { preferInterfaceTypesRule } from "./rule";
 
 /** Listener keys expected on the rule listener map. */

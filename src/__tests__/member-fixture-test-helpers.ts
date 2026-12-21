@@ -2,10 +2,10 @@ import type { Rule } from "eslint";
 
 import { readFileSync } from "node:fs";
 
-import type { NoUnusedExportsOptions } from "../../no-unused-exports/types";
+import type { NoUnusedExportsOptions } from "../domain";
 
-import { withTemporaryProject } from "../../no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
 import { createScopeLinter } from "./member-scope-test-helpers";
+import { withTemporaryProject } from "./no-unused-exports-utilities-test-helpers";
 
 /** One fixture-backed no-unused-public-members lint run. */
 export interface MemberFixtureRun {

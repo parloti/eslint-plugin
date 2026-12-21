@@ -4,8 +4,7 @@ import type * as ESTree from "estree";
 import { ESLintUtils } from "@typescript-eslint/utils";
 import ts from "typescript";
 
-import { analyzeTestBlock } from "../aaa/analyzer.analysis";
-import { hasCapturableActResult } from "../aaa/analyzer.classification.helpers";
+import { analyzeTestBlock, hasCapturableActResult } from "../aaa";
 
 /** Known helper wrappers whose return value is intentionally ignored in Act. */
 const knownActHelpers = new Set([

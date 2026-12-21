@@ -2,14 +2,14 @@ import type * as ESTree from "estree";
 
 import { describe, expect, it } from "vitest";
 
-import { runRule } from "./__tests__/no-import-export-aliases-test-utilities";
 import {
   createBody,
   createExportSpecifier,
   createExportWithoutSource,
   createImportDeclaration,
   createImportSpecifier,
-} from "./__tests__/test-helpers";
+} from "../../../__tests__";
+import { runNoImportExportAliasesRule } from "./__tests__";
 
 describe("no-import-export-aliases rule", () => {
   it("reports aliased named imports without collisions", () => {
@@ -19,7 +19,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toHaveLength(1);
@@ -34,7 +34,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -47,7 +47,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toHaveLength(1);
@@ -62,7 +62,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -78,7 +78,7 @@ describe("no-import-export-aliases rule", () => {
     });
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toHaveLength(1);
@@ -93,7 +93,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -115,7 +115,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -141,7 +141,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -169,7 +169,7 @@ describe("no-import-export-aliases rule", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);

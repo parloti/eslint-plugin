@@ -1,6 +1,6 @@
 import type { Rule } from "eslint";
 
-import type { TestBlockAnalysis } from "../../aaa/types";
+import type { TestBlockAnalysis } from "../../aaa";
 
 import { updateSectionOrder } from "../rule-section-reporting";
 

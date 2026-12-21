@@ -2,7 +2,7 @@ import type { Rule } from "eslint";
 
 import { describe, expect, it } from "vitest";
 
-import type { TestBlockAnalysis } from "../aaa/types";
+import type { TestBlockAnalysis } from "../aaa";
 import type { StatementPurityState } from "./statement-purity-reporters";
 
 import { reportStatementViolations } from "./statement-purity-reporters";

@@ -2,12 +2,9 @@ import { Minimatch } from "minimatch";
 import path from "node:path";
 import ts from "typescript";
 
-import type { NoUnusedExportsState } from "../no-unused-exports/types";
+import type { NoUnusedExportsState } from "../no-unused-exports";
 
-import {
-  isProjectSourceFile,
-  isTestFile,
-} from "../no-unused-exports/no-unused-exports-options";
+import { isProjectSourceFile, isTestFile } from "../no-unused-exports";
 import {
   getMemberProgramCache,
   setMemberProgramCache,

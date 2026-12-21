@@ -2,11 +2,11 @@ import { writeFileSync } from "node:fs";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
-import { withTemporaryProject } from "../../domain/architecture/no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
 import {
   createScopeLinter,
   runMemberFixtureLint,
-} from "../../domain/architecture/no-unused-public-members/__tests__";
+  withTemporaryProject,
+} from "../../__tests__";
 import { codeperfectAngularPlugin } from "./plugin";
 
 const angularNoUnusedPublicMembersRule =

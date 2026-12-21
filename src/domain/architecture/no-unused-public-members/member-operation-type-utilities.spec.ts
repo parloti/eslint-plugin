@@ -1,7 +1,7 @@
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { withTemporaryProject } from "../no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
+import { withTemporaryProject } from "../../../__tests__";
 import {
   getUsageContextualType,
   getUsageProperties,

@@ -2,9 +2,8 @@ import type { Rule } from "eslint";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as AnalyzerModule from "../aaa/analyzer.analysis";
-import type * as AnalyzerAnalysisModule from "../aaa/analyzer.analysis.helpers";
-import type { TestBlockAnalysis } from "../aaa/types";
+import type * as AnalyzerModule from "../aaa";
+import type { TestBlockAnalysis } from "../aaa";
 
 /** Holder for the active AAA analysis state used by the module mock. */
 interface ActiveAaaStateHolder {
@@ -184,14 +183,12 @@ describe("single-act-statement rule", () => {
       count: 0,
     };
     vi.doMock(
-      import("../aaa/analyzer.analysis"),
+      import("../aaa"),
       (): typeof AnalyzerModule =>
-        createAnalysisModule() as unknown as typeof AnalyzerModule,
-    );
-    vi.doMock(
-      import("../aaa/analyzer.analysis.helpers"),
-      (): typeof AnalyzerAnalysisModule =>
-        createAnalysisHelpersModule() as unknown as typeof AnalyzerAnalysisModule,
+        ({
+          ...createAnalysisModule(),
+          ...createAnalysisHelpersModule(),
+        }) as unknown as typeof AnalyzerModule,
     );
   });
 

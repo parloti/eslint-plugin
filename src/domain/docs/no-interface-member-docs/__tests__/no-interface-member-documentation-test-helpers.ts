@@ -120,10 +120,10 @@ export const createContext = (
  * @returns Comment node for the source text.
  * @example
  * ```typescript
- * const comment = createComment("*\n * ok\n ", "function demo() {}");
+ * const comment = createSourceComment("*\n * ok\n ", "function demo() {}");
  * ```
  */
-export const createComment = (
+export const createSourceComment = (
   commentValue: string,
   sourceText: string,
 ): Comment => {
@@ -224,7 +224,7 @@ export const createInterfaceSample = (): InterfaceSample => {
     " ",
   ].join("\n");
   const sourceText = buildSourceText(commentValue);
-  const comment = createComment(commentValue, sourceText);
+  const comment = createSourceComment(commentValue, sourceText);
   const { context, reports } = createContext(sourceText, [comment]);
   const node = createFunctionNode(sourceText, [
     createParameter("TSTypeReference"),

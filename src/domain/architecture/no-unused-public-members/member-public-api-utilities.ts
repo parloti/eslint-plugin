@@ -1,10 +1,10 @@
 import path from "node:path";
 import ts from "typescript";
 
-import type { NoUnusedExportsState } from "../no-unused-exports/types";
+import type { NoUnusedExportsState } from "../no-unused-exports";
 import type { SymbolIndex } from "./member-symbol-index-utilities";
 
-import { resolveCanonicalSymbol } from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { resolveCanonicalSymbol } from "../no-unused-exports";
 import { canSourceReachMember } from "./member-api-reachability-utilities";
 import { hasTypeMember } from "./member-api-type-utilities";
 import {

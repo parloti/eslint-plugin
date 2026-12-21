@@ -2,9 +2,8 @@ import type { Rule } from "eslint";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as AnalyzerModule from "../aaa/analyzer.analysis";
-import type * as AnalyzerAssertionsModule from "../aaa/analyzer.assertions.helpers";
-import type { LoadRuleInput } from "./__tests__/rule-test-helpers";
+import type * as AnalyzerModule from "../aaa";
+import type { LoadRuleInput } from "./__tests__";
 
 import {
   createAnalysisModule,
@@ -12,20 +11,18 @@ import {
   loadRule,
   resetRuleMockState,
   runRule,
-} from "./__tests__/rule-test-helpers";
+} from "./__tests__";
 
 describe("assert-actual-expected-names rule", () => {
   beforeEach(() => {
     resetRuleMockState();
     vi.doMock(
-      import("../aaa/analyzer.analysis"),
+      import("../aaa"),
       (): typeof AnalyzerModule =>
-        createAnalysisModule() as unknown as typeof AnalyzerModule,
-    );
-    vi.doMock(
-      import("../aaa/analyzer.assertions.helpers"),
-      (): typeof AnalyzerAssertionsModule =>
-        createAssertionsModule() as unknown as typeof AnalyzerAssertionsModule,
+        ({
+          ...createAnalysisModule(),
+          ...createAssertionsModule(),
+        }) as unknown as typeof AnalyzerModule,
     );
   });
 

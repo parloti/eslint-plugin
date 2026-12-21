@@ -1,6 +1,6 @@
 import type { Rule } from "eslint";
 
-import type { TestBlockAnalysis } from "../aaa/types";
+import type { TestBlockAnalysis } from "../aaa";
 
 /** Phase-purity state for one analyzed statement. */
 export interface StatementPurityState {

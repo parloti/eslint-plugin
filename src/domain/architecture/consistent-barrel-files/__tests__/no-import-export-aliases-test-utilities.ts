@@ -3,8 +3,8 @@ import type * as ESTree from "estree";
 
 import { SourceCode } from "eslint";
 
+import { createProgram } from "../../../../__tests__";
 import { noImportExportAliasesRule } from "../no-import-export-aliases-rule";
-import { createProgram } from "./test-helpers";
 
 /** Message-id view over ESLint report descriptors used in tests. */
 interface ReportDescriptorWithMessageId {
@@ -36,10 +36,12 @@ const createSourceCode = (body: ESTree.Program["body"]): SourceCode =>
  * @returns Captured reports.
  * @example
  * ```typescript
- * const reports = runRule(createBody());
+ * const reports = runNoImportExportAliasesRule(createBody());
  * ```
  */
-export const runRule = (body: ESTree.Program["body"]): RuleReport[] => {
+export const runNoImportExportAliasesRule = (
+  body: ESTree.Program["body"],
+): RuleReport[] => {
   const reports: RuleReport[] = [];
   const sourceCode = createSourceCode(body);
 

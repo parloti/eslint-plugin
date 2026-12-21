@@ -2,7 +2,7 @@ import type { Rule } from "eslint";
 
 import { describe, expect, it } from "vitest";
 
-import type { TestBlockAnalysis } from "../aaa/types";
+import type { TestBlockAnalysis } from "../aaa";
 
 import {
   createAnalysisFixture,
@@ -10,7 +10,7 @@ import {
   createSectionCommentFixture,
   createSectionOrderRun,
   createStatementFixture,
-} from "./__tests__/test-helpers";
+} from "./__tests__";
 import {
   reportBlankLineSeparators,
   reportCodeBeforeArrange,

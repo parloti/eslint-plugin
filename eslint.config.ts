@@ -35,8 +35,6 @@ const customConfigs = defineConfig(
       ],
     },
   },
-  { files: ["**/*.ts"], rules: { "import-x/no-internal-modules": "off" } },
-  { name: "Node.js tool", rules: { "import-x/no-nodejs-modules": "off" } },
   { files: ["src/domain/**/*rule.ts"], ...plugin.configs["rules-recommended"] },
   {
     files: ["src/domain/**/*rule.spec.ts"],
@@ -44,6 +42,7 @@ const customConfigs = defineConfig(
   },
   {
     files: ["**/*.ts"],
+    name: "False positives",
     rules: { "eslint-plugin/require-meta-has-suggestions": "off" },
   },
 );

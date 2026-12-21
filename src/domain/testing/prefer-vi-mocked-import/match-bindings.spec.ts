@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Declaration } from "./types";
 
-import { runFix } from "./__tests__/prefer-vi-mocked-import-rule-test-helpers";
+import { runFix } from "./__tests__";
 import { collectBindings } from "./match-bindings";
 
 describe("prefer-vi-mocked-import match-bindings", () => {

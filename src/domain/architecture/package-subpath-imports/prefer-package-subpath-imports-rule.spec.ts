@@ -2,10 +2,7 @@ import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
-import {
-  createPackageJson,
-  withTemporaryFiles,
-} from "./__tests__/package-subpath-import-test-helpers";
+import { createPackageJson, withTemporaryFiles } from "./__tests__";
 import { preferPackageSubpathImportsRule } from "./prefer-package-subpath-imports-rule";
 
 /** Result returned by one rule execution. */

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { withTemporaryProject } from "../no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
-import { createScopeLinter, runMemberFixtureLint } from "./__tests__";
+import {
+  createScopeLinter,
+  runMemberFixtureLint,
+  withTemporaryProject,
+} from "../../../__tests__";
 
 describe("no-unused-public-members exported type shapes", () => {
   it("recognizes internal interfaces exposed through exported unions and intersections", async () => {

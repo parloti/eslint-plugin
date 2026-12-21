@@ -1,7 +1,7 @@
 import type { Rule } from "eslint";
 import type * as ESTree from "estree";
 
-import type { LocatedNode, TestBlockAnalysis } from "../../aaa/types";
+import type { LocatedNode, TestBlockAnalysis } from "../../aaa";
 
 /** Mocked AAA analysis input used to load the rule. */
 export interface LoadRuleInput {

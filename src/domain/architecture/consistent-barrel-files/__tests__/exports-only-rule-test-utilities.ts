@@ -8,8 +8,8 @@ import { cwd } from "node:process";
 import ts from "typescript";
 import { parser } from "typescript-eslint";
 
+import { createProgram, createRepoDirectory } from "../../../../__tests__";
 import { barrelFilesExportsOnlyRule } from "../exports-only-rule";
-import { createProgram, createRepoDirectory } from "./test-helpers";
 
 /** Type definition for rule data. */
 interface ReportDescriptorWithMessageId {
@@ -109,10 +109,10 @@ const createRuleContext = (
  * @returns The captured rule reports.
  * @example
  * ```typescript
- * const reports = runRule("index.ts", createBody());
+ * const reports = runExportsOnlyRule("index.ts", createBody());
  * ```
  */
-export const runRule = (
+export const runExportsOnlyRule = (
   filename: string,
   body: ESTree.Program["body"],
   options: readonly unknown[] = [],
@@ -211,10 +211,10 @@ export const runTypedBarrel = (sourceText: string): string[] => {
  * @returns Helpers for running the rule in temp folders.
  * @example
  * ```typescript
- * const runner = createTemporaryRunner([]);
+ * const runner = createExportsOnlyTemporaryRunner([]);
  * ```
  */
-export const createTemporaryRunner = (
+export const createExportsOnlyTemporaryRunner = (
   temporaryDirectories: string[],
 ): TemporaryRunner => {
   const runForTemporaryFile = (options: TemporaryFileOptions): RuleReport[] => {
@@ -222,7 +222,7 @@ export const createTemporaryRunner = (
     temporaryDirectories.push(directory);
     const filePath = path.join(directory, options.filename);
 
-    return runRule(filePath, options.body, options.options);
+    return runExportsOnlyRule(filePath, options.body, options.options);
   };
 
   const runDefaultIndex = (body: ESTree.Program["body"]): RuleReport[] =>

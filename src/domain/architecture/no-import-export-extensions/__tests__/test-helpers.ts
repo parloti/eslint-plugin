@@ -8,7 +8,7 @@ import {
   createImportDeclaration,
   createLiteral,
   createProgram,
-} from "../../consistent-barrel-files/__tests__/test-helpers";
+} from "../../../../__tests__";
 import { noImportExportExtensionsRule } from "../no-import-export-extensions-rule";
 
 /** Message-id view over ESLint report descriptors used in tests. */

@@ -10,7 +10,7 @@ import {
   getOptions,
   isLintableFilename,
   isTestFile,
-} from "../no-unused-exports/no-unused-exports-options";
+} from "../no-unused-exports";
 import { MemberAnalysisScopeError } from "./member-scope-utilities";
 import {
   collectUnusedPublicMembers,

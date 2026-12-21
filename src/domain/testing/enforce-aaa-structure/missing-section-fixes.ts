@@ -1,11 +1,8 @@
 import type { Rule } from "eslint";
 
-import type { AaaPhase, TestBlockAnalysis } from "../aaa/types";
+import type { AaaPhase, TestBlockAnalysis } from "../aaa";
 
-import {
-  aaaPhaseOrder,
-  getLineStartRange,
-} from "../aaa/analyzer.analysis.helpers";
+import { aaaPhaseOrder, getLineStartRange } from "../aaa";
 
 /** Composite input for building one missing-section fix. */
 interface MissingSectionFixInput {

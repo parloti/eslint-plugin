@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { withTemporaryFiles } from "./__tests__/package-subpath-import-test-helpers";
+import { withTemporaryFiles } from "./__tests__";
 import { findCandidatePackagePath } from "./package-subpath-import-path-utilities";
 
 describe("package import path utilities", () => {

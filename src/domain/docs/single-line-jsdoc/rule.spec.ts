@@ -4,10 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ExplicitNull } from "../../../explicit-null";
 
-import {
-  createFixer,
-  getFixText,
-} from "../__tests__/documentation-test-helpers";
+import { createFixer, getFixText } from "../__tests__";
 import { singleLineJsdocRule } from "./rule";
 
 /** Type definition for rule data. */

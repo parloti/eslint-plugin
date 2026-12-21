@@ -2,9 +2,8 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { withTemporaryProject } from "../no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
-import { getOptions } from "../no-unused-exports/no-unused-exports-options";
-import { createScopeLinter } from "./__tests__";
+import { createScopeLinter, withTemporaryProject } from "../../../__tests__";
+import { getOptions } from "../no-unused-exports";
 import { buildMemberConsumerIndex } from "./member-consumer-utilities";
 import { getMemberAnalysisScope } from "./member-scope-utilities";
 

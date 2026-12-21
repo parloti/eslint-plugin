@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runFix } from "./__tests__/prefer-interface-types-autofix-test-helpers";
+import { runFix } from "./__tests__";
 
 describe("prefer interface types declaration collisions", () => {
   it("reserves exported and destructured top-level value names", () => {

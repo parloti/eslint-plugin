@@ -2,13 +2,13 @@ import type * as ESTree from "estree";
 
 import { describe, expect, it } from "vitest";
 
-import { EXPLICIT_NULL } from "../../../explicit-null";
-import { runRule } from "./__tests__/no-import-export-aliases-test-utilities";
 import {
   createBody,
   createImportDeclaration,
   createImportSpecifier,
-} from "./__tests__/test-helpers";
+} from "../../../__tests__";
+import { EXPLICIT_NULL } from "../../../explicit-null";
+import { runNoImportExportAliasesRule } from "./__tests__";
 
 describe("no-import-export-aliases rule (declaration bindings)", () => {
   it("allows aliased imports when the original name is declared by a function", () => {
@@ -26,7 +26,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -45,7 +45,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -64,7 +64,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toHaveLength(1);
@@ -104,7 +104,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -130,7 +130,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toHaveLength(1);
@@ -156,7 +156,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([{ messageId: "aliasNotAllowed" }]);
@@ -211,7 +211,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -283,7 +283,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
     );
 
     // Act
-    const actualReports = runRule(body);
+    const actualReports = runNoImportExportAliasesRule(body);
 
     // Assert
     expect(actualReports).toStrictEqual([{ messageId: "aliasNotAllowed" }]);

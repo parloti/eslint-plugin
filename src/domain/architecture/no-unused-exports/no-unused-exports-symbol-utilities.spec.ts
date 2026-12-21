@@ -1,8 +1,10 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { EXPORTED_FEATURE_VALUE_ELEMENT } from "./__tests__/no-unused-exports-usage-fixture-helpers";
-import { withTemporaryProject } from "./__tests__/no-unused-exports-utilities-test-helpers";
+import {
+  EXPORTED_FEATURE_VALUE_ELEMENT,
+  withTemporaryProject,
+} from "../../../__tests__";
 import { getOptions } from "./no-unused-exports-options";
 import { collectCrossFileUsages } from "./no-unused-exports-usage-utilities";
 

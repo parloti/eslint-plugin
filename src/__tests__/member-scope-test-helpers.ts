@@ -4,10 +4,9 @@ import type * as ts from "typescript";
 import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 
-import type { NoUnusedExportsOptions } from "../../no-unused-exports/types";
+import type { NoUnusedExportsOptions } from "../domain";
 
-import { noUnusedExportsRule } from "../../no-unused-exports/rule";
-import { noUnusedPublicMembersRule } from "../rule";
+import { noUnusedExportsRule, noUnusedPublicMembersRule } from "../domain";
 
 /** Optional member-rule overrides for the scope linter fixture. */
 export interface ScopeLinterOverrides {

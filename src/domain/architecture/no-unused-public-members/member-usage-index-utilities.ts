@@ -1,14 +1,11 @@
 import path from "node:path";
 import ts from "typescript";
 
-import type { NoUnusedExportsState } from "../no-unused-exports/types";
+import type { NoUnusedExportsState } from "../no-unused-exports";
 import type { MemberAnalysisScope } from "./member-scope-utilities";
 import type { SymbolIndex } from "./member-symbol-index-utilities";
 
-import {
-  isProjectSourceFile,
-  isTestFile,
-} from "../no-unused-exports/no-unused-exports-options";
+import { isProjectSourceFile, isTestFile } from "../no-unused-exports";
 import { getSourceFileFacts } from "../program-analysis";
 import { buildMemberConsumerIndex } from "./member-consumer-utilities";
 import {

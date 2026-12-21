@@ -3,10 +3,7 @@ import ts from "typescript";
 import type { PublicMember } from "./member-declaration-utilities";
 import type { MemberAnalysisScope } from "./member-scope-utilities";
 
-import {
-  isSameSymbol,
-  resolveCanonicalSymbol,
-} from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { isSameSymbol, resolveCanonicalSymbol } from "../no-unused-exports";
 import { isSupportedMember } from "./member-host-utilities";
 
 type HeritageDeclaration =

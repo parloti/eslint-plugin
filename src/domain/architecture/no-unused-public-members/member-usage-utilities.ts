@@ -1,13 +1,10 @@
 import ts from "typescript";
 
-import type { NoUnusedExportsState } from "../no-unused-exports/types";
+import type { NoUnusedExportsState } from "../no-unused-exports";
 import type { PublicMember } from "./member-declaration-utilities";
 import type { MemberAnalysisScope } from "./member-scope-utilities";
 
-import {
-  isSameSymbol,
-  resolveCanonicalSymbol,
-} from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { isSameSymbol, resolveCanonicalSymbol } from "../no-unused-exports";
 import { collectHeritageMemberSymbols } from "./member-contract-utilities";
 import { getUsageType } from "./member-operation-type-utilities";
 import { hasIndexedSymbol } from "./member-symbol-index-utilities";

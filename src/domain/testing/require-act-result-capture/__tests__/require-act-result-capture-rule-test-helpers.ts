@@ -1,6 +1,6 @@
 import type { Rule } from "eslint";
 
-import type { TestBlockAnalysis } from "../../aaa/types";
+import type { TestBlockAnalysis } from "../../aaa";
 
 /** Mocked analysis module shape used by the act-result rule tests. */
 export interface RequireActResultCaptureAnalysisModule {

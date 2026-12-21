@@ -1,6 +1,6 @@
 import type * as ts from "typescript";
 
-import { getDeclarationKeys } from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { getDeclarationKeys } from "../no-unused-exports";
 
 export type SymbolIndex = Set<string | ts.Symbol>;
 

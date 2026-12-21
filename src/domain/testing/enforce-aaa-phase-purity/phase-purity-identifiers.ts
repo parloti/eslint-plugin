@@ -1,6 +1,6 @@
 import type * as ESTree from "estree";
 
-import type { TestBlockAnalysis } from "../aaa/types";
+import type { TestBlockAnalysis } from "../aaa";
 
 import { collectPatternIdentifiers } from "./pattern-identifiers";
 

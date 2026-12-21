@@ -3,7 +3,7 @@ import ts from "typescript";
 import type { PublicMember } from "./member-declaration-utilities";
 import type { MemberAnalysisScope } from "./member-scope-utilities";
 
-import { isSameSymbol } from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { isSameSymbol } from "../no-unused-exports";
 import { carriesMember } from "./member-factory-utilities";
 import {
   getUsageProperties,

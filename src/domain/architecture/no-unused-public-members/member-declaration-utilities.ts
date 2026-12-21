@@ -1,7 +1,7 @@
 import { ESLintUtils } from "@typescript-eslint/utils";
 import ts from "typescript";
 
-import { isSameSymbol } from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { isSameSymbol } from "../no-unused-exports";
 import {
   collectMemberHosts,
   getMemberSymbol,

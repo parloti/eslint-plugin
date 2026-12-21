@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runMemberFixtureLint } from "./__tests__";
+import { runMemberFixtureLint } from "../../../__tests__";
 
 describe("no-unused-public-members rule edge cases", () => {
   it("reports unused direct members of untyped const objects without checking nested objects", async () => {

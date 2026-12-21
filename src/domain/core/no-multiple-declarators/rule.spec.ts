@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { MockNode } from "./__tests__/no-multiple-declarators-rule-test-helpers";
+import type { MockNode } from "./__tests__";
 
 import {
   createContext,
   createReplacementReader,
   createVariableDeclaration,
   runRule,
-} from "./__tests__/no-multiple-declarators-rule-test-helpers";
+} from "./__tests__";
 import { noMultipleDeclaratorsRule } from "./rule";
 
 /** Variable declaration fixture with two declarators. */

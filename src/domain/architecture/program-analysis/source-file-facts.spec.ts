@@ -2,11 +2,12 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { EXPORTED_FEATURE_VALUE_ELEMENT } from "../no-unused-exports/__tests__/no-unused-exports-usage-fixture-helpers";
-import { withTemporaryProject } from "../no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
-import { getOptions } from "../no-unused-exports/no-unused-exports-options";
-import { collectCrossFileUsages } from "../no-unused-exports/no-unused-exports-usage-utilities";
-import { getProductionUsageIndex } from "../no-unused-public-members/member-usage-index-utilities";
+import {
+  EXPORTED_FEATURE_VALUE_ELEMENT,
+  withTemporaryProject,
+} from "../../../__tests__";
+import { collectCrossFileUsages, getOptions } from "../no-unused-exports";
+import { getProductionUsageIndex } from "../no-unused-public-members";
 import {
   getSourceFileFacts,
   getSourceReferenceSymbol,

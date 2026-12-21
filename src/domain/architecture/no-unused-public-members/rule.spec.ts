@@ -2,7 +2,7 @@ import { Linter } from "eslint";
 import { parser } from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
-import { runMemberFixtureLint } from "./__tests__";
+import { runMemberFixtureLint } from "../../../__tests__";
 import { noUnusedPublicMembersRule } from "./rule";
 
 describe("no-unused-public-members rule", () => {

@@ -3,9 +3,8 @@ import type { Rule } from "eslint";
 import type { FlattenedSectionPhase } from "./rule-section-reporting";
 
 import { createRuleDocumentation } from "../../custom-rule-documentation";
-import { analyzeTestBlock } from "../aaa/analyzer.analysis";
-import { getFlattenedSections } from "../aaa/analyzer.analysis.helpers";
-import { reportPhasePurityViolations } from "../enforce-aaa-phase-purity/phase-purity-reporting";
+import { analyzeTestBlock, getFlattenedSections } from "../aaa";
+import { reportPhasePurityViolations } from "../enforce-aaa-phase-purity";
 import {
   reportBlankLineSeparators,
   reportCodeBeforeArrange,

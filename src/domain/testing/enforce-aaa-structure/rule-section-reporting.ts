@@ -1,14 +1,13 @@
 import type { Rule } from "eslint";
 
-import type { getFlattenedSections } from "../aaa/analyzer.analysis.helpers";
-import type { TestBlockAnalysis } from "../aaa/types";
+import type { getFlattenedSections, TestBlockAnalysis } from "../aaa";
 
 import {
   aaaPhaseOrder,
   getLineStartRange,
   getPhaseBoundaryComments,
-} from "../aaa/analyzer.analysis.helpers";
-import { hasBlankLineBeforeComment } from "../aaa/analyzer.classification.helpers";
+  hasBlankLineBeforeComment,
+} from "../aaa";
 import { buildMissingSectionFixes } from "./missing-section-fixes";
 
 /** Union of valid AAA phase labels emitted for flattened sections. */

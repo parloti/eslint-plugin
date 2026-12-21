@@ -3,8 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 
-import type { PublicMember } from "../../domain/architecture/no-unused-public-members/member-declaration-utilities";
-import type { MemberUsageAdapter } from "../../domain/architecture/no-unused-public-members/member-usage-utilities";
+import type { MemberUsageAdapter, PublicMember } from "../../domain";
 import type {
   AngularTemplateNode,
   TemplateUsageContext,

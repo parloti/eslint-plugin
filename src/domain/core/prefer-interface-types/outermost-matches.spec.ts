@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  runFix,
-  runVerifyAndFix,
-} from "./__tests__/prefer-interface-types-autofix-test-helpers";
+import { runFix, runVerifyAndFix } from "./__tests__";
 
 describe("prefer interface types outermost matches", () => {
   it("fixes method input, function input, return, and nested callback input together", () => {

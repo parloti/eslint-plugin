@@ -6,10 +6,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { NoReexportsOutsideBarrelsOptions } from "./types";
 
 import {
-  createTemporaryRunner,
-  runRule,
-} from "./__tests__/no-reexports-outside-barrels-test-utilities";
-import {
   createBody,
   createExportAll,
   createExportDefaultIdentifier,
@@ -20,13 +16,17 @@ import {
   createImportDeclaration,
   createImportDefaultSpecifier,
   createImportSpecifier,
-} from "./__tests__/test-helpers";
+} from "../../../__tests__";
+import {
+  createNoReexportsTemporaryRunner,
+  runNoReexportsOutsideBarrelsRule,
+} from "./__tests__";
 
 describe("no reexports outside barrels rule (enforced)", () => {
   const temporaryDirectories: string[] = [];
   const defaultOptions: NoReexportsOutsideBarrelsOptions = {};
   const { runDefaultFeature, runTemporaryFeature, runTemporaryIndex } =
-    createTemporaryRunner(temporaryDirectories);
+    createNoReexportsTemporaryRunner(temporaryDirectories);
 
   afterEach(() => {
     for (const directory of temporaryDirectories) {
@@ -130,7 +130,8 @@ describe("no reexports outside barrels rule (enforced)", () => {
 describe("no reexports outside barrels rule (skips)", () => {
   const temporaryDirectories: string[] = [];
   const defaultOptions: NoReexportsOutsideBarrelsOptions = {};
-  const { runTemporaryIndex } = createTemporaryRunner(temporaryDirectories);
+  const { runTemporaryIndex } =
+    createNoReexportsTemporaryRunner(temporaryDirectories);
 
   afterEach(() => {
     for (const directory of temporaryDirectories) {
@@ -156,7 +157,11 @@ describe("no reexports outside barrels rule (skips)", () => {
     const body = createBody(createExportAll());
 
     // Act
-    const actualReports = runRule(filePath, body, defaultOptions);
+    const actualReports = runNoReexportsOutsideBarrelsRule(
+      filePath,
+      body,
+      defaultOptions,
+    );
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -168,7 +173,11 @@ describe("no reexports outside barrels rule (skips)", () => {
     const body = createBody(createExportAll());
 
     // Act
-    const actualReports = runRule(filePath, body, defaultOptions);
+    const actualReports = runNoReexportsOutsideBarrelsRule(
+      filePath,
+      body,
+      defaultOptions,
+    );
 
     // Assert
     expect(actualReports).toStrictEqual([]);

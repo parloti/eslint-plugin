@@ -6,7 +6,7 @@ import { cwd } from "node:process";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { runTypedBarrel } from "./__tests__/exports-only-rule-test-utilities";
+import { runTypedBarrel } from "./__tests__";
 import {
   getCompilerOptions,
   hasLocalExportTarget,

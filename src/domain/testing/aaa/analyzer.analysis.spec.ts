@@ -8,7 +8,7 @@ import {
   analyzeSourceWithoutFirstCallbackLocation,
   getFirstTwoCallExpressions,
   parseProgram,
-} from "./__tests__/analyzer-analysis-fixtures-test-helpers";
+} from "./__tests__";
 import { analyzeTestBlock } from "./analyzer.analysis";
 import { countActStatements } from "./analyzer.analysis.helpers";
 

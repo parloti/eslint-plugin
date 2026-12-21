@@ -5,7 +5,7 @@ import {
   createPackageJson,
   matchPackageImport,
   withTemporaryFiles,
-} from "./__tests__/package-subpath-import-test-helpers";
+} from "./__tests__";
 import { createPackageSubpathImportMatcher } from "./package-subpath-import-utilities";
 
 describe("package subpath import matcher", () => {

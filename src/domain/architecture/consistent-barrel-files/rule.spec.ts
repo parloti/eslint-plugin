@@ -8,11 +8,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { ConsistentBarrelFilesOptions } from "./types";
 
-import { createProgram, createRepoDirectory } from "./__tests__/test-helpers";
-import {
-  writeBarrel,
-  writeFeature,
-} from "./__tests__/test-helpers.file-writers";
+import { createProgram, createRepoDirectory } from "../../../__tests__";
+import { writeBarrel, writeFeature } from "./__tests__";
 import { consistentBarrelFilesRule } from "./rule";
 
 /** Type definition for rule data. */

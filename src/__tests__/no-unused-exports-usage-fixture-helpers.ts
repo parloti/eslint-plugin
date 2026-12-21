@@ -1,7 +1,6 @@
-import type { ExportedElement } from "../types";
+import type { ExportedElement } from "../domain";
 
-import { getOptions } from "../no-unused-exports-options";
-import { collectCrossFileUsages } from "../no-unused-exports-usage-utilities";
+import { collectCrossFileUsages, getOptions } from "../domain";
 import { withTemporaryProject } from "./no-unused-exports-utilities-test-helpers";
 
 /** Relative file contents composing the value-export fixture project. */

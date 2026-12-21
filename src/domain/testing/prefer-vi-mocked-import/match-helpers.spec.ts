@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runFix } from "./__tests__/prefer-vi-mocked-import-rule-test-helpers";
+import { runFix } from "./__tests__";
 import {
   getFactoryReturnObject,
   getModuleSpecifier,

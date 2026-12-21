@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runMemberFixtureLint } from "./__tests__";
+import { runMemberFixtureLint } from "../../../__tests__";
 
 describe("no-unused-public-members structural references", () => {
   it("recognizes dynamic string lookups of the same typed registry", async () => {

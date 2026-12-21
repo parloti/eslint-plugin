@@ -2,10 +2,10 @@ import { ESLintUtils } from "@typescript-eslint/utils";
 import path from "node:path";
 import ts from "typescript";
 
-import type { NoUnusedExportsState } from "../no-unused-exports/types";
+import type { NoUnusedExportsState } from "../no-unused-exports";
 import type { MemberUsageAdapter } from "./member-usage-utilities";
 
-import { isProjectSourceFile } from "../no-unused-exports/no-unused-exports-options";
+import { isProjectSourceFile } from "../no-unused-exports";
 import { isContractMember } from "./member-contract-utilities";
 import { collectPublicMembers } from "./member-declaration-utilities";
 import { collectOperationMembers } from "./member-operation-utilities";

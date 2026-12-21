@@ -3,7 +3,7 @@ import type { Linter, Rule } from "eslint";
 import {
   createNoUnusedPublicMembersListener,
   noUnusedPublicMembersRule,
-} from "../../domain/architecture/no-unused-public-members/rule";
+} from "../../domain";
 import { angularTemplateUsageAdapter } from "./no-unused-public-members-template-adapter";
 
 /** Rule variant that includes opt-in Angular usage adapters. */

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runMemberFixtureLint } from "./__tests__";
+import { runMemberFixtureLint } from "../../../__tests__";
 
 describe("no-unused-public-members whole-object reads", () => {
   it("counts JSON serialization with spacing or empty replacer arguments", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runRuleCase } from "./__tests__/test-helpers";
+import { runRuleCase } from "./__tests__";
 
 const testFiles = {
   "arbitrary-workspace-group/api/tests/helper.ts":

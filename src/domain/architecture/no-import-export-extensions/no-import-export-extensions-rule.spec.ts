@@ -2,7 +2,7 @@ import type * as ESTree from "estree";
 
 import { describe, expect, it } from "vitest";
 
-import { createBody } from "../consistent-barrel-files/__tests__/test-helpers";
+import { createBody } from "../../../__tests__";
 import {
   captureFix,
   captureSuggestionFix,
@@ -10,7 +10,7 @@ import {
   runImportRule,
   runNamedExportRule,
   runRule,
-} from "./__tests__/test-helpers";
+} from "./__tests__";
 import { noImportExportExtensionsRule } from "./no-import-export-extensions-rule";
 
 describe("no-import-export-extensions rule", () => {

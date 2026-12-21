@@ -2,8 +2,7 @@ import path from "node:path";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { withTemporaryProject } from "../no-unused-exports/__tests__/no-unused-exports-utilities-test-helpers";
-import { createScopeLinter } from "./__tests__";
+import { createScopeLinter, withTemporaryProject } from "../../../__tests__";
 
 describe("no-unused-public-members scoped local flow", () => {
   it.each(["JSON.stringify(rest);", "client.request({ body: rest });"])(

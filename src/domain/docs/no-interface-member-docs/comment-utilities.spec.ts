@@ -2,7 +2,7 @@ import type { Rule } from "eslint";
 
 import { describe, expect, it } from "vitest";
 
-import type { Comment } from "./__tests__/no-interface-member-documentation-comment-utilities-test-helpers";
+import type { Comment } from "./__tests__";
 
 import {
   createComment,
@@ -11,7 +11,7 @@ import {
   createRangeMissingContext,
   createSingleJsdocContext,
   createSourceCode,
-} from "./__tests__/no-interface-member-documentation-comment-utilities-test-helpers";
+} from "./__tests__";
 import { getCommentText, getJsdocComment } from "./comment-utilities";
 
 describe("comment utilities jsdoc lookup", () => {

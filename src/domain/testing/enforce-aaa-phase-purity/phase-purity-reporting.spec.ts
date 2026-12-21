@@ -1,31 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as AnalyzerAsserionsHelpersModule from "../aaa/analyzer.assertions.helpers";
-import type * as AnalyzerClassificationHelpers from "../aaa/analyzer.classification.helpers";
-import type { NodeFlags } from "./__tests__/phase-purity-reporting-test-helpers";
+import type * as AnalyzerAsserionsHelpersModule from "../aaa";
+import type { NodeFlags } from "./__tests__";
 import type * as PhasePurityIdentifiersModule from "./phase-purity-identifiers";
 
-import {
-  collectMessageIds,
-  createAnalysis,
-  hasFlag,
-} from "./__tests__/phase-purity-reporting-test-helpers";
+import { collectMessageIds, createAnalysis, hasFlag } from "./__tests__";
 import { reportPhasePurityViolations } from "./phase-purity-reporting";
 
 vi.mock(
-  import("../aaa/analyzer.assertions.helpers"),
+  import("../aaa"),
   (): typeof AnalyzerAsserionsHelpersModule =>
     ({
       hasAssertion: (node: NodeFlags) => hasFlag(node, "containsAssertion"),
-      isValidAssertStatement: (node: NodeFlags) =>
-        hasFlag(node, "isValidAssert"),
-    }) as unknown as typeof AnalyzerAsserionsHelpersModule,
-);
-
-vi.mock(
-  import("../aaa/analyzer.classification.helpers"),
-  (): typeof AnalyzerClassificationHelpers =>
-    ({
       hasAsyncLogic: (node: NodeFlags) => hasFlag(node, "containsAsyncLogic"),
       hasAwait: (node: NodeFlags) => hasFlag(node, "containsAwait"),
       hasCapturableActResult: (node: NodeFlags) =>
@@ -34,7 +20,9 @@ vi.mock(
       isMeaningfulActStatement: (node: NodeFlags) =>
         hasFlag(node, "isMeaningfulAct"),
       isSetupLikeStatement: (node: NodeFlags) => hasFlag(node, "isSetupLike"),
-    }) as unknown as typeof AnalyzerClassificationHelpers,
+      isValidAssertStatement: (node: NodeFlags) =>
+        hasFlag(node, "isValidAssert"),
+    }) as unknown as typeof AnalyzerAsserionsHelpersModule,
 );
 
 vi.mock(

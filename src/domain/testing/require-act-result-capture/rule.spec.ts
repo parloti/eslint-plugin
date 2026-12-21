@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type * as AnalyzerModule from "../aaa/analyzer.analysis";
-import type * as AnalyzerClassificationModule from "../aaa/analyzer.classification.helpers";
+import type * as AnalyzerModule from "../aaa";
 
 import {
   activeCaptureStateHolder,
@@ -11,7 +10,7 @@ import {
   createIdentifier,
   loadRule,
   runRule,
-} from "./__tests__/require-act-result-capture-rule-test-helpers";
+} from "./__tests__";
 
 describe("require-act-result-capture rule", () => {
   beforeEach(() => {
@@ -20,14 +19,12 @@ describe("require-act-result-capture rule", () => {
       capturableNodes: new Set(),
     };
     vi.doMock(
-      import("../aaa/analyzer.analysis"),
+      import("../aaa"),
       (): typeof AnalyzerModule =>
-        createAnalysisModule() as unknown as typeof AnalyzerModule,
-    );
-    vi.doMock(
-      import("../aaa/analyzer.classification.helpers"),
-      (): typeof AnalyzerClassificationModule =>
-        createClassificationModule() as unknown as typeof AnalyzerClassificationModule,
+        ({
+          ...createAnalysisModule(),
+          ...createClassificationModule(),
+        }) as unknown as typeof AnalyzerModule,
     );
   });
 

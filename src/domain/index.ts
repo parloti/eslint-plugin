@@ -1,14 +1,22 @@
 export {
   barrelFilesExportsOnlyRule,
+  collectCrossFileUsages,
   consistentBarrelFilesRule,
+  createNoUnusedPublicMembersListener,
+  type ExportedElement,
+  getOptions,
+  isSameSymbol,
+  type MemberUsageAdapter,
   noDirectoryOnlyImportsRule,
   noImportExportAliasesRule,
   noImportExportExtensionsRule,
   noImportFromSiblingTestsRule,
   noReexportsOutsideBarrelsRule,
+  type NoUnusedExportsOptions,
   noUnusedExportsRule,
   noUnusedPublicMembersRule,
   preferPackageSubpathImportsRule,
+  type PublicMember,
 } from "./architecture";
 export {
   noMultipleDeclaratorsRule,

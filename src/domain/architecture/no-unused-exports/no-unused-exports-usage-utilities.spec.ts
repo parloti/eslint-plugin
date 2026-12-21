@@ -3,25 +3,23 @@ import type * as ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import {
-  collectEmptyPublicApiFixtureUsages,
-  collectForwardingOnlyFixtureUsages,
-  collectOtherPublicApiFixtureUsages,
-  collectPublicApiExposureFixtureUsages,
-} from "./__tests__/no-unused-exports-public-api-fixture-helpers";
-import {
   collectClassConsumerFixtureUsages,
   collectShorthandPropertyFixtureUsages,
   collectTypeFixtureUsages,
   collectTypeofValueFixtureUsages,
   collectValueFixtureUsages,
-  EXPORTED_FEATURE_VALUE_ELEMENT,
-  MIXED_CONSUMER_FIXTURE_FILES,
-} from "./__tests__/no-unused-exports-usage-fixture-helpers";
-import {
   createFakeProgram,
   createFakeSymbol,
+  EXPORTED_FEATURE_VALUE_ELEMENT,
+  MIXED_CONSUMER_FIXTURE_FILES,
   withTemporaryProject,
-} from "./__tests__/no-unused-exports-utilities-test-helpers";
+} from "../../../__tests__";
+import {
+  collectEmptyPublicApiFixtureUsages,
+  collectForwardingOnlyFixtureUsages,
+  collectOtherPublicApiFixtureUsages,
+  collectPublicApiExposureFixtureUsages,
+} from "./__tests__";
 import { getOptions } from "./no-unused-exports-options";
 import {
   classifyExportUsage,

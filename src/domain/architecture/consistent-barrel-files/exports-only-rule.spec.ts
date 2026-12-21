@@ -4,11 +4,6 @@ import { cwd } from "node:process";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
-  createTemporaryRunner,
-  runRule,
-  runTypedBarrel,
-} from "./__tests__/exports-only-rule-test-utilities";
-import {
   createBody,
   createExportAll,
   createExportInterfaceDeclaration,
@@ -17,12 +12,17 @@ import {
   createExportWithDeclaration,
   createExportWithoutSource,
   createImportDeclaration,
-} from "./__tests__/test-helpers";
+} from "../../../__tests__";
+import {
+  createExportsOnlyTemporaryRunner,
+  runExportsOnlyRule,
+  runTypedBarrel,
+} from "./__tests__";
 
 describe("barrel files exports-only rule (enforced)", () => {
   const temporaryDirectories: string[] = [];
   const { runDefaultIndex, runTemporaryBarrel, runTemporaryIndex } =
-    createTemporaryRunner(temporaryDirectories);
+    createExportsOnlyTemporaryRunner(temporaryDirectories);
 
   afterEach(() => {
     for (const directory of temporaryDirectories) {
@@ -235,7 +235,8 @@ describe("barrel files exports-only rule (enforced)", () => {
 
 describe("barrel files exports-only rule (skips)", () => {
   const temporaryDirectories: string[] = [];
-  const { runTemporaryFeature } = createTemporaryRunner(temporaryDirectories);
+  const { runTemporaryFeature } =
+    createExportsOnlyTemporaryRunner(temporaryDirectories);
 
   afterEach(() => {
     for (const directory of temporaryDirectories) {
@@ -260,7 +261,7 @@ describe("barrel files exports-only rule (skips)", () => {
     const body = createBody(createImportDeclaration());
 
     // Act
-    const actualReports = runRule(filePath, body);
+    const actualReports = runExportsOnlyRule(filePath, body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -272,7 +273,7 @@ describe("barrel files exports-only rule (skips)", () => {
     const body = createBody(createImportDeclaration());
 
     // Act
-    const actualReports = runRule(filePath, body);
+    const actualReports = runExportsOnlyRule(filePath, body);
 
     // Assert
     expect(actualReports).toStrictEqual([]);
@@ -289,7 +290,7 @@ describe("barrel files exports-only rule (skips)", () => {
     } as never);
 
     // Act
-    const actualReports = runRule(filePath, body);
+    const actualReports = runExportsOnlyRule(filePath, body);
 
     // Assert
     expect(actualReports).toHaveLength(1);

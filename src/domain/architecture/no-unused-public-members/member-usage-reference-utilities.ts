@@ -2,10 +2,7 @@ import ts from "typescript";
 
 import type { PublicMember } from "./member-declaration-utilities";
 
-import {
-  isSameSymbol,
-  resolveCanonicalSymbol,
-} from "../no-unused-exports/no-unused-exports-symbol-utilities";
+import { isSameSymbol, resolveCanonicalSymbol } from "../no-unused-exports";
 import { getSourceReferenceSymbol } from "../program-analysis";
 import { getUsageType } from "./member-operation-type-utilities";
 import { hasCompatibleMemberShape } from "./member-usage-type-utilities";

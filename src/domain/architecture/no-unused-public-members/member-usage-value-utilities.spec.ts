@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { runMemberFixtureLint } from "./__tests__";
+import { runMemberFixtureLint } from "../../../__tests__";
 
 describe("no-unused-public-members value handoffs", () => {
   it("recognizes interface fields copied by an object spread", async () => {

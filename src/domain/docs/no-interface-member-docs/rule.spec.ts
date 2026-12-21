@@ -2,18 +2,18 @@ import type { Rule } from "eslint";
 
 import { describe, expect, it } from "vitest";
 
-import type { Comment } from "./__tests__/no-interface-member-documentation-test-helpers";
+import type { Comment } from "./__tests__";
 
-import { applyFixes, getFixes } from "../__tests__/documentation-test-helpers";
+import { applyFixes, getFixes } from "../__tests__";
 import {
   buildSourceText,
-  createComment,
   createContext,
   createFunctionNode,
   createInterfaceSample,
   createParameter,
+  createSourceComment,
   runFunctionListener,
-} from "./__tests__/no-interface-member-documentation-test-helpers";
+} from "./__tests__";
 import { noInterfaceMemberDocumentationRule } from "./rule";
 
 describe("no interface member docs rule", () => {
@@ -58,7 +58,7 @@ describe("no interface member docs rule", () => {
       " ",
     ].join("\n");
     const sourceText = buildSourceText(commentValue);
-    const comment = createComment(commentValue, sourceText);
+    const comment = createSourceComment(commentValue, sourceText);
     const { context, reports } = createContext(sourceText, [comment]);
     const node = createFunctionNode(sourceText, [
       createParameter("TSTypeLiteral"),
@@ -96,7 +96,7 @@ describe("no interface member docs rule", () => {
       " ",
     ].join("\n");
     const sourceText = buildSourceText(commentValue);
-    const comment = createComment(commentValue, sourceText);
+    const comment = createSourceComment(commentValue, sourceText);
     const { context, reports } = createContext(sourceText, [comment]);
     const node = createFunctionNode(sourceText, []);
 
@@ -170,7 +170,7 @@ describe("no interface member docs rule", () => {
       "const separator = true;",
       "function getLineMeta(context: LineMetaContext): void {}",
     ].join("\n");
-    const comment = createComment(commentValue, sourceText);
+    const comment = createSourceComment(commentValue, sourceText);
     const { context, reports } = createContext(sourceText, [comment]);
     const node = createFunctionNode(sourceText, [
       createParameter("TSTypeReference"),

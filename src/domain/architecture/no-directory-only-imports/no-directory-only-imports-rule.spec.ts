@@ -3,7 +3,7 @@ import type * as ESTree from "estree";
 
 import { describe, expect, it } from "vitest";
 
-import { createLiteral } from "../consistent-barrel-files/__tests__/test-helpers";
+import { createLiteral } from "../../../__tests__";
 import { noDirectoryOnlyImportsRule } from "./no-directory-only-imports-rule";
 
 /**

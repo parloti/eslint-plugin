@@ -2,7 +2,7 @@ import type { AST } from "eslint";
 
 import { describe, expect, it } from "vitest";
 
-import { parseProgram } from "./__tests__/no-unused-exports-utilities-test-helpers";
+import { parseProgram } from "../../../__tests__";
 import { collectExportedElements } from "./no-unused-exports-declaration-utilities";
 
 describe("no-unused-exports declaration utilities", () => {

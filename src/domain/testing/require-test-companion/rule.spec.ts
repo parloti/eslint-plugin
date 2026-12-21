@@ -9,7 +9,7 @@ import {
   createTemporaryFile,
   createTemporaryPair,
   runRule,
-} from "./__tests__/require-test-companion-test-helpers";
+} from "./__tests__";
 import { requireTestCompanionRule } from "./rule";
 
 describe("require-test-companion rule", () => {

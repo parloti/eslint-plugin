@@ -7,7 +7,7 @@ import type {
   TemplateUsageContext,
 } from "./angular-template-usage-context";
 
-import { isSameSymbol } from "../../domain/architecture/no-unused-exports/no-unused-exports-symbol-utilities";
+import { isSameSymbol } from "../../domain";
 
 export const expressionUsesMember = (
   expression: angular.AST,

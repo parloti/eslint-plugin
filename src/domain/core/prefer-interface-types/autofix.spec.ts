@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  runFix,
-  runVerifyAndFix,
-} from "./__tests__/prefer-interface-types-autofix-test-helpers";
+import { runFix, runVerifyAndFix } from "./__tests__";
 
 describe("prefer interface types autofix", () => {
   it("fixes parameter, return, and variable annotations with PascalCase names", () => {
