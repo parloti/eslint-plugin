@@ -8,6 +8,6 @@
 
 > `const` **core**: [`CodeperfectPreset`](../type-aliases/CodeperfectPreset.md)
 
-Defined in: [presets.ts:132](https://github.com/parloti/eslint-plugin/blob/75ac8e567d8c539f84dac18e328dd64c963cec61/src/infrastructure/presets.ts#L132)
+Defined in: [presets.ts:132](https://github.com/parloti/eslint-plugin/blob/b7b371160d90e540db4bd0107224b8ae54d7de96/src/infrastructure/presets.ts#L132)
 
 Preset that enables core rules.

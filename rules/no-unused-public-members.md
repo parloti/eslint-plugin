@@ -94,6 +94,7 @@ The rule resolves uses through explicitly implemented or inherited class and int
 - Prototype methods and accessors are not exempted by spreading or serializing a class instance.
 - Dynamic string-key reads count for the entries of the same const registry, including registries annotated with `Record<string, ...>`. A lookup on a different registry does not exempt its entries.
 - Reads through smaller structural contracts count when the host is assignable to that contract, including lifecycle calls through an `OnDestroy`-style interface. Incompatible method signatures remain reportable.
+- Class and interface members that satisfy a member of an `implements` or `extends` contract are exempt: the contract type is the public surface, and consumers may invoke the member through it even when the contract is declared outside the analysis scope.
 - Object destructuring in `for...of` and `for await...of` loops counts as a read of the selected members, including renamed bindings and optional fields with defaults. Unselected members remain reportable.
 - Members exposed through exported type aliases, union/intersection constituents, nested API properties, or exported API call/construct signatures are public API members even when their declaring interfaces are not exported directly. Signature inputs, return values, and array elements are included.
 
@@ -205,7 +206,7 @@ memory guarantee for every project.
 
 ## Angular adapter
 
-Angular analysis is opt-in and is not loaded by the default rule. The `@codeperfect/eslint-config` Angular profile enables the adapter automatically for its scoped files when `angular-eslint` is selected. The adapter recognizes known lifecycle hook methods on Angular-managed classes, including concrete methods inherited from base classes, when their decorators are imported from `@angular/core`; implementing the corresponding lifecycle interface is optional. For component templates, it recognizes a `Component` decorator imported from `@angular/core`, parses static inline and external templates with the Angular compiler, respects template-local variables and `$event`, and resolves member reads through the component's TypeScript types.
+Angular analysis is opt-in and is not loaded by the default rule. The `@codeperfect/eslint-config` Angular profile enables the adapter automatically for its scoped files when `angular-eslint` is selected. For component templates, it recognizes a `Component` decorator imported from `@angular/core`, parses static inline and external templates with the Angular compiler, respects template-local variables and `$event`, and resolves member reads through the component's TypeScript types. Lifecycle hook methods are covered by the base rule's contract handling when the class implements the corresponding `@angular/core` interface (for example `OnInit`); hooks defined without an interface implementation are reported like any other unused member.
 
 When configuring the plugin directly, register the Angular entry point under a separate namespace and replace the framework-neutral rule for the Angular files:
 

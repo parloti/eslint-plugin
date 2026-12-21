@@ -8,6 +8,6 @@
 
 > `const` **architecture**: [`CodeperfectPreset`](../type-aliases/CodeperfectPreset.md)
 
-Defined in: [presets.ts:129](https://github.com/parloti/eslint-plugin/blob/75ac8e567d8c539f84dac18e328dd64c963cec61/src/infrastructure/presets.ts#L129)
+Defined in: [presets.ts:129](https://github.com/parloti/eslint-plugin/blob/b7b371160d90e540db4bd0107224b8ae54d7de96/src/infrastructure/presets.ts#L129)
 
 Preset that enables architecture-focused rules.
