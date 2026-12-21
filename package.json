@@ -86,7 +86,7 @@
   ],
   "dependencies": {
     "@typescript-eslint/utils": "^8.76.0",
-    "minimatch": "^11.0.19"
+    "minimatch": "^11.0.20"
   },
   "devDependencies": {
     "@angular/compiler": "^22.3.4",
@@ -119,7 +119,7 @@
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-rxjs-x": "^1.0.8",
-    "eslint-plugin-unicorn": "^81.0.2",
+    "eslint-plugin-unicorn": "^80.0.0",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",

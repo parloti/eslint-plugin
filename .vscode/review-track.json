@@ -1,1 +1,26 @@
-{}
+{
+  ".github/ISSUE_TEMPLATE/bug_report.md": {
+    "hash": "69cca66e7ec3b8a8df36f284934d56525f5e5fdcb5142741afd0d637523a7c8c",
+    "reviewedAt": "2026-12-05T13:32:35.617Z"
+  },
+  ".github/ISSUE_TEMPLATE/docs_request.md": {
+    "hash": "9310269830b6a774780491ca0d2d89eac76a4b7c49081f7a921e4990e0249c16",
+    "reviewedAt": "2026-12-05T13:32:57.070Z"
+  },
+  ".github/ISSUE_TEMPLATE/feature_request.md": {
+    "hash": "0c4b29081fb1ebad71162e874d074e2cf9e59516661cda0a95f9a52e55def250",
+    "reviewedAt": "2026-12-05T13:33:28.973Z"
+  },
+  ".github/PULL_REQUEST_TEMPLATE/bug_fix.md": {
+    "hash": "14e02a46dad1e54d01d23c23dfea2d00ac2ddb2e12ca4661bcff0eb27eb61263",
+    "reviewedAt": "2026-12-05T13:34:07.605Z"
+  },
+  ".github/PULL_REQUEST_TEMPLATE/docs_update.md": {
+    "hash": "d65905234b128c59da3ce66535e39bbd9ce6068ffb08a5a105d070be63865d86",
+    "reviewedAt": "2026-12-05T13:34:38.668Z"
+  },
+  ".github/PULL_REQUEST_TEMPLATE/feature.md": {
+    "hash": "9691257576d9936ec43a701f5682bb878d9e1294e247318901ca80f17df865c5",
+    "reviewedAt": "2026-12-05T13:35:30.972Z"
+  }
+}

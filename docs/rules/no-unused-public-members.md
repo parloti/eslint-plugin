@@ -206,7 +206,7 @@ memory guarantee for every project.
 
 ## Angular adapter
 
-Angular analysis is opt-in and is not loaded by the default rule. The `@codeperfect/eslint-config` Angular profile enables the adapter automatically for its scoped files when `angular-eslint` is selected. The adapter recognizes known lifecycle hook methods on Angular-managed classes, including concrete methods inherited from base classes, when their decorators are imported from `@angular/core`; implementing the corresponding lifecycle interface is optional. For component templates, it recognizes a `Component` decorator imported from `@angular/core`, parses static inline and external templates with the Angular compiler, respects template-local variables and `$event`, and resolves member reads through the component's TypeScript types.
+Angular analysis is opt-in and is not loaded by the default rule. The `@codeperfect/eslint-config` Angular profile enables the adapter automatically for its scoped files when `angular-eslint` is selected. For component templates, it recognizes a `Component` decorator imported from `@angular/core`, parses static inline and external templates with the Angular compiler, respects template-local variables and `$event`, and resolves member reads through the component's TypeScript types. Lifecycle hook methods are covered by the base rule's contract handling when the class implements the corresponding `@angular/core` interface (for example `OnInit`); hooks defined without an interface implementation are reported like any other unused member.
 
 When configuring the plugin directly, register the Angular entry point under a separate namespace and replace the framework-neutral rule for the Angular files:
 

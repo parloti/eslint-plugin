@@ -4,16 +4,12 @@ import {
   createNoUnusedPublicMembersListener,
   noUnusedPublicMembersRule,
 } from "../../domain/architecture/no-unused-public-members/rule";
-import { angularLifecycleUsageAdapter } from "./angular-lifecycle-usage-adapter";
 import { angularTemplateUsageAdapter } from "./no-unused-public-members-template-adapter";
 
 /** Rule variant that includes opt-in Angular usage adapters. */
 const angularNoUnusedPublicMembersRule: Rule.RuleModule = {
   ...noUnusedPublicMembersRule,
-  create: createNoUnusedPublicMembersListener([
-    angularLifecycleUsageAdapter,
-    angularTemplateUsageAdapter,
-  ]),
+  create: createNoUnusedPublicMembersListener([angularTemplateUsageAdapter]),
 };
 
 /** Plugin namespace used by Angular-specific ESLint configuration. */
