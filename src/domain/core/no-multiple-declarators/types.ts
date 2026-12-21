@@ -1,3 +1,5 @@
+import type { ExplicitNull } from "../../../explicit-null";
+
 /** Represents a declaration that can be rewritten by the fixer. */
 export interface FixableVariableDeclarationNode extends VariableDeclarationNode {
   /** Confirmed declaration keyword. */
@@ -15,7 +17,7 @@ export interface ForInOrOfStatementNode extends BaseNode {
 /** Represents a classic `for` statement. */
 export interface ForStatementNode extends BaseNode {
   /** Initializer section of the loop. */
-  init?: BaseNode | null;
+  init?: BaseNode | ExplicitNull;
 }
 
 /** Represents a declarator whose range has been confirmed. */

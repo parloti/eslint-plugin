@@ -2,6 +2,7 @@ import type * as ESTree from "estree";
 
 import { describe, expect, it } from "vitest";
 
+import { EXPLICIT_NULL } from "../../../explicit-null";
 import { runRule } from "./__tests__/no-import-export-aliases-test-utilities";
 import {
   createBody,
@@ -266,7 +267,7 @@ describe("no-import-export-aliases rule (declaration bindings)", () => {
           body: [],
           expression: false,
           generator: false,
-          id: void 0,
+          id: EXPLICIT_NULL,
           params: [],
           type: "FunctionDeclaration",
         },

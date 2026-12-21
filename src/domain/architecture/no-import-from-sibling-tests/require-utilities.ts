@@ -3,6 +3,8 @@ import type * as ESTree from "estree";
 
 import { ASTUtils, TSESLint } from "@typescript-eslint/utils";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 /**
  * Gets the static name a call callee refers to, when it is a simple identifier
  * or a non-computed member property.
@@ -30,7 +32,7 @@ const getCalleeName = (callee: unknown): string | undefined => {
   }
 
   if (candidate.type === "MemberExpression" && candidate.computed !== true) {
-    const property = candidate.property as null | { name?: unknown };
+    const property = candidate.property as ExplicitNull | { name?: unknown };
 
     return typeof property?.name === "string" ? property.name : void 0;
   }

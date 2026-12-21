@@ -117,8 +117,7 @@ function collectDeclarationNames(
 
   if (
     "id" in declaration &&
-    declaration.id !== null &&
-    declaration.id.type === AST_NODE_TYPES.Identifier
+    declaration.id?.type === AST_NODE_TYPES.Identifier
   ) {
     names.add(declaration.id.name);
   }

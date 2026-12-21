@@ -1,13 +1,15 @@
 import type { Rule } from "eslint";
 import type { Comment, Node } from "estree";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 import {
   normalizeMaxLineLength,
   reportIfSingleLine,
 } from "./single-line-jsdoc-utilities";
 
 /** Type union for nodes that may be missing. */
-type MaybeNode = Node | NodeWithType | null | undefined;
+type MaybeNode = ExplicitNull | Node | NodeWithType | undefined;
 
 /** Shape for export nodes that wrap a declaration. */
 interface NodeWithDeclaration {
@@ -32,12 +34,12 @@ interface NodeWithValue {
 /** SourceCode accessors used by this rule. */
 interface SourceCodeAccess {
   /** Returns the node at a range index. */
-  getNodeByRangeIndex: (index: number) => Node | null;
+  getNodeByRangeIndex: (index: number) => ExplicitNull | Node;
   /** Returns the first token after a comment. */
   getTokenAfter: (
     node: Comment,
     options?: TokenAfterOptions,
-  ) => null | TokenWithOptionalRange;
+  ) => ExplicitNull | TokenWithOptionalRange;
 }
 /** Options used when fetching tokens after comments. */
 interface TokenAfterOptions {
@@ -166,8 +168,8 @@ const isVariableWithFunctionInit = (node: Node): boolean => {
     return false;
   }
 
-  const { declarations } = node as NodeWithDeclarations;
-  const initialized = declarations ?? [];
+  const { declarations = [] } = node as NodeWithDeclarations;
+  const initialized = declarations;
 
   return initialized.some((declaration) =>
     isFunctionExpression(declaration.init),

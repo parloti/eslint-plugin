@@ -213,7 +213,6 @@ export const collectMemberHosts = (
   const visit = (node: ts.Node): void => {
     if (ts.isClassDeclaration(node)) {
       if (
-        node.members.length > 0 &&
         node.members.some(
           (member) => isSupportedMember(member) && isPublicClassMember(member),
         )
@@ -229,10 +228,7 @@ export const collectMemberHosts = (
         });
       }
     } else if (ts.isInterfaceDeclaration(node)) {
-      if (
-        node.members.length > 0 &&
-        node.members.some((member) => isSupportedMember(member))
-      ) {
+      if (node.members.some((member) => isSupportedMember(member))) {
         hosts.push({
           members: node.members,
           name: getHostName(node),
@@ -244,10 +240,7 @@ export const collectMemberHosts = (
       ts.isTypeAliasDeclaration(node) &&
       ts.isTypeLiteralNode(node.type)
     ) {
-      if (
-        node.type.members.length > 0 &&
-        node.type.members.some((member) => isSupportedMember(member))
-      ) {
+      if (node.type.members.some((member) => isSupportedMember(member))) {
         hosts.push({
           members: node.type.members,
           name: getHostName(node),
@@ -265,7 +258,6 @@ export const collectMemberHosts = (
 
       if (
         objectLiteral !== void 0 &&
-        objectLiteral.properties.length > 0 &&
         objectLiteral.properties.some((property) => isSupportedMember(property))
       ) {
         hosts.push({

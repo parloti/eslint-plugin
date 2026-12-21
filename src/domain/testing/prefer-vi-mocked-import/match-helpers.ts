@@ -1,5 +1,7 @@
 import type * as ESTree from "estree";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 /** Type definition for rule data. */
 export type Range = [number, number];
 
@@ -119,7 +121,7 @@ export function hasRange(node: ESTree.Node): node is RangeNode {
  * ```
  */
 export function isViFunctionCall(
-  expression: ESTree.Expression | null,
+  expression: ESTree.Expression | ExplicitNull,
 ): boolean {
   if (
     expression?.type !== "CallExpression" ||

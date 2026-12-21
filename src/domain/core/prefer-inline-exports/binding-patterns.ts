@@ -1,3 +1,4 @@
+import type { ExplicitNull } from "../../../explicit-null";
 import type { AstNode, IdentifierNode } from "./types";
 
 /**
@@ -25,8 +26,9 @@ export const collectBindingNames = (pattern: AstNode): string[] | undefined => {
   }
 
   if (pattern.type === "ArrayPattern") {
-    const elements = (pattern as AstNode & { elements: (AstNode | null)[] })
-      .elements;
+    const elements = (
+      pattern as AstNode & { elements: (AstNode | ExplicitNull)[] }
+    ).elements;
     const names: string[] = [];
 
     for (const element of elements) {

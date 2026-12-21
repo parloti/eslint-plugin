@@ -1,3 +1,9 @@
+---
+name: New feature
+title: "Feature: "
+about: Submit a new feature
+---
+
 ## ✨ New Feature
 
 ### Description

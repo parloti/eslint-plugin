@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { ExplicitNull } from "../../../explicit-null";
 import type {
   AstNode,
   ExportSpecifierNode,
@@ -50,7 +51,7 @@ const createProgram = (body: AstNode[]): ProgramNode =>
  * const declaration = createNode("FunctionDeclaration", { id: nullNode });
  * ```
  */
-const nullNode = JSON.parse("null") as null;
+const nullNode = JSON.parse("null") as ExplicitNull;
 
 describe("getProgramScope", () => {
   it("finds the module scope for the program", () => {

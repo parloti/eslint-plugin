@@ -1,5 +1,6 @@
 import type { AST, Rule } from "eslint";
 
+import type { ExplicitNull } from "../../../explicit-null";
 import type {
   AstNode,
   ExportNamedDeclarationNode,
@@ -159,7 +160,7 @@ const removingStatementCouldRetargetComments = (
   const [statementStart, statementEnd] = statement.range;
   const previousToken = sourceCode.getTokenBefore(
     statement as unknown as Rule.Node,
-  ) as unknown as AstNode | null;
+  ) as unknown as AstNode | ExplicitNull;
   const comments = sourceCode.getAllComments() as unknown as AstNode[];
 
   return comments.some((comment) => {

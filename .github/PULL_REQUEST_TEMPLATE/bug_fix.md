@@ -1,3 +1,9 @@
+---
+name: Bug fix
+title: "Bug: "
+about: Submit a bug fix
+---
+
 ## 🐛 Bug Fix
 
 ### Description

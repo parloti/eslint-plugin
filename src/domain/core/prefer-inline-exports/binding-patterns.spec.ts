@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import type { ExplicitNull } from "../../../explicit-null";
 import type { AstNode } from "./types";
 
 import { collectBindingNames } from "./binding-patterns";
@@ -38,7 +39,7 @@ const createIdentifier = (name: string): AstNode =>
  * const elements = [createIdentifier("first"), nullNode];
  * ```
  */
-const nullNode = JSON.parse("null") as null;
+const nullNode = JSON.parse("null") as ExplicitNull;
 
 describe("collectBindingNames", () => {
   it("collects an identifier binding", () => {

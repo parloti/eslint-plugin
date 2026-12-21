@@ -47,14 +47,15 @@ const createVitestModuleMock = (overrides: VitestModuleMockOverrides) => {
 };
 
 /**
- * Returns `undefined` and performs no work.
- * @returns Always `undefined`.
+ * Performs no work.
  * @example
  * ```typescript
  * const result = noOperation();
  * ```
  */
-const noOperation = (): undefined => undefined;
+const noOperation = (): undefined => {
+  return;
+};
 
 describe("rule-tester helpers", () => {
   it("registers the shared wrapper functions without focusing the suite", async () => {

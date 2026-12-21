@@ -1,5 +1,7 @@
 import type * as ESTree from "estree";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 /** Function signature for pattern identifier collectors. */
 type PatternIdentifierCollector = (
   pattern: ESTree.Pattern,
@@ -36,7 +38,7 @@ function collectArrayPatternIdentifiers(
   identifiers: Set<string>,
 ): void {
   const elements = (pattern as ESTree.ArrayPattern).elements as (
-    ESTree.Pattern | null | undefined
+    ESTree.Pattern | ExplicitNull | undefined
   )[];
 
   for (const element of elements) {

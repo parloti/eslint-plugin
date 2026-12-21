@@ -268,13 +268,13 @@ export const resolveModulePath = (
   sourceNode: unknown,
   filename: string,
   parserServices: ParserServicesWithTypeInformation | undefined,
-  compilerOptions: ts.CompilerOptions | undefined,
+  compilerOptions: ts.CompilerOptions = defaultCompilerOptions,
 ): string | undefined => {
   const resolutionMode = getResolutionMode(sourceNode, parserServices);
   const resolvedModule = ts.resolveModuleName(
     moduleSpecifier,
     filename,
-    compilerOptions ?? defaultCompilerOptions,
+    compilerOptions,
     ts.sys,
     void 0,
     void 0,

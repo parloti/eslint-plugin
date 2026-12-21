@@ -1,6 +1,10 @@
 import type { Rule } from "eslint";
 import type * as ESTree from "estree";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
+import { EXPLICIT_NULL } from "../../../explicit-null";
+
 /** Describes the source literal on a TypeScript import type node. */
 interface TypeScriptImportTypeNode {
   /** Module specifier used by the type import. */
@@ -44,9 +48,10 @@ const isDirectoryOnlySpecifier = (sourceSpecifier: string): boolean => {
  */
 const reportDirectoryOnlySpecifier = (
   context: Rule.RuleContext,
-  sourceNode: ESTree.Literal | ESTree.TemplateLiteral | null | undefined,
+  sourceNode:
+    ESTree.Literal | ESTree.TemplateLiteral | ExplicitNull | undefined,
 ): void => {
-  if (sourceNode === null || sourceNode === void 0) {
+  if (sourceNode === EXPLICIT_NULL || sourceNode === void 0) {
     return;
   }
 

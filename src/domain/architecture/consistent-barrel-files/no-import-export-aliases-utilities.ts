@@ -1,10 +1,6 @@
 import type * as ESTree from "estree";
 
-/** Minimal declaration shape that may carry an identifier binding. */
-interface DeclarationWithIdentifier {
-  /** Declaration identifier if one exists. */
-  id?: ESTree.Pattern | null;
-}
+import { EXPLICIT_NULL } from "../../../explicit-null";
 
 /** Optional import-kind carrier shape used for type-only checks. */
 interface ImportKindCarrier {
@@ -72,10 +68,11 @@ const addPatternBoundNames = (
  * ```
  */
 const addDeclarationIdentifierBoundName = (
-  declaration: DeclarationWithIdentifier,
+  declaration:
+    ESTree.MaybeNamedClassDeclaration | ESTree.MaybeNamedFunctionDeclaration,
   boundNames: Set<string>,
 ): void => {
-  if (declaration.id !== null && declaration.id !== void 0) {
+  if (declaration.id !== EXPLICIT_NULL) {
     addPatternBoundNames(declaration.id, boundNames);
   }
 };

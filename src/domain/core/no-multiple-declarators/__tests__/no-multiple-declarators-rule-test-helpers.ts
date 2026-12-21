@@ -1,5 +1,7 @@
 import type { Rule } from "eslint";
 
+import type { ExplicitNull } from "../../../../explicit-null";
+
 import { noMultipleDeclaratorsRule } from "../rule";
 
 /** Mock ESTree node shape required by the rule tests. */
@@ -9,7 +11,7 @@ export interface MockNode {
   /** TypeScript ambient declaration modifier. */
   declare?: boolean;
   /** Loop initializer reference used by `ForStatement` parents. */
-  init?: MockNode | null;
+  init?: ExplicitNull | MockNode;
   /** Declaration keyword such as `const` or `let`. */
   kind?: string;
   /** Loop left-hand reference used by `for...of` and `for...in` parents. */
@@ -46,7 +48,7 @@ type Range = [number, number];
 /** Captured report metadata asserted by the unit tests. */
 interface ReportEntry {
   /** Fix callback captured from the rule report descriptor. */
-  fix: null | Rule.ReportFixer | undefined;
+  fix: ExplicitNull | Rule.ReportFixer | undefined;
   /** Message identifier reported by the rule. */
   messageId: string | undefined;
   /** Node type captured from the report descriptor. */

@@ -1,5 +1,6 @@
 import type { Rule } from "eslint";
 
+import type { ExplicitNull } from "../../../explicit-null";
 import type { TypeAnnotationNode } from "./rule-utilities";
 
 /** Source-code surface required to build the aggregate autofix. */
@@ -38,7 +39,7 @@ export interface NamingNode {
   name?: unknown;
 
   /** Parent node supplied by the parser. */
-  parent?: NamingNode | null;
+  parent?: ExplicitNull | NamingNode;
 
   /** Node type discriminator. */
   type?: unknown;
@@ -86,7 +87,7 @@ interface ScopeReference {
   identifier?: ScopeIdentifier;
 
   /** Resolved declaration when the reference is locally bound. */
-  resolved?: null | { scope?: Scope };
+  resolved?: ExplicitNull | { scope?: Scope };
 }
 
 /** One declaration recorded by the scope manager. */

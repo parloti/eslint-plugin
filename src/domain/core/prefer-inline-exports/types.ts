@@ -1,7 +1,9 @@
+import type { ExplicitNull } from "../../../explicit-null";
+
 /** Minimal parser node shape used by this rule. */
 export interface AstNode {
   /** Child nodes that contain this node. */
-  parent?: AstNode | null;
+  parent?: AstNode | ExplicitNull;
   /** Source offsets for this node. */
   range?: SourceRange;
   /** Parser node name. */
@@ -31,7 +33,7 @@ export interface ExportNamedDeclarationNode extends AstNode {
   /** TypeScript type-only export modifier. */
   exportKind?: string;
   /** Optional module source for re-exports. */
-  source?: AstNode | null;
+  source?: AstNode | ExplicitNull;
   /** Exported specifiers. */
   specifiers: ExportSpecifierNode[];
   /** Parser node name. */
@@ -57,7 +59,7 @@ export interface IdentifierNode extends AstNode {
 /** Named declaration node supported by the rule. */
 export interface NamedDeclarationNode extends AstNode {
   /** Declared local name. */
-  id: IdentifierNode | null;
+  id: ExplicitNull | IdentifierNode;
 }
 
 /** Program node containing top-level statements. */

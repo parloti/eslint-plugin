@@ -79,7 +79,7 @@ const createOperationConsumer = (
   }
   if (ts.isCallExpression(node)) {
     if (
-      !node.arguments.some((argument) => !isPrimitiveLiteralArgument(argument))
+      node.arguments.every((argument) => isPrimitiveLiteralArgument(argument))
     ) {
       return () => false;
     }

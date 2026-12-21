@@ -1,3 +1,9 @@
+---
+name: Documentation update
+title: "Docs: "
+about: Submit documentation changes
+---
+
 ## 📄 Documentation Update
 
 ### Description

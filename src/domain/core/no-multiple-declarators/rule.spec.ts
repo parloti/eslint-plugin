@@ -19,8 +19,8 @@ interface DeclarationWithTwoDeclarators extends MockNode {
 describe("no-multiple-declarators rule", () => {
   it("exposes metadata", () => {
     // Arrange
-    const { create, meta } = noMultipleDeclaratorsRule;
-    const { fixable, type } = meta ?? {};
+    const { create, meta = {} } = noMultipleDeclaratorsRule;
+    const { fixable, type } = meta;
 
     // Act
     const actualCreateType = typeof create;

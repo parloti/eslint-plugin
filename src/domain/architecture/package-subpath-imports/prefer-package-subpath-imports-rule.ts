@@ -1,6 +1,8 @@
 import type { Rule } from "eslint";
 import type * as ESTree from "estree";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 import { createPackageSubpathImportMatcher } from "./package-subpath-import-utilities";
 
 /**
@@ -65,7 +67,7 @@ const buildFixedSource = (
 const reportPackageSubpathImport = (
   context: Rule.RuleContext,
   matchPackageImportAlias: (sourceSpecifier: string) => string | undefined,
-  sourceLiteral: ESTree.Literal | null | undefined,
+  sourceLiteral: ESTree.Literal | ExplicitNull | undefined,
 ): void => {
   if (
     sourceLiteral === null ||

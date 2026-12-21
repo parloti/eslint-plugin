@@ -2,6 +2,8 @@ import type { Rule, SourceCode } from "eslint";
 
 import { describe, expect, it } from "vitest";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 import {
   createFixer,
   getFixText,
@@ -26,7 +28,7 @@ interface CommentOptions {
 /** Type definition for rule data. */
 interface ReportEntry {
   /** Fix helper value. */
-  fix?: null | Rule.ReportFixer | undefined;
+  fix?: ExplicitNull | Rule.ReportFixer | undefined;
   /** MessageId helper value. */
   messageId?: string;
 }

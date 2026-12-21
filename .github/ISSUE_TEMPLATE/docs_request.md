@@ -1,3 +1,10 @@
+---
+name: Documentation request
+about: Request new or improved documentation
+title: "Docs: "
+labels: documentation
+---
+
 ## 📄 Documentation Request
 
 ### Description

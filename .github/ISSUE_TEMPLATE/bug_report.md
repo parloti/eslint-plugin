@@ -1,3 +1,10 @@
+---
+name: Bug report
+about: Report a bug or unexpected behavior
+title: "Bug: "
+labels: bug
+---
+
 ## 🐛 Bug Report
 
 ### Title
@@ -22,7 +29,7 @@
 
 ### Expected vs. Actual Behavior
 
-✅ **Expected:** What you thought would happen  
+✅ **Expected:** What you thought would happen<br>
 ❌ **Actual:** What really happened
 
 ---

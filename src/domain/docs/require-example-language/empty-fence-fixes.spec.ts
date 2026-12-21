@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 import { parseFenceLine, removeEmptyFences } from "./empty-fence-fixes";
 
 /**
@@ -21,7 +23,7 @@ function parseFenceLineWithoutGroups(
     .mockImplementation(function execSpyImplementation(
       this: RegExp,
       currentValue: string,
-    ): null | RegExpExecArray {
+    ): ExplicitNull | RegExpExecArray {
       if (
         currentValue === value &&
         this.source === "^(?<leading>\\s*\\*?\\s*)```(?<lang>[^\\s`]+)?[ \\t]*$"

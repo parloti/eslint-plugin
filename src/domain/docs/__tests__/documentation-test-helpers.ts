@@ -1,13 +1,15 @@
 import type { Rule } from "eslint";
 
+import type { ExplicitNull } from "../../../explicit-null";
+
 /** Type definition for rule data. */
 interface FixReportEntry {
   /** Fix helper value. */
-  fix?: null | Rule.ReportFixer | undefined;
+  fix?: ExplicitNull | Rule.ReportFixer | undefined;
 }
 
 /** Type definition for rule data. */
-type FixResult = Exclude<ReturnType<Rule.ReportFixer>, null>;
+type FixResult = Exclude<ReturnType<Rule.ReportFixer>, ExplicitNull>;
 
 /**
  * Creates createFixer.

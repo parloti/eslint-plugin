@@ -1,5 +1,7 @@
 import type { Rule, SourceCode } from "eslint";
 
+import type { ExplicitNull } from "../../../../explicit-null";
+
 import { noInterfaceMemberDocumentationRule } from "../rule";
 
 /** Type definition for rule data. */
@@ -25,7 +27,7 @@ interface InterfaceSample {
 /** Type definition for rule data. */
 interface ReportDescriptorDetails {
   /** Fix field value. */
-  fix?: null | Rule.ReportFixer | undefined;
+  fix?: ExplicitNull | Rule.ReportFixer | undefined;
 
   /** MessageId field value. */
   messageId?: string;
@@ -34,7 +36,7 @@ interface ReportDescriptorDetails {
 /** Type definition for rule data. */
 interface ReportEntry {
   /** Fix helper value. */
-  fix?: null | Rule.ReportFixer | undefined;
+  fix?: ExplicitNull | Rule.ReportFixer | undefined;
 
   /** MessageId helper value. */
   messageId: string | undefined;
