@@ -65,6 +65,7 @@ describe("ready-to-use presets", () => {
       "codeperfect/no-import-export-extensions",
       "codeperfect/no-import-from-sibling-tests",
       "codeperfect/no-interface-member-docs",
+      "codeperfect/no-mixed-platform-path-mock",
       "codeperfect/no-multiple-declarators",
       "codeperfect/no-reexports-outside-barrels",
       "codeperfect/no-unused-exports",
@@ -146,6 +147,7 @@ describe("ready-to-use presets", () => {
     const expectedRuleKeys = [
       "codeperfect/assert-actual-expected-names",
       "codeperfect/enforce-aaa-structure",
+      "codeperfect/no-mixed-platform-path-mock",
       "codeperfect/prefer-vi-mocked-import",
       "codeperfect/require-act-result-capture",
       "codeperfect/require-test-companion",

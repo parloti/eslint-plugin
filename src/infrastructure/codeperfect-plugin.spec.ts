@@ -15,6 +15,7 @@ describe("codeperfect plugin", () => {
       "no-import-export-extensions",
       "no-import-from-sibling-tests",
       "no-interface-member-docs",
+      "no-mixed-platform-path-mock",
       "no-multiple-declarators",
       "no-reexports-outside-barrels",
       "no-unused-exports",
@@ -90,6 +91,11 @@ const expectedRuleContracts = [
     "no-interface-member-docs",
     "problem",
     "Disallow documenting interface members in @param tags; document them on the interface instead.",
+  ],
+  [
+    "no-mixed-platform-path-mock",
+    "problem",
+    "Disallow `node:path` mocks that mix one platform's implementation with host-platform members.",
   ],
   [
     "no-multiple-declarators",

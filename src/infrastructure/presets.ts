@@ -54,6 +54,7 @@ const aaaRuleNames = [
 const testingRuleNames = [
   "assert-actual-expected-names",
   "enforce-aaa-structure",
+  "no-mixed-platform-path-mock",
   "prefer-vi-mocked-import",
   "require-act-result-capture",
   "require-test-companion",
@@ -71,6 +72,7 @@ const allRuleNames = [
   "no-import-export-extensions",
   "no-import-from-sibling-tests",
   "no-interface-member-docs",
+  "no-mixed-platform-path-mock",
   "no-multiple-declarators",
   "no-useless-delegation",
   "no-reexports-outside-barrels",

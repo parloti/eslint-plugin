@@ -32,6 +32,7 @@ export {
 export {
   assertActualExpectedNamesRule,
   enforceAaaStructureRule,
+  noMixedPlatformPathMockRule,
   preferViMockedImportRule,
   requireActResultCaptureRule,
   requireTestCompanionRule,

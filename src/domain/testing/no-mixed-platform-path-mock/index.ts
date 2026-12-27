@@ -1,0 +1,1 @@
+export { noMixedPlatformPathMockRule } from "./rule";

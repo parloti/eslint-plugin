@@ -88,6 +88,7 @@ void codeperfectPlugin.rules["prefer-interface-types"];
 - [`codeperfect/no-import-from-sibling-tests`](docs/rules/no-import-from-sibling-tests.md) — Disallow imports from `tests` directories sibling to an enclosing `src` directory.
 - [`codeperfect/prefer-package-subpath-imports`](docs/rules/prefer-package-subpath-imports.md) — Prefer package.json `imports` aliases over matching relative module specifiers.
 - `codeperfect/no-interface-member-docs`
+- [`codeperfect/no-mixed-platform-path-mock`](docs/rules/no-mixed-platform-path-mock.md) — Disallow `node:path` mocks that mix `path.posix`/`path.win32` members with host-platform members.
 - `codeperfect/no-multiple-declarators`
 - `codeperfect/no-reexports-outside-barrels`
 - [`codeperfect/no-unused-exports`](docs/rules/no-unused-exports.md) — Disallow exports unused or consumed only by tests. Avoid exporting internal helpers for testing; test through the public API or extract to a dedicated module.

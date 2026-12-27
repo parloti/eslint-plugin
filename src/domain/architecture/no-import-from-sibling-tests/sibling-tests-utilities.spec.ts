@@ -275,16 +275,7 @@ it("loads the case-sensitive normalization path on non-Windows platforms", async
   vi.resetModules();
   vi.doMock("node:path", async (importOriginal) => {
     const actual = await importOriginal<typeof import("node:path")>();
-    const importedPath = actual as unknown as {
-      default?: typeof import("node:path");
-    };
-    return {
-      ...actual,
-      default: {
-        ...(importedPath.default ?? actual),
-        relative: actual.posix.relative,
-      },
-    };
+    return { ...actual.posix, default: actual.posix };
   });
 
   // Act
@@ -296,5 +287,5 @@ it("loads the case-sensitive normalization path on non-Windows platforms", async
   })();
 
   // Assert
-  expect(actual).toBe(true);
+  expect(actual).toBe(false);
 });
