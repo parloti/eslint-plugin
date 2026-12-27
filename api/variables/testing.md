@@ -8,6 +8,6 @@
 
 > `const` **testing**: [`CodeperfectPreset`](../type-aliases/CodeperfectPreset.md)
 
-Defined in: [presets.ts:138](https://github.com/parloti/eslint-plugin/blob/b7b371160d90e540db4bd0107224b8ae54d7de96/src/infrastructure/presets.ts#L138)
+Defined in: [presets.ts:140](https://github.com/parloti/eslint-plugin/blob/0832140e8186bedbfd41a81b401f2d67ef6ba966/src/infrastructure/presets.ts#L140)
 
 Preset that enables testing rules.

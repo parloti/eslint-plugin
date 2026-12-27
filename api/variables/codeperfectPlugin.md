@@ -8,7 +8,7 @@
 
 > `const` **codeperfectPlugin**: `object`
 
-Defined in: [codeperfect-plugin.ts:57](https://github.com/parloti/eslint-plugin/blob/b7b371160d90e540db4bd0107224b8ae54d7de96/src/infrastructure/codeperfect-plugin.ts#L57)
+Defined in: [codeperfect-plugin.ts:59](https://github.com/parloti/eslint-plugin/blob/0832140e8186bedbfd41a81b401f2d67ef6ba966/src/infrastructure/codeperfect-plugin.ts#L59)
 
 ESLint plugin object exported by the package.
 
@@ -61,6 +61,10 @@ ESLint plugin object exported by the package.
 #### rules.no-interface-member-docs
 
 > `readonly` **no-interface-member-docs**: `RuleModule` = `noInterfaceMemberDocumentationRule`
+
+#### rules.no-mixed-platform-path-mock
+
+> `readonly` **no-mixed-platform-path-mock**: `RuleModule` = `noMixedPlatformPathMockRule`
 
 #### rules.no-multiple-declarators
 

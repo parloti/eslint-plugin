@@ -2,7 +2,7 @@
 
 ## Summary
 
-Disallow re-exporting values from other modules outside configured barrel files.
+Disallow re-exporting values or types from other modules outside configured barrel files.
 
 ## Enabled by
 
@@ -13,7 +13,7 @@ Disallow re-exporting values from other modules outside configured barrel files.
 
 Re-exports should be centralized in designated barrel files. Allowing them in regular modules makes module boundaries harder to follow and weakens the intended architecture.
 
-Non-barrel modules should only export values they define locally.
+Non-barrel modules should only export values and types they define locally.
 
 ## Options
 
@@ -28,20 +28,25 @@ type Options = {
 
 ## Rule Details
 
-- A **re-export** is any export that forwards values from another module:
+- A **re-export** is any export that forwards values or types from another module:
   - `export * from "./x"`
   - `export { foo } from "./x"`
   - `export { foo as bar } from "./x"`
+  - `export type Alias = ImportedType` when `ImportedType` is imported
+  - `export type Alias = Namespace.ImportedType` when `Namespace` is imported
+  - `type Alias = ImportedType; export { Alias }` when `ImportedType` is imported
+- An exported type alias is reported only when its right-hand side is a single imported type reference without type arguments. For example, `ImportedType<T>` is not reported as a direct re-export.
 
 - Re-exports are only allowed in files whose name matches `allowedBarrelNames`
 - Non-barrel files must not:
   - re-export from another module
   - import a value and immediately export it
+  - export a type alias whose right-hand side is a single imported type reference without type arguments
 
 ### Allowed in non-barrel files
 
-- exporting locally defined values
-- exporting locally declared functions, classes, or constants
+- exporting locally defined values and types
+- exporting locally declared functions, classes, constants, or type aliases
 
 ### Allowed in barrel files
 
@@ -69,6 +74,11 @@ export { feature };
 ```typescript
 import { feature as baseFeature } from "./dependency";
 export { baseFeature as feature };
+```
+
+```typescript
+import type { FeatureOptions as ImportedFeatureOptions } from "./dependency";
+export type FeatureOptions = ImportedFeatureOptions;
 ```
 
 ## Valid
@@ -103,4 +113,11 @@ export { createFeature };
 export function run() {
   return 1;
 }
+```
+
+### Type aliases that add type arguments
+
+```typescript
+import type { FeatureOptions } from "./dependency";
+export type FeatureOptionsCollection<T> = FeatureOptions<T>;
 ```
