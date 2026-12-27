@@ -8,6 +8,7 @@ import {
   collectImportedNames,
   getOptions,
   hasImportedExport,
+  hasImportedTypeAlias,
   isBarrelFile,
   shouldLintFile,
 } from "./no-reexports-outside-barrels-utilities";
@@ -70,6 +71,94 @@ describe("no-reexports utilities", () => {
     // Assert
     expect(result.hasFeatureImport).toBe(true);
     expect(result.hasReexportedImport).toBe(true);
+  });
+
+  it.each([
+    ["an imported identifier", { name: "feature", type: "Identifier" }],
+    [
+      "an imported namespace type",
+      {
+        left: { name: "feature", type: "Identifier" },
+        right: { name: "NestedType", type: "Identifier" },
+        type: "TSQualifiedName",
+      },
+    ],
+  ])("detects exported aliases of %s", (_label, typeName) => {
+    // Arrange
+    const statement = {
+      declaration: {
+        type: "TSTypeAliasDeclaration",
+        typeAnnotation: { type: "TSTypeReference", typeName },
+      },
+      source: void 0,
+      specifiers: [],
+      type: "ExportNamedDeclaration",
+    } as never;
+    const importedNames = new Set(["feature"]);
+
+    // Act
+    const actualHasImportedTypeAlias = hasImportedTypeAlias(
+      statement,
+      importedNames,
+    );
+
+    // Assert
+    expect(actualHasImportedTypeAlias).toBe(true);
+  });
+
+  it("does not detect parameterized imported type references", (): void => {
+    // Arrange
+    const statement = {
+      declaration: {
+        type: "TSTypeAliasDeclaration",
+        typeAnnotation: {
+          type: "TSTypeReference",
+          typeArguments: {
+            params: [{ type: "TSStringKeyword" }],
+            type: "TSTypeParameterInstantiation",
+          },
+          typeName: { name: "feature", type: "Identifier" },
+        },
+      },
+      source: void 0,
+      specifiers: [],
+      type: "ExportNamedDeclaration",
+    } as never;
+    const importedNames = new Set(["feature"]);
+
+    // Act
+    const actualHasImportedTypeAlias = hasImportedTypeAlias(
+      statement,
+      importedNames,
+    );
+
+    // Assert
+    expect(actualHasImportedTypeAlias).toBe(false);
+  });
+
+  it("ignores exported type references with unsupported name nodes", (): void => {
+    // Arrange
+    const statement = {
+      declaration: {
+        type: "TSTypeAliasDeclaration",
+        typeAnnotation: {
+          type: "TSTypeReference",
+          typeName: { type: "TSImportType" },
+        },
+      },
+      source: void 0,
+      specifiers: [],
+      type: "ExportNamedDeclaration",
+    } as never;
+
+    // Act
+    const actualHasImportedTypeAlias = hasImportedTypeAlias(
+      statement,
+      new Set(["feature"]),
+    );
+
+    // Assert
+    expect(actualHasImportedTypeAlias).toBe(false);
   });
 
   it("skips non-lintable paths", (): void => {

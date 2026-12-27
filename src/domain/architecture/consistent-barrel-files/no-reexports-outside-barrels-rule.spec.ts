@@ -22,6 +22,24 @@ import {
   runNoReexportsOutsideBarrelsRule,
 } from "./__tests__";
 
+const createImportedTypeAlias = (
+  typeName: unknown,
+  typeArguments?: unknown,
+): never =>
+  ({
+    declaration: {
+      id: { name: "PublicType", type: "Identifier" },
+      type: "TSTypeAliasDeclaration",
+      typeAnnotation: {
+        type: "TSTypeReference",
+        typeName,
+        ...(typeArguments !== void 0 && { typeArguments }),
+      },
+    },
+    specifiers: [],
+    type: "ExportNamedDeclaration",
+  }) as never;
+
 describe("no reexports outside barrels rule (enforced)", () => {
   const temporaryDirectories: string[] = [];
   const defaultOptions: NoReexportsOutsideBarrelsOptions = {};
@@ -110,6 +128,41 @@ describe("no reexports outside barrels rule (enforced)", () => {
     // Assert
     expect(actualReports).toHaveLength(1);
     expect(actualReports[0]?.messageId).toBe("reexportedImport");
+  });
+
+  it("reports exported aliases of imported type identifiers", () => {
+    // Arrange
+    const body = createBody(
+      createImportDeclaration([createImportSpecifier("ImportedType")]),
+      createImportedTypeAlias({ name: "ImportedType", type: "Identifier" }),
+    );
+
+    // Act
+    const actualReports = runTemporaryFeature(body, defaultOptions);
+
+    // Assert
+    expect(actualReports).toHaveLength(1);
+    expect(actualReports[0]?.messageId).toBe("reexportedImport");
+  });
+
+  it("allows type aliases that apply type arguments to imported types", () => {
+    // Arrange
+    const body = createBody(
+      createImportDeclaration([createImportSpecifier("ImportedType")]),
+      createImportedTypeAlias(
+        { name: "ImportedType", type: "Identifier" },
+        {
+          params: [{ type: "TSStringKeyword" }],
+          type: "TSTypeParameterInstantiation",
+        },
+      ),
+    );
+
+    // Act
+    const actualReports = runTemporaryFeature(body, defaultOptions);
+
+    // Assert
+    expect(actualReports).toStrictEqual([]);
   });
 
   it.each([

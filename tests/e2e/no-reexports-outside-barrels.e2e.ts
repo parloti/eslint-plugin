@@ -25,6 +25,18 @@ describe("no-reexports-outside-barrels e2e", () => {
       "export { feature };",
     ].join("\n"),
   });
+  const importedTypeAliasFile = createFixtureSet({
+    "feature.ts": [
+      'import type { FeatureOptions as ImportedFeatureOptions } from "./dependency";',
+      "export type FeatureOptions = ImportedFeatureOptions;",
+    ].join("\n"),
+  });
+  const importedNamespaceTypeAliasFile = createFixtureSet({
+    "feature.ts": [
+      'import type * as Dependency from "./dependency";',
+      "export type FeatureOptions = Dependency.FeatureOptions;",
+    ].join("\n"),
+  });
   const localExportFile = createFixtureSet({
     "feature.ts": "export const feature = 1;",
   });
@@ -45,6 +57,22 @@ describe("no-reexports-outside-barrels e2e", () => {
       ].join("\n"),
       errors: [{ messageId: "reexportedImport" }],
       filename: importedExportFile.getFilePath("feature.ts"),
+    },
+    {
+      code: [
+        'import type { FeatureOptions as ImportedFeatureOptions } from "./dependency";',
+        "export type FeatureOptions = ImportedFeatureOptions;",
+      ].join("\n"),
+      errors: [{ messageId: "reexportedImport" }],
+      filename: importedTypeAliasFile.getFilePath("feature.ts"),
+    },
+    {
+      code: [
+        'import type * as Dependency from "./dependency";',
+        "export type FeatureOptions = Dependency.FeatureOptions;",
+      ].join("\n"),
+      errors: [{ messageId: "reexportedImport" }],
+      filename: importedNamespaceTypeAliasFile.getFilePath("feature.ts"),
     },
   ])("rejects re-exports outside barrels %#", (testCase) => {
     // Arrange
@@ -75,6 +103,20 @@ describe("no-reexports-outside-barrels e2e", () => {
     },
     {
       code: "export const feature = 1;",
+      filename: localExportFile.getFilePath("feature.ts"),
+    },
+    {
+      code: [
+        'import type { FeatureOptions } from "./dependency";',
+        "export type FeatureOptionsCollection<T> = FeatureOptions<T>;",
+      ].join("\n"),
+      filename: importedTypeAliasFile.getFilePath("feature.ts"),
+    },
+    {
+      code: [
+        "type InternalOptions = string;",
+        "export type PublicOptions = InternalOptions;",
+      ].join("\n"),
       filename: localExportFile.getFilePath("feature.ts"),
     },
   ])("accepts local exports and barrels %#", (testCase) => {

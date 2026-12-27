@@ -126,3 +126,135 @@ export const hasImportedExport = (
     )
   );
 };
+
+const isObjectRecord = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === "object";
+
+const getRootTypeName = (value: unknown): string | undefined => {
+  if (!isObjectRecord(value)) {
+    return undefined;
+  }
+
+  if (value["type"] === "Identifier" && typeof value["name"] === "string") {
+    return value["name"];
+  }
+
+  return value["type"] === "TSQualifiedName"
+    ? getRootTypeName(value["left"])
+    : undefined;
+};
+
+const hasImportedTypeReference = (
+  value: unknown,
+  importedNames: Set<string>,
+): boolean => {
+  if (
+    !isObjectRecord(value) ||
+    value["type"] !== "TSTypeReference" ||
+    (value["typeArguments"] !== null && value["typeArguments"] !== void 0)
+  ) {
+    return false;
+  }
+
+  const rootTypeName = getRootTypeName(value["typeName"]);
+
+  return rootTypeName !== void 0 && importedNames.has(rootTypeName);
+};
+
+/**
+ * Checks whether an exported type alias directly names an imported type.
+ * @param statement Export declaration statement.
+ * @param importedNames Set of imported identifiers.
+ * @returns True when the type alias forwards an imported type.
+ * @example
+ * ```typescript
+ * const ok = hasImportedTypeAlias(statement, names);
+ * ```
+ */
+export const hasImportedTypeAlias = (
+  statement: AST.Program["body"][number],
+  importedNames: Set<string>,
+): boolean => {
+  const declaration: unknown =
+    statement.type === "ExportNamedDeclaration"
+      ? statement.declaration
+      : undefined;
+
+  return (
+    statement.type === "ExportNamedDeclaration" &&
+    (statement.source === null || statement.source === void 0) &&
+    isObjectRecord(declaration) &&
+    declaration["type"] === "TSTypeAliasDeclaration" &&
+    hasImportedTypeReference(declaration["typeAnnotation"], importedNames)
+  );
+};
+
+/**
+ * Collects local type aliases that directly name imported types.
+ * @param body Program body statements.
+ * @param importedNames Set of imported identifiers.
+ * @returns Set of local aliases that forward imported types.
+ * @example
+ * ```typescript
+ * const names = collectImportedTypeAliasNames(program.body, importedNames);
+ * ```
+ */
+export const collectImportedTypeAliasNames = (
+  body: AST.Program["body"],
+  importedNames: Set<string>,
+): Set<string> => {
+  const importedTypeAliasNames = new Set<string>();
+
+  for (const statement of body) {
+    const declaration: unknown =
+      statement.type === "ExportNamedDeclaration"
+        ? statement.declaration
+        : statement;
+
+    if (
+      !isObjectRecord(declaration) ||
+      declaration["type"] !== "TSTypeAliasDeclaration"
+    ) {
+      continue;
+    }
+
+    const identifier = declaration["id"];
+
+    if (
+      isObjectRecord(identifier) &&
+      identifier["type"] === "Identifier" &&
+      typeof identifier["name"] === "string" &&
+      hasImportedTypeReference(declaration["typeAnnotation"], importedNames)
+    ) {
+      importedTypeAliasNames.add(identifier["name"]);
+    }
+  }
+
+  return importedTypeAliasNames;
+};
+
+/**
+ * Checks whether an export specifier exposes a local alias of an imported type.
+ * @param statement Export named declaration statement.
+ * @param importedTypeAliasNames Set of local aliases that forward imported types.
+ * @returns True when an export specifier exposes one of the aliases.
+ * @example
+ * ```typescript
+ * const ok = hasImportedTypeAliasExport(statement, aliases);
+ * ```
+ */
+export const hasImportedTypeAliasExport = (
+  statement: AST.Program["body"][number],
+  importedTypeAliasNames: Set<string>,
+): boolean => {
+  return (
+    statement.type === "ExportNamedDeclaration" &&
+    (statement.source === null || statement.source === void 0) &&
+    (statement.declaration === null || statement.declaration === void 0) &&
+    statement.specifiers.some(
+      (specifier) =>
+        specifier.local.type === "Identifier" &&
+        importedTypeAliasNames.has(specifier.local.name),
+    )
+  );
+};

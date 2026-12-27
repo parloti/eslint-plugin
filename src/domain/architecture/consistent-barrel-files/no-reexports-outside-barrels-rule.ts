@@ -2,8 +2,11 @@ import type { AST, Rule } from "eslint";
 
 import {
   collectImportedNames,
+  collectImportedTypeAliasNames,
   getOptions,
   hasImportedExport,
+  hasImportedTypeAlias,
+  hasImportedTypeAliasExport,
   isBarrelFile,
   shouldLintFile,
 } from "./no-reexports-outside-barrels-utilities";
@@ -31,6 +34,10 @@ const buildListenerForFile = (
   return {
     Program(node: AST.Program): void {
       const importedNames = collectImportedNames(node.body);
+      const importedTypeAliasNames = collectImportedTypeAliasNames(
+        node.body,
+        importedNames,
+      );
 
       for (const statement of node.body) {
         const isExportFrom =
@@ -48,7 +55,9 @@ const buildListenerForFile = (
           context.report({ messageId: "reexportNotAllowed", node: statement });
         } else if (
           isImportedDefaultExport ||
-          hasImportedExport(statement, importedNames)
+          hasImportedExport(statement, importedNames) ||
+          hasImportedTypeAlias(statement, importedNames) ||
+          hasImportedTypeAliasExport(statement, importedTypeAliasNames)
         ) {
           context.report({ messageId: "reexportedImport", node: statement });
         }
@@ -81,7 +90,7 @@ export const noReexportsOutsideBarrelsRule: Rule.RuleModule = {
     },
     messages: {
       reexportedImport:
-        "Non-barrel files must not export identifiers imported from other modules.",
+        "Non-barrel files must not re-export imported bindings, including through type aliases.",
       reexportNotAllowed:
         "Non-barrel files must not re-export from other modules.",
     },
