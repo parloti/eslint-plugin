@@ -161,10 +161,7 @@ export const isParameterSerialized = (
     checker,
     scope,
     serializedParameters,
-    (implementation) =>
-      ts.isBlock(implementation.body)
-        ? getFunctionFacts(implementation).calls
-        : [],
+    (implementation) => getFunctionFacts(implementation).calls,
     (call, parameter) =>
       isUnfilteredJsonStringifyCall(call, checker, program) &&
       call.arguments[0] !== void 0 &&

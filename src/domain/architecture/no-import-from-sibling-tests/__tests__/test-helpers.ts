@@ -24,6 +24,9 @@ export interface RuleCaseOptions {
   /** Whether to write a tsconfig for untyped parser cases. */
   tsconfig?: boolean;
 
+  /** Exact tsconfig contents used to exercise malformed project metadata. */
+  tsconfigContent?: null | string;
+
   /** Whether to run with TypeScript parser services. */
   typed?: boolean;
 }
@@ -66,7 +69,7 @@ const writeTsConfig = (
  */
 const getProjectCompilerOptions = (projectRoot: string): ts.CompilerOptions =>
   ts.getParsedCommandLineOfConfigFile(
-    path.join(projectRoot, "tsconfig.json"),
+    path.resolve(projectRoot, "tsconfig.json").replaceAll("\\", "/"),
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (): void => void 0 },
   )?.options ?? {};
@@ -97,8 +100,18 @@ export const runRuleCase = (options: RuleCaseOptions): string[] => {
     const filename = path.join(projectRoot, options.filename);
     const typed = options.typed !== false;
 
-    if (typed || options.tsconfig !== false) {
-      writeTsConfig(projectRoot, options.paths);
+    if (
+      (typed || options.tsconfig !== false) &&
+      options.tsconfigContent !== null
+    ) {
+      if (options.tsconfigContent === void 0) {
+        writeTsConfig(projectRoot, options.paths);
+      } else {
+        writeFileSync(
+          path.join(projectRoot, "tsconfig.json"),
+          options.tsconfigContent,
+        );
+      }
     }
 
     const linter = new Linter({ configType: "flat", cwd: projectRoot });

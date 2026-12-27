@@ -253,4 +253,39 @@ describe("enforce-aaa-phase-purity statement-purity-reporters", () => {
     // Assert
     expect(actualMessages).toStrictEqual(["nonAssertionInAssert"]);
   });
+
+  it("reports setup and invalid assertion content in mixed phase statements", () => {
+    // Arrange
+    const purityState = createPurityState({
+      allowsAct: true,
+      allowsAssert: true,
+      containsAssertion: true,
+      isSetupLike: true,
+      isValidAssert: false,
+    });
+    const statement = createStatementFixture(["Act", "Assert"]);
+
+    // Act
+    const actualMessages = collectEmittedMessageIds(purityState, statement);
+
+    // Assert
+    expect(actualMessages).toStrictEqual([
+      "setupAfterAct",
+      "nonAssertionInAssert",
+    ]);
+  });
+
+  it("allows Arrange and Act statements without assertions", () => {
+    // Arrange
+    const statement = createStatementFixture(["Arrange", "Act"]);
+
+    // Act
+    const actualMessages = collectEmittedMessageIds(
+      createPurityState(),
+      statement,
+    );
+
+    // Assert
+    expect(actualMessages).toStrictEqual([]);
+  });
 });

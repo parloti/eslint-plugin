@@ -127,6 +127,103 @@ describe("aAA analyzer assertions helpers", () => {
     });
   });
 
+  it("handles expect chains, nested assertions, and local collection queries", () => {
+    // Arrange
+    const expectCall = {
+      arguments: [{ name: "actualResult", type: "Identifier" }],
+      callee: { name: "expect", type: "Identifier" },
+      type: "CallExpression",
+    } as unknown as ESTree.CallExpression;
+    const matcherCall = {
+      arguments: [{ name: "expectedResult", type: "Identifier" }],
+      callee: {
+        object: expectCall,
+        property: { name: "toBe", type: "Identifier" },
+        type: "MemberExpression",
+      },
+      type: "CallExpression",
+    } as unknown as ESTree.CallExpression;
+    const expectStatement = {
+      expression: matcherCall,
+      type: "ExpressionStatement",
+    } as unknown as ESTree.Statement;
+    const nonCallStatement = {
+      expression: { name: "value", type: "Identifier" },
+      type: "ExpressionStatement",
+    } as ESTree.Statement;
+    const nestedVariableStatement = {
+      declarations: [
+        {
+          id: { name: "captured", type: "Identifier" },
+          init: matcherCall,
+          type: "VariableDeclarator",
+        },
+      ],
+      type: "VariableDeclaration",
+    } as unknown as ESTree.Statement;
+    const unaryStatement = {
+      expression: { argument: matcherCall, type: "UnaryExpression" },
+      type: "ExpressionStatement",
+    } as unknown as ESTree.Statement;
+    const filterCall = {
+      arguments: [],
+      callee: {
+        object: { name: "items", type: "Identifier" },
+        property: { name: "filter", type: "Identifier" },
+        type: "MemberExpression",
+      },
+      type: "CallExpression",
+    } as unknown as ESTree.CallExpression;
+    const runCall = {
+      arguments: [],
+      callee: {
+        object: { name: "items", type: "Identifier" },
+        property: { name: "run", type: "Identifier" },
+        type: "MemberExpression",
+      },
+      type: "CallExpression",
+    } as unknown as ESTree.CallExpression;
+    const createQueryStatement = (actualCall: ESTree.CallExpression) =>
+      ({
+        expression: {
+          arguments: [{ name: "expectedResult", type: "Identifier" }],
+          callee: {
+            object: {
+              arguments: [actualCall],
+              callee: { name: "expect", type: "Identifier" },
+              type: "CallExpression",
+            },
+            property: { name: "toEqual", type: "Identifier" },
+            type: "MemberExpression",
+          },
+          type: "CallExpression",
+        },
+        type: "ExpressionStatement",
+      }) as unknown as ESTree.Statement;
+
+    // Act
+    const actual = {
+      expectAssertion: isValidAssertStatement(expectStatement),
+      expectIdentifiers: getAssertionIdentifiers(expectStatement),
+      localQuery: isValidAssertStatement(createQueryStatement(filterCall)),
+      nestedVariable: isValidAssertStatement(nestedVariableStatement),
+      nonCallIdentifiers: getAssertionIdentifiers(nonCallStatement),
+      nonLocalQuery: isValidAssertStatement(createQueryStatement(runCall)),
+      unaryStatement: isValidAssertStatement(unaryStatement),
+    };
+
+    // Assert
+    expect(actual).toStrictEqual({
+      expectAssertion: true,
+      expectIdentifiers: { actual: "actualResult", expected: "expectedResult" },
+      localQuery: true,
+      nestedVariable: true,
+      nonCallIdentifiers: { actual: void 0, expected: void 0 },
+      nonLocalQuery: false,
+      unaryStatement: true,
+    });
+  });
+
   it("rejects invalid assertion statements and non-action expressions", () => {
     // Arrange
     const noAssertion = {

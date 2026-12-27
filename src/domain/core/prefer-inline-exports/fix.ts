@@ -80,12 +80,6 @@ export const createNamedExportFix = (
     return void 0;
   }
 
-  for (const declaration of declarationsToExport) {
-    if (!hasRange(declaration)) {
-      return void 0;
-    }
-  }
-
   const remainingSpecifiers = statement.specifiers.filter(
     (specifier) => !removableSpecifiers.has(specifier),
   );
@@ -213,25 +207,42 @@ const buildNamedExportReplacement = (
 
   if (
     firstSpecifier === void 0 ||
-    lastSpecifier === void 0 ||
-    !hasRange(firstSpecifier) ||
-    !hasRange(lastSpecifier) ||
-    !hasRange(statement)
+    secondSpecifier === void 0 ||
+    lastSpecifier === void 0
   ) {
-    return sourceText.slice(...(statement.range ?? [0, 0]));
+    throw new TypeError("Expected export statement specifiers.");
   }
 
-  const prefix = sourceText.slice(statement.range[0], firstSpecifier.range[0]);
-  const suffix = sourceText.slice(lastSpecifier.range[1], statement.range[1]);
-  const separator =
-    secondSpecifier !== void 0 && hasRange(secondSpecifier)
-      ? sourceText.slice(firstSpecifier.range[1], secondSpecifier.range[0])
-      : ", ";
+  const statementRange = getRequiredRange(statement);
+  const firstRange = getRequiredRange(firstSpecifier);
+  const lastRange = getRequiredRange(lastSpecifier);
+  const prefix = sourceText.slice(statementRange[0], firstRange[0]);
+  const suffix = sourceText.slice(lastRange[1], statementRange[1]);
+  const separator = sourceText.slice(
+    firstRange[1],
+    getRequiredRange(secondSpecifier)[0],
+  );
   const specifierText = specifiers
-    .map((specifier) => sourceText.slice(...(specifier.range ?? [0, 0])))
+    .map((specifier) => sourceText.slice(...getRequiredRange(specifier)))
     .join(separator);
 
   return `${prefix}${specifierText}${suffix}`;
+};
+
+/**
+ * Gets the source range of a node that must carry one.
+ * @param node Node expected to have a range.
+ * @returns Node source range.
+ * @example
+ * ```typescript
+ * const range = getRequiredRange(statement);
+ * ```
+ */
+const getRequiredRange = (node: AstNode): SourceRange => {
+  if (!hasRange(node)) {
+    throw new TypeError("Expected node with a source range.");
+  }
+  return node.range;
 };
 
 /**

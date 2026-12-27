@@ -47,6 +47,24 @@ export const buildRemovalRange = (
   commentText: string,
   line: CommentLine,
 ): [number, number] => {
+  const closingDelimiterOffset = line.text.lastIndexOf("*/");
+
+  if (closingDelimiterOffset !== -1 && line.lineBreakLength === 0) {
+    const tagOffset = line.text.indexOf("@");
+    const prefixStarOffset = line.text.indexOf("*");
+    const contentStart =
+      prefixStarOffset !== -1 && prefixStarOffset < tagOffset
+        ? prefixStarOffset
+        : tagOffset;
+    const removalStart =
+      contentStart < 0 ? line.start : line.start + contentStart;
+
+    return [
+      commentStart + removalStart,
+      commentStart + line.start + closingDelimiterOffset,
+    ];
+  }
+
   if (line.lineBreakLength > 0) {
     return [
       commentStart + line.start,

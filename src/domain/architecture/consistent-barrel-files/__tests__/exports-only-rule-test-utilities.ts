@@ -7,6 +7,7 @@ import path from "node:path";
 import { cwd } from "node:process";
 import ts from "typescript";
 import { parser } from "typescript-eslint";
+import { vi } from "vitest";
 
 import { createProgram, createRepoDirectory } from "../../../../__tests__";
 import { barrelFilesExportsOnlyRule } from "../exports-only-rule";
@@ -126,6 +127,53 @@ export const runExportsOnlyRule = (
   programListener?.(context.sourceCode.ast);
 
   return reports;
+};
+
+/**
+ * Reads compiler options while ignoring unrecoverable config diagnostics.
+ * @param projectRoot Temporary project directory.
+ * @returns Compiler options result.
+ * @example
+ * ```typescript
+ * const options = await getCompilerOptionsWithUnrecoverableDiagnostic(projectRoot);
+ * void options;
+ * ```
+ */
+export const getCompilerOptionsWithUnrecoverableDiagnostic = async (
+  projectRoot: string,
+): Promise<ts.CompilerOptions | undefined> => {
+  vi.resetModules();
+  vi.doMock("typescript", async (importOriginal) => {
+    const original = await importOriginal<typeof import("typescript")>();
+    const parsedCommandLine = vi.fn(
+      (
+        _filename: string,
+        _options: ts.CompilerOptions,
+        host: ts.ParseConfigFileHost,
+      ) => {
+        host.onUnRecoverableConfigFileDiagnostic({} as ts.Diagnostic);
+        return void 0;
+      },
+    );
+    return {
+      ...original,
+      default: {
+        ...(original as unknown as { default?: typeof import("typescript") })
+          .default,
+        getParsedCommandLineOfConfigFile: parsedCommandLine,
+      },
+    };
+  });
+  try {
+    const utilities = await import("../exports-only-rule-utilities");
+    return utilities.getCompilerOptions(
+      path.join(projectRoot, "src", "index.ts"),
+      void 0,
+    );
+  } finally {
+    vi.doUnmock("typescript");
+    vi.resetModules();
+  }
 };
 
 /**

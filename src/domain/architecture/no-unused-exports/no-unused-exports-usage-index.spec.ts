@@ -268,4 +268,28 @@ describe("no-unused-exports Program index", () => {
       [{ isTestFile: true }],
     ]);
   });
+
+  it("indexes side-effect, default, namespace, and import-equals bindings", () => {
+    // Arrange & Act
+    const actualUsages = withTemporaryProject(
+      "no-unused-index-import-forms-",
+      {
+        "src/consumer.ts":
+          'import "./side-effect";\nimport DefaultFeature from "./feature";\nimport * as namespace from "./feature";\nimport feature = require("./feature");\nvoid DefaultFeature;\nvoid namespace.feature;\nvoid feature;',
+        "src/feature.ts": "export const feature = 1;\nexport default feature;",
+        "src/side-effect.ts": "export {};",
+      },
+      (root, program, resolvePath) =>
+        collectCrossFileUsages(
+          program,
+          resolvePath("src/feature.ts"),
+          getOptions([]),
+          root,
+          EXPORTED_FEATURE_VALUE_ELEMENT,
+        ),
+    );
+
+    // Assert
+    expect(actualUsages).toStrictEqual([{ isTestFile: false }]);
+  });
 });

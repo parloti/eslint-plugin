@@ -1,9 +1,60 @@
 import path from "node:path";
+import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { createScopeLinter, withTemporaryProject } from "../../../__tests__";
+import { getOptions } from "../no-unused-exports";
+import { getMemberAnalysisScope } from "./member-scope-utilities";
 
 describe("no-unused-public-members package ownership", () => {
+  it("normalizes case-sensitive paths and caches a same-folder host lookup", () => {
+    // Arrange & Act
+    const actual = withTemporaryProject(
+      "member-scope-case-",
+      {
+        "src/feature.ts": "export class Feature { used(): void {} }",
+        "src/index.ts": "export {};",
+      },
+      (root, program, resolvePath) => {
+        const originalCaseSensitivity = ts.sys.useCaseSensitiveFileNames;
+        try {
+          ts.sys.useCaseSensitiveFileNames = true;
+          const options = getOptions([]);
+          const scope = getMemberAnalysisScope(
+            program,
+            options,
+            root,
+            resolvePath("src/feature.ts"),
+          );
+          const unlisted = path.resolve(root, "src/not-in-program.ts");
+          const firstLookup = getMemberAnalysisScope(
+            program,
+            options,
+            root,
+            unlisted,
+          );
+          const cachedLookup = getMemberAnalysisScope(
+            program,
+            options,
+            root,
+            unlisted,
+          );
+          return {
+            cachedLookup: cachedLookup === scope,
+            firstLookup: firstLookup === scope,
+            scopeRoot: scope.root,
+          };
+        } finally {
+          ts.sys.useCaseSensitiveFileNames = originalCaseSensitivity;
+        }
+      },
+    );
+
+    // Assert
+    expect(actual).toMatchObject({ cachedLookup: true, firstLookup: true });
+    expect(actual.scopeRoot).toBeTypeOf("string");
+  });
+
   it("isolates completed operation results when production eligibility alternates", () => {
     // Arrange
     const source = "export interface Feature { field: number }";

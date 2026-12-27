@@ -109,7 +109,6 @@ describe("no-unused-exports e2e", () => {
   afterAll(() => {
     fixtureManager.cleanupTemporaryDirectories();
   });
-
   it("accepts exports consumed by production files", async () => {
     // Arrange
     const run = {
@@ -126,7 +125,6 @@ describe("no-unused-exports e2e", () => {
     // Assert
     expect(actual).toStrictEqual([]);
   });
-
   it("reports exports consumed only by tests", async () => {
     // Arrange
     const run = {
@@ -143,7 +141,6 @@ describe("no-unused-exports e2e", () => {
     // Assert
     expect(actual).toStrictEqual(["usedOnlyInTests"]);
   });
-
   it("reports fully unused exports", async () => {
     // Arrange
     const run = {
@@ -157,7 +154,6 @@ describe("no-unused-exports e2e", () => {
     // Assert
     expect(actual).toStrictEqual(["unusedExport"]);
   });
-
   it("skips configured public API files", async () => {
     // Arrange
     const run = {
@@ -171,7 +167,6 @@ describe("no-unused-exports e2e", () => {
     // Assert
     expect(actual).toStrictEqual([]);
   });
-
   it("accepts exports exposed through public API files", async () => {
     // Arrange
     const run = {
@@ -276,5 +271,29 @@ describe("no-unused-exports e2e", () => {
 
     // Assert
     expect(actual).toStrictEqual(["unusedExport"]);
+  });
+
+  it("finds exported identifiers inside nested destructuring patterns", async () => {
+    // Arrange
+    const run = {
+      files: {
+        "src/feature.ts":
+          'export const { selected = 1, nested: { detail }, ...remaining } = {\n  selected: 2,\n  nested: { detail: 3 },\n  extra: 4,\n};\nexport const [first, , ...tail] = [1, 2, 3];\nconst local = 5;\nexport { local as "public-name" };',
+      },
+      targetRelativePath: "src/feature.ts",
+    };
+
+    // Act
+    const actual = await runFixtureLint(run);
+
+    // Assert
+    expect(actual).toStrictEqual([
+      "unusedExport",
+      "unusedExport",
+      "unusedExport",
+      "unusedExport",
+      "unusedExport",
+      "unusedExport",
+    ]);
   });
 });

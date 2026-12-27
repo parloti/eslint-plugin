@@ -96,4 +96,58 @@ describe("prefer-vi-mocked-import e2e", () => {
     // Assert
     expect(result.messageIds).toStrictEqual([]);
   });
+
+  it("adds mocked names to an existing import from the same module", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        'import { existing } from "./dependencies";',
+        "const installDevelopmentDependencies = vi.fn();",
+        'vi.mock(import("./dependencies"), () => ({ installDevelopmentDependencies }));',
+        "installDevelopmentDependencies.mockResolvedValue(void 0);",
+        "",
+      ].join("\n"),
+      errors: [{ messageId: "preferViMockedImport" }],
+      filename: "example.spec.ts",
+      output: [
+        'import { existing, installDevelopmentDependencies } from "./dependencies";',
+        'vi.mock(import("./dependencies"), () => ({ installDevelopmentDependencies: vi.fn() }));',
+        "vi.mocked(installDevelopmentDependencies).mockResolvedValue(void 0);",
+        "",
+      ].join("\n"),
+    };
+
+    // Act
+    const result = runRuleCase(
+      "prefer-vi-mocked-import",
+      preferViMockedImportRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual(["preferViMockedImport"]);
+    expect(result.output).toBe(testCase.output);
+  });
+
+  it("skips a mocked name that collides with another import", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        'import { installDevelopmentDependencies } from "./other";',
+        "installDevelopmentDependencies.mockResolvedValue(void 0);",
+        'vi.mock(import("./dependencies"), () => ({ installDevelopmentDependencies: vi.fn() }));',
+      ].join("\n"),
+      filename: "example.spec.ts",
+    };
+
+    // Act
+    const result = runRuleCase(
+      "prefer-vi-mocked-import",
+      preferViMockedImportRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual([]);
+  });
 });

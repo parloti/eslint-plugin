@@ -1,5 +1,6 @@
 export {
   createExportsOnlyTemporaryRunner,
+  getCompilerOptionsWithUnrecoverableDiagnostic,
   runExportsOnlyRule,
   runTypedBarrel,
 } from "./exports-only-rule-test-utilities";

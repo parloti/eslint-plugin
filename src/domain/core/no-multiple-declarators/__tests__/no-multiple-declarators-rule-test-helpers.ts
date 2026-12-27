@@ -63,6 +63,12 @@ interface RuleContextState {
   reports: ReportEntry[];
 }
 
+/** Variable declaration fixture with two declarators. */
+interface TwoDeclaratorNode extends MockNode {
+  /** Pair of declarators used by the test fixture. */
+  declarations: [MockNode, MockNode];
+}
+
 /**
  * Builds a mock ESLint context for the rule tests.
  * @param sourceText Full source text used by the mock source code object.
@@ -156,6 +162,55 @@ export const createVariableDeclaration = ({
   }
 
   return declarationNode;
+};
+
+/**
+ * Builds a declaration fixture with two declarators.
+ * @param sourceText Full source text.
+ * @param statementText Exact statement text; defaults to sourceText.
+ * @param declaratorTexts Declarator fragments; defaults to first/second assignments.
+ * @param kind Declaration keyword.
+ * @returns Mock variable declaration node.
+ * @example
+ * ```typescript
+ * const declaration = createTwoDeclaratorDeclaration("const first = 1, second = 2;");
+ * void declaration;
+ * ```
+ */
+export const createTwoDeclaratorDeclaration = (
+  sourceText: string,
+  statementText: string = sourceText,
+  declaratorTexts: readonly string[] = ["first = 1", "second = 2"],
+  kind = "const",
+): TwoDeclaratorNode =>
+  createVariableDeclaration({
+    declaratorTexts,
+    kind,
+    sourceText,
+    statementText,
+  }) as TwoDeclaratorNode;
+
+/**
+ * Defines a declarator range that disappears after two reads.
+ * @param declaration Declaration fixture to update.
+ * @param sourceText Full source text.
+ * @example
+ * ```typescript
+ * createExpiringDeclaratorRange(declaration, sourceText);
+ * ```
+ */
+export const createExpiringDeclaratorRange = (
+  declaration: MockNode,
+  sourceText: string,
+): void => {
+  let reads = 0;
+  Object.defineProperty(declaration.declarations?.[1], "range", {
+    configurable: true,
+    get: () => {
+      reads += 1;
+      return reads <= 2 ? [16, sourceText.length - 1] : void 0;
+    },
+  });
 };
 
 /**

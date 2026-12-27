@@ -107,4 +107,64 @@ describe("prefer-interface-types e2e", () => {
     // Assert
     expect(result.messageIds).toStrictEqual([]);
   });
+
+  it("avoids type names already bound through destructuring", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        "const { Input } = source;",
+        "const [Demo] = values;",
+        "function demo(input: { id: string }): { id: string } {",
+        "  return input;",
+        "}",
+      ].join("\n"),
+      errors: [
+        { messageId: "preferNamedObject" },
+        { messageId: "preferNamedObject" },
+      ],
+      output: "",
+    };
+
+    // Act
+    const result = runRuleCase(
+      "prefer-interface-types",
+      preferInterfaceTypesRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual([
+      "preferNamedObject",
+      "preferNamedObject",
+    ]);
+    expect(result.output).toContain("input: Input1");
+    expect(result.output).toContain("): Demo1 {");
+  });
+
+  it("names inline return types from string-literal method keys", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        "const service = {",
+        '  "fetch-result"(): { value: string } {',
+        '    return { value: "ok" };',
+        "  },",
+        "};",
+      ].join("\n"),
+      errors: [{ messageId: "preferNamedObject" }],
+      output: "",
+    };
+
+    // Act
+    const result = runRuleCase(
+      "prefer-interface-types",
+      preferInterfaceTypesRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual(["preferNamedObject"]);
+    expect(result.output).toContain("): FetchResult {");
+    expect(result.output).toContain("interface FetchResult");
+  });
 });

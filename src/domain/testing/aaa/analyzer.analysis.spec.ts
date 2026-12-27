@@ -15,24 +15,10 @@ import { countActStatements } from "./analyzer.analysis.helpers";
 describe("aAA analyzer block analysis", () => {
   it("supports parameterized test wrappers based on it.each and test.each", () => {
     // Arrange
-    const parameterizedItSource = [
-      'it.each([[1]])("tracks rows", (input) => {',
-      "  // Act",
-      "  const actualResult = run(input);",
-      "",
-      "  // Assert",
-      "  expect(actualResult).toBe(1);",
-      "});",
-    ].join("\n");
-    const parameterizedTestSource = [
-      'test.each([[1]])("tracks rows", (input) => {',
-      "  // Act",
-      "  const actualResult = run(input);",
-      "",
-      "  // Assert",
-      "  expect(actualResult).toBe(1);",
-      "});",
-    ].join("\n");
+    const parameterizedItSource =
+      'it.each([[1]])("tracks rows", (input) => {\n  // Act\n  const actualResult = run(input);\n\n  // Assert\n  expect(actualResult).toBe(1);\n});';
+    const parameterizedTestSource =
+      'test.each([[1]])("tracks rows", (input) => {\n  // Act\n  const actualResult = run(input);\n\n  // Assert\n  expect(actualResult).toBe(1);\n});';
 
     // Act
     const actual = (() => {
@@ -60,12 +46,8 @@ describe("aAA analyzer block analysis", () => {
 
   it("preserves combined AAA phases for statements", () => {
     // Arrange
-    const sourceText = [
-      'it("tracks combined sections", () => {',
-      "  // Arrange & Act & Assert",
-      "  expect(run()).toBe(1);",
-      "});",
-    ].join("\n");
+    const sourceText =
+      'it("tracks combined sections", () => {\n  // Arrange & Act & Assert\n  expect(run()).toBe(1);\n});';
 
     // Act
     const [result, actStatementCount] = ((): readonly [
@@ -88,18 +70,8 @@ describe("aAA analyzer block analysis", () => {
 
   it("analyzes supported test blocks and counts Act statements", () => {
     // Arrange
-    const sourceText = [
-      'it("tracks AAA sections", () => {',
-      "  // Arrange",
-      "  const input = 1;",
-      "",
-      "  // Act",
-      "  const actualResult = run(input);",
-      "",
-      "  // Assert",
-      "  expect(actualResult).toBe(1);",
-      "});",
-    ].join("\n");
+    const sourceText =
+      'it("tracks AAA sections", () => {\n  // Arrange\n  const input = 1;\n\n  // Act\n  const actualResult = run(input);\n\n  // Assert\n  expect(actualResult).toBe(1);\n});';
 
     // Act
     const [result, actStatementCount] = ((): readonly [
@@ -142,21 +114,8 @@ describe("aAA analyzer block analysis", () => {
 
   it("ignores AAA section comments nested inside top-level statements", () => {
     // Arrange
-    const sourceText = [
-      'it("ignores nested helper markers", () => {',
-      "  // Arrange",
-      "  const helper = () => {",
-      "    // Act",
-      "    return run();",
-      "  };",
-      "",
-      "  // Act",
-      "  const actual = helper();",
-      "",
-      "  // Assert",
-      "  expect(actual).toBe(1);",
-      "});",
-    ].join("\n");
+    const sourceText =
+      'it("ignores nested helper markers", () => {\n  // Arrange\n  const helper = () => {\n    // Act\n    return run();\n  };\n\n  // Act\n  const actual = helper();\n\n  // Assert\n  expect(actual).toBe(1);\n});';
 
     // Act
     const actual = (() => {
@@ -181,16 +140,8 @@ describe("aAA analyzer block analysis", () => {
 
   it("reuses cached comments for repeated analysis in the same source", () => {
     // Arrange
-    const sourceText = [
-      'it("first", () => {',
-      "  // Arrange",
-      "  const firstInput = 1;",
-      "});",
-      'it("second", () => {',
-      "  // Arrange",
-      "  const secondInput = 2;",
-      "});",
-    ].join("\n");
+    const sourceText =
+      'it("first", () => {\n  // Arrange\n  const firstInput = 1;\n});\nit("second", () => {\n  // Arrange\n  const secondInput = 2;\n});';
 
     // Act
     const actual = (() => {

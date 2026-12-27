@@ -256,4 +256,45 @@ describe("require-example-language fixes", () => {
     // Assert
     expect(actualFixed).toBeUndefined();
   });
+
+  it("removes empty fences from examples that also contain content", () => {
+    // Arrange
+    const sourceText = [
+      "* @example",
+      "* ```typescript",
+      "* ```",
+      "* ```typescript",
+      "* const ok = true;",
+      "* ```",
+    ].join("\n");
+
+    // Act
+    const actualFixed = applyFix({
+      example: createExample("", "* "),
+      problem: "emptyExample",
+      sourceText,
+    });
+
+    // Assert
+    expect(actualFixed).toBe(
+      ["* @example", "* ```typescript", "* const ok = true;", "* ```"].join(
+        "\n",
+      ),
+    );
+  });
+
+  it("wraps empty examples that have no fences", () => {
+    // Arrange
+    const sourceText = " * @example";
+
+    // Act
+    const actualFixed = applyFix({
+      example: createExample("", " * "),
+      problem: "emptyExample",
+      sourceText,
+    });
+
+    // Assert
+    expect(actualFixed).toBe(" * @example\n * ```typescript\n * ```");
+  });
 });

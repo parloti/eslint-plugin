@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { withTemporaryProject } from "../../../__tests__";
 import { getOptions } from "../no-unused-exports";
+import { evaluateEmptyCacheReachability } from "./__tests__";
 import { canSourceReachMember } from "./member-api-reachability-utilities";
 import { isPublicApiMember } from "./member-public-api-utilities";
 
@@ -12,15 +13,8 @@ describe("public API source reachability", () => {
     const actual = withTemporaryProject(
       "api-reachability-ast-",
       {
-        "src/api.ts": [
-          "import { Detail } from './detail';",
-          "export { Detail as PublicDetail } from './barrel';",
-          "import Required = require('./required');",
-          "const dynamic = import('./dynamic');",
-          "const common = require('./common');",
-          "type Query = import('./query').Detail;",
-          "const unrelated = './not-a-module';",
-        ].join("\n"),
+        "src/api.ts":
+          "import { Detail } from './detail';\nexport { Detail as PublicDetail } from './barrel';\nimport Required = require('./required');\nconst dynamic = import('./dynamic');\nconst common = require('./common');\ntype Query = import('./query').Detail;\nconst unrelated = './not-a-module';",
         "src/barrel.ts": "export type { Detail } from './detail';",
         "src/detail.ts": "export interface Detail { value: number }",
         "src/dynamic.ts": "export const dynamic = true;",
@@ -173,15 +167,10 @@ describe("public API source reachability", () => {
         "node_modules/builder/index.d.ts":
           "export interface Builder<T> { build(): T[] }",
         "src/detail.ts": "export interface Detail { value: number }",
-        "src/global.ts": [
-          "import type { Detail } from './detail';",
-          "declare global { interface GlobalPayload { detail: Detail } }",
-        ].join("\n"),
-        "src/index.ts": [
-          "import type { Builder } from 'builder';",
-          "import type { Detail } from './detail';",
-          "export declare const schema: Builder<Detail>;",
-        ].join("\n"),
+        "src/global.ts":
+          "import type { Detail } from './detail';\ndeclare global { interface GlobalPayload { detail: Detail } }",
+        "src/index.ts":
+          "import type { Builder } from 'builder';\nimport type { Detail } from './detail';\nexport declare const schema: Builder<Detail>;",
         "src/other.ts": "export type Payload = GlobalPayload;",
       },
       (root, program, resolvePath) => {
@@ -216,10 +205,8 @@ describe("public API source reachability", () => {
       "member-api-unreachable-",
       {
         "src/feature.ts": "export interface Internal { unused: number }",
-        "src/generic.ts": [
-          "interface Builder<T> { wrap(): Builder<Builder<T>>; value: T }",
-          "export declare const schema: Builder<string>;",
-        ].join("\n"),
+        "src/generic.ts":
+          "interface Builder<T> { wrap(): Builder<Builder<T>>; value: T }\nexport declare const schema: Builder<string>;",
         "src/index.ts": "export { schema } from './generic';",
       },
       (root, program, resolvePath) => {
@@ -249,5 +236,65 @@ describe("public API source reachability", () => {
 
     // Assert
     expect(actual).toStrictEqual({ exposed: false, queries: 0 });
+  });
+
+  it("evicts the oldest source roots after the reachability cache reaches its limit", () => {
+    // Arrange & Act
+    const actual = withTemporaryProject(
+      "api-reachability-cache-limit-",
+      {
+        "src/feature.ts": "export interface Feature { value: number }",
+        ...Object.fromEntries(
+          Array.from({ length: 17 }, (_, index) => [
+            `src/root${String(index)}.ts`,
+            "export {};",
+          ]),
+        ),
+      },
+      (_, program, resolvePath) => {
+        const checker = program.getTypeChecker();
+        const source = program.getSourceFile(resolvePath("src/feature.ts"));
+        const declaration = source?.statements[0];
+        if (declaration === void 0) {
+          throw new Error("Missing cache-limit fixture");
+        }
+        const member = checker.getPropertyOfType(
+          checker.getTypeAtLocation(declaration),
+          "value",
+        );
+        if (member === void 0) {
+          throw new Error("Missing cache-limit member");
+        }
+        const roots = program
+          .getSourceFiles()
+          .filter((root) => /root\d+\.ts$/u.test(root.fileName));
+        return [...roots, ...roots.slice(0, 1)].map((root) =>
+          canSourceReachMember(root, member, program),
+        );
+      },
+    );
+
+    // Assert
+    expect(actual).toStrictEqual(Array.from({ length: 18 }, () => false));
+  });
+
+  it("continues when the reachability cache has no oldest key to evict", () => {
+    // Arrange & Act
+    const actual = withTemporaryProject(
+      "api-reachability-cache-empty-",
+      {
+        "src/feature.ts": "export interface Feature { value: number }",
+        ...Object.fromEntries(
+          Array.from({ length: 17 }, (_, index) => [
+            `src/root${String(index)}.ts`,
+            "export {};",
+          ]),
+        ),
+      },
+      evaluateEmptyCacheReachability,
+    );
+
+    // Assert
+    expect(actual).toStrictEqual(Array.from({ length: 17 }, () => false));
   });
 });

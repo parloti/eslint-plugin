@@ -213,6 +213,37 @@ describe("enforce-aaa-phase-purity e2e", () => {
     );
     expect(result.output).toBeUndefined();
   });
+
+  it("tracks bindings from array and nested object destructuring", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        'it("tracks destructured values", () => {',
+        "  // Arrange",
+        "  const [input = 1, ...remaining] = [1, 2];",
+        "  const { expected: expectedValue } = { expected: 1 };",
+        "",
+        "  // Act",
+        "  const actualResult = run(input);",
+        "",
+        "  // Assert",
+        "  expect(actualResult).toBe(expectedValue);",
+        "  expect(remaining).toStrictEqual([2]);",
+        "});",
+      ].join("\n"),
+      filename: "example.spec.ts",
+    };
+
+    // Act
+    const result = runRuleCase(
+      "enforce-aaa-structure",
+      enforceAaaStructureRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual([]);
+  });
 });
 
 describe("enforce-aaa-phase-purity current limitations", () => {

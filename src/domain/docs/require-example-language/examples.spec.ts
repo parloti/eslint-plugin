@@ -148,4 +148,24 @@ describe("require-example-language example parsing", () => {
     );
     expect(actualExamples[0]?.content).toContain("```typescript");
   });
+
+  it("starts another example when an @example tag follows example content", () => {
+    // Arrange
+    const commentValue = [
+      "*",
+      " * @example first",
+      " * first body",
+      " * @example second",
+      " * second body",
+      " ",
+    ].join("\n");
+
+    // Act
+    const actualExamples = getExamples(commentValue);
+
+    // Assert
+    expect(actualExamples).toHaveLength(2);
+    expect(actualExamples[0]?.content).toContain("first body");
+    expect(actualExamples[1]?.content).toContain("second body");
+  });
 });

@@ -30,7 +30,7 @@ export const completeFlow = <Key extends object>(
   while (stack.length > 0) {
     const frame = stack.pop();
     if (frame === void 0) {
-      break;
+      continue;
     }
     if (frame.expanded) {
       order.push(frame.key);
@@ -54,10 +54,7 @@ export const completeFlow = <Key extends object>(
   const groups: Key[][] = [];
   while (order.length > 0) {
     const key = order.pop();
-    if (key === void 0) {
-      break;
-    }
-    if (assigned.has(key)) {
+    if (key === void 0 || assigned.has(key)) {
       continue;
     }
     const group: Key[] = [];
@@ -82,18 +79,16 @@ export const completeFlow = <Key extends object>(
   while (groups.length > 0) {
     const group = groups.pop();
     if (group === void 0) {
-      break;
+      continue;
     }
     const used = group.some((key) => {
       const facts = graph.get(key);
-      if (facts === void 0) {
-        throw new Error("Missing discovered member-flow state");
-      }
       return (
-        facts.used ||
-        facts.dependencies.some(
-          (dependency) => completed.get(dependency) === true,
-        )
+        facts !== void 0 &&
+        (facts.used ||
+          facts.dependencies.some(
+            (dependency) => completed.get(dependency) === true,
+          ))
       );
     });
     for (const key of group) {

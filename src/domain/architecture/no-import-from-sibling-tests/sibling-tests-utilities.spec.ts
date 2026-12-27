@@ -1,20 +1,45 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import ts from "typescript";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+  cleanupTemporaryDirectories,
+  createDirectory,
+  createTemporaryDirectory,
+  INSIDE_TESTS_DIRECTORY_CASES,
+  MODULE_SPECIFIER_UNDEFINED_CASES,
+  MODULE_SPECIFIER_VALUE_CASES,
+  writeTsConfigFixture,
+} from "./__tests__";
 import {
   getCompilerOptions,
   getModuleSpecifier,
+  getParserServices,
   getSiblingTestsDirectories,
   isInsideSiblingTestsDirectory,
   resolveModulePath,
 } from "./sibling-tests-utilities";
 
+const platformDescriptor = Object.getOwnPropertyDescriptor(process, "platform");
+
+const arrangePlatform = (value: string): void => {
+  Object.defineProperty(process, "platform", { configurable: true, value });
+};
+
+afterEach(() => {
+  vi.doUnmock("node:path");
+  vi.resetModules();
+  if (platformDescriptor !== void 0) {
+    Object.defineProperty(process, "platform", platformDescriptor);
+  }
+  cleanupTemporaryDirectories();
+});
+
 describe("getModuleSpecifier", () => {
-  it.each([JSON.parse("null"), "specifier", 42, true])(
-    "returns undefined for non-object source %s",
-    (sourceNode) => {
+  it.each(MODULE_SPECIFIER_UNDEFINED_CASES)(
+    "returns undefined for %s",
+    (_label, sourceNode) => {
       // Act
       const actual = getModuleSpecifier(sourceNode);
 
@@ -23,147 +48,52 @@ describe("getModuleSpecifier", () => {
     },
   );
 
-  it("returns the value of a string literal source", () => {
-    // Act
-    const actual = getModuleSpecifier({ type: "Literal", value: "./helper" });
+  it.each(MODULE_SPECIFIER_VALUE_CASES)(
+    "returns the value of a %s",
+    (_label, sourceNode, expected) => {
+      // Act
+      const actual = getModuleSpecifier(sourceNode);
 
-    // Assert
-    expect(actual).toBe("./helper");
-  });
-
-  it("returns undefined for a literal with a non-string value", () => {
-    // Act
-    const actual = getModuleSpecifier({ type: "Literal", value: 42 });
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("returns the cooked value of a static template literal", () => {
-    // Act
-    const actual = getModuleSpecifier({
-      expressions: [],
-      quasis: [{ value: { cooked: "./helper" } }],
-      type: "TemplateLiteral",
-    });
-
-    // Assert
-    expect(actual).toBe("./helper");
-  });
-
-  it("returns undefined for a template literal with expressions", () => {
-    // Act
-    const actual = getModuleSpecifier({
-      expressions: [{}],
-      quasis: [{ value: { cooked: "./helper" } }],
-      type: "TemplateLiteral",
-    });
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("returns undefined when the cooked template value is not a string", () => {
-    // Act
-    const actual = getModuleSpecifier({
-      expressions: [],
-      quasis: [{ value: { cooked: 42 } }],
-      type: "TemplateLiteral",
-    });
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("returns undefined when the template literal has no quasis", () => {
-    // Act
-    const actual = getModuleSpecifier({
-      expressions: [],
-      type: "TemplateLiteral",
-    });
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("returns undefined for unsupported node types", () => {
-    // Act
-    const actual = getModuleSpecifier({ name: "helper", type: "Identifier" });
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
+      // Assert
+      expect(actual).toBe(expected);
+    },
+  );
 });
 
 describe("getSiblingTestsDirectories", () => {
-  it("finds the tests directory for every enclosing src directory", () => {
+  it("finds enclosing tests directories and returns an empty list without src", () => {
     // Act
-    const actual = getSiblingTestsDirectories(
-      path.resolve("repo", "src", "outer", "src", "inner", "feature.ts"),
-    );
+    const actual = {
+      nested: getSiblingTestsDirectories(
+        path.resolve("repo", "src", "outer", "src", "inner", "feature.ts"),
+      ),
+      none: getSiblingTestsDirectories(
+        path.resolve("repo", "scripts", "run.ts"),
+      ),
+    };
 
     // Assert
-    expect(actual).toEqual([
-      path.resolve("repo", "src", "outer", "tests"),
-      path.resolve("repo", "tests"),
-    ]);
-  });
-
-  it("returns an empty list when no src directory encloses the file", () => {
-    // Act
-    const actual = getSiblingTestsDirectories(
-      path.resolve("repo", "scripts", "run.ts"),
-    );
-
-    // Assert
-    expect(actual).toEqual([]);
+    expect(actual).toStrictEqual({
+      nested: [
+        path.resolve("repo", "src", "outer", "tests"),
+        path.resolve("repo", "tests"),
+      ],
+      none: [],
+    });
   });
 });
 
 describe("isInsideSiblingTestsDirectory", () => {
-  const testsDirectory = path.resolve("repo", "tests");
+  it.each(INSIDE_TESTS_DIRECTORY_CASES)(
+    "matches directory membership for %s",
+    (_label, target, directories, expected) => {
+      // Act
+      const actual = isInsideSiblingTestsDirectory(target, [...directories]);
 
-  it("returns true for a target inside a tests directory", () => {
-    // Act
-    const actual = isInsideSiblingTestsDirectory(
-      path.resolve("repo", "tests", "helper.ts"),
-      [testsDirectory],
-    );
-
-    // Assert
-    expect(actual).toBe(true);
-  });
-
-  it("returns true when the target is the tests directory itself", () => {
-    // Act
-    const actual = isInsideSiblingTestsDirectory(testsDirectory, [
-      testsDirectory,
-    ]);
-
-    // Assert
-    expect(actual).toBe(true);
-  });
-
-  it("returns false for a sibling directory sharing the tests prefix", () => {
-    // Act
-    const actual = isInsideSiblingTestsDirectory(
-      path.resolve("repo", "tests-other", "helper.ts"),
-      [testsDirectory],
-    );
-
-    // Assert
-    expect(actual).toBe(false);
-  });
-
-  it("returns false for a target above the tests directory", () => {
-    // Act
-    const actual = isInsideSiblingTestsDirectory(path.resolve("repo"), [
-      testsDirectory,
-    ]);
-
-    // Assert
-    expect(actual).toBe(false);
-  });
+      // Assert
+      expect(actual).toBe(expected);
+    },
+  );
 
   it.runIf(process.platform === "win32")(
     "returns false for a target on a different filesystem root",
@@ -180,29 +110,24 @@ describe("isInsideSiblingTestsDirectory", () => {
   );
 });
 
-const temporaryDirectories: string[] = [];
-
-afterEach(() => {
-  for (const directory of temporaryDirectories.splice(0)) {
-    rmSync(directory, { force: true, recursive: true });
-  }
-});
-
-const createTemporaryDirectory = (prefix: string): string => {
-  const directory = mkdtempSync(path.join(tmpdir(), prefix));
-  temporaryDirectories.push(directory);
-  return directory;
-};
-
-const writeTsConfigFixture = (projectRoot: string): void => {
-  mkdirSync(path.join(projectRoot, "src"), { recursive: true });
-  writeFileSync(
-    path.join(projectRoot, "tsconfig.json"),
-    JSON.stringify({ compilerOptions: { strict: true } }),
-  );
-};
-
 describe("getCompilerOptions", () => {
+  it("uses compiler options from parser services", () => {
+    // Arrange
+    const compilerOptions = { strict: true };
+    const parserServices = {
+      program: { getCompilerOptions: () => compilerOptions },
+    };
+
+    // Act
+    const actual = getCompilerOptions(
+      "/repo/src/feature.ts",
+      parserServices as never,
+    );
+
+    // Assert
+    expect(actual).toBe(compilerOptions);
+  });
+
   it("returns undefined when no tsconfig file can be found", () => {
     // Arrange
     const projectRoot = createTemporaryDirectory("codeperfect-no-tsconfig-");
@@ -232,6 +157,49 @@ describe("getCompilerOptions", () => {
     // Assert
     expect(actualResults[0]?.strict).toBe(true);
     expect(actualResults[1]).toBe(actualResults[0]);
+  });
+
+  it("handles a config removed after discovery", () => {
+    // Arrange
+    const projectRoot = createTemporaryDirectory(
+      "codeperfect-invalid-tsconfig-",
+    );
+    const configFileName = path.join(projectRoot, "tsconfig.json");
+    writeTsConfigFixture(projectRoot);
+    const fileExists = ts.sys.fileExists;
+    const fileExistsSpy = vi
+      .spyOn(ts.sys, "fileExists")
+      .mockImplementation((candidate) => {
+        const exists = fileExists(candidate);
+        if (
+          exists &&
+          candidate.replaceAll("\\", "/") ===
+            configFileName.replaceAll("\\", "/")
+        ) {
+          rmSync(candidate);
+        }
+        return exists;
+      });
+
+    // Act
+    const actual = getCompilerOptions(
+      path.join(projectRoot, "src", "feature.ts"),
+      void 0,
+    );
+
+    // Assert
+    expect(actual).toBeUndefined();
+    expect(fileExistsSpy).toHaveBeenCalled();
+  });
+});
+
+describe("getParserServices", () => {
+  it("returns undefined when type information is unavailable", () => {
+    // Act
+    const actual = getParserServices({} as never);
+
+    // Assert
+    expect(actual).toBeUndefined();
   });
 });
 
@@ -263,4 +231,70 @@ describe("resolveModulePath", () => {
     // Assert
     expect(actual).toBeUndefined();
   });
+
+  it("resolves a module when the mapped TypeScript node is not a string literal", () => {
+    // Arrange
+    const projectRoot = createTemporaryDirectory(
+      "codeperfect-resolution-mode-",
+    );
+    const sourceFileName = path.join(projectRoot, "src", "feature.ts");
+    createDirectory(path.dirname(sourceFileName));
+    writeFileSync(sourceFileName, "const dependency = 1; export {};\n");
+    writeFileSync(path.join(projectRoot, "src", "helper.ts"), "export {};\n");
+    const program = ts.createProgram([sourceFileName], {
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+    });
+    const sourceFile = program.getSourceFile(sourceFileName);
+    const identifier = sourceFile?.statements[0];
+    if (identifier === void 0 || !ts.isVariableStatement(identifier)) {
+      throw new Error("Missing identifier resolution fixture");
+    }
+    const sourceNode = { type: "Literal", value: "./helper" };
+    const services = {
+      esTreeNodeToTSNodeMap: new Map([[sourceNode, identifier]]),
+      program,
+    } as never;
+
+    // Act
+    const actual = resolveModulePath(
+      "./helper",
+      sourceNode,
+      sourceFileName,
+      services,
+      program.getCompilerOptions(),
+    );
+
+    // Assert
+    expect(actual).toBe(path.join(projectRoot, "src", "helper.ts"));
+  });
+});
+
+it("loads the case-sensitive normalization path on non-Windows platforms", async () => {
+  // Arrange
+  arrangePlatform("linux");
+  vi.resetModules();
+  vi.doMock("node:path", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("node:path")>();
+    const importedPath = actual as unknown as {
+      default?: typeof import("node:path");
+    };
+    return {
+      ...actual,
+      default: {
+        ...(importedPath.default ?? actual),
+        relative: actual.posix.relative,
+      },
+    };
+  });
+
+  // Act
+  const actual = await (async () => {
+    const utilities = await import("./sibling-tests-utilities");
+    return utilities.isInsideSiblingTestsDirectory("/repo/Tests/helper.ts", [
+      "/repo/tests",
+    ]);
+  })();
+
+  // Assert
+  expect(actual).toBe(true);
 });

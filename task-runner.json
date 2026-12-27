@@ -701,7 +701,6 @@
           ],
           "inputs": ["**/*"]
         },
-        "dependsOn": ["build"],
         "run": { "kind": "npm", "script": "e2e" }
       },
       "tdd": {
@@ -936,7 +935,7 @@
           "inputs": ["**/*"],
           "outputs": ["{dist/**/*,package.json}"]
         },
-        "dependsOn": ["clean", "compile", "resolve-paths"]
+        "subtasks": ["clean", "compile", "resolve-paths"]
       },
       "lint": {
         "cache": {
@@ -994,7 +993,7 @@
           ],
           "inputs": ["**/*"]
         },
-        "dependsOn": ["prettier", "eslint"]
+        "subtasks": ["prettier", "eslint"]
       },
       "lint:fix": {
         "cache": {
@@ -1052,7 +1051,7 @@
           ],
           "inputs": ["**/*"]
         },
-        "dependsOn": ["fmt", "eslint:fix"]
+        "subtasks": ["fmt", "eslint:fix"]
       },
       "test:all": {
         "cache": {
@@ -1110,7 +1109,7 @@
           ],
           "inputs": ["**/*"]
         },
-        "dependsOn": ["test", "e2e", "mutation"]
+        "subtasks": ["test", "e2e", "mutation"]
       },
       "test:all:fast": {
         "cache": {
@@ -1168,7 +1167,7 @@
           ],
           "inputs": ["**/*"]
         },
-        "dependsOn": ["test", "e2e"]
+        "subtasks": ["test", "e2e"]
       },
       "docs": {
         "cache": {
@@ -1226,7 +1225,6 @@
           ],
           "inputs": ["**/*"]
         },
-        "dependsOn": ["build"],
         "run": { "kind": "npm", "optional": true, "script": "docs" }
       },
       "validate": {
@@ -1286,7 +1284,7 @@
           "inputs": ["**/*"],
           "outputs": ["{dist/**/*,package.json}"]
         },
-        "dependsOn": ["build", "pack", "typecheck", "lint", "docs", "test:all"]
+        "subtasks": ["build", "pack", "typecheck", "lint", "docs", "test:all"]
       },
       "validate:fast": {
         "cache": {
@@ -1345,7 +1343,7 @@
           "inputs": ["**/*"],
           "outputs": ["{dist/**/*,package.json}"]
         },
-        "dependsOn": [
+        "subtasks": [
           "build",
           "pack",
           "typecheck",
@@ -1356,5 +1354,5 @@
       }
     }
   },
-  "version": 2
+  "version": 3
 }

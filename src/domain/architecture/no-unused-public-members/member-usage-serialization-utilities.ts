@@ -37,7 +37,6 @@ export const isLocalCallArgumentSerialized = (
   const declaration = getResolvedCallDeclaration(node, checker);
   if (
     !hasFunctionBody(declaration) ||
-    !ts.isBlock(declaration.body) ||
     !scope.sourceFiles.has(declaration.getSourceFile())
   ) {
     return false;

@@ -17,7 +17,7 @@ import {
 describe("aAA analyzer classification helpers", () => {
   it("classifies blank-line boundaries and capturable act results", () => {
     // Arrange
-    const sourceText = ["const a = 1;", "", "// Arrange"].join("\n");
+    const sourceText = "const a = 1;\n\n// Arrange";
     const comment = {
       loc: { end: { column: 10, line: 3 }, start: { column: 0, line: 3 } },
       range: [20, 30],
@@ -91,6 +91,7 @@ describe("aAA analyzer classification helpers", () => {
     // Act
     const actual = {
       asyncLogic: hasAsyncLogic(asyncLogicStatement),
+      awaitAsAsyncLogic: hasAsyncLogic(awaitStatement),
       awaitUsage: hasAwait(awaitStatement),
       promiseLogic: hasAsyncLogic(promiseStatement),
       pushMutation: hasMutation(mutationStatement),
@@ -99,6 +100,7 @@ describe("aAA analyzer classification helpers", () => {
     // Assert
     expect(actual).toStrictEqual({
       asyncLogic: true,
+      awaitAsAsyncLogic: true,
       awaitUsage: true,
       promiseLogic: true,
       pushMutation: true,
@@ -244,31 +246,55 @@ describe("aAA analyzer classification helpers", () => {
     });
   });
 
-  it("handles non-expression statements for meaningful act check", () => {
+  it("handles non-expression statements and non-callable expressions", () => {
     // Arrange
     const ifStatement = {
       test: { name: "condition", type: "Identifier" },
       type: "IfStatement",
     } as unknown as ESTree.Statement;
-
-    // Act
-    const actual = isMeaningfulActStatement(ifStatement);
-
-    // Assert
-    expect(actual).toBe(false);
-  });
-
-  it("handles non-callable expressions for utility-like check", () => {
-    // Arrange
     const literalStatement = {
       expression: { type: "Literal", value: 42 },
       type: "ExpressionStatement",
     } as unknown as ESTree.Statement;
 
     // Act
-    const actual = isSetupLikeStatement(literalStatement);
+    const actual = {
+      meaningfulAct: isMeaningfulActStatement(ifStatement),
+      setupLike: isSetupLikeStatement(literalStatement),
+    };
 
     // Assert
-    expect(actual).toBe(false);
+    expect(actual).toStrictEqual({ meaningfulAct: false, setupLike: false });
+  });
+
+  it("finds meaningful actions inside object-valued variable declarations", () => {
+    // Arrange
+    const objectWithAction = {
+      declarations: [
+        {
+          init: {
+            properties: [
+              {
+                type: "Property",
+                value: {
+                  arguments: [],
+                  callee: { name: "persistRecord", type: "Identifier" },
+                  type: "CallExpression",
+                },
+              },
+            ],
+            type: "ObjectExpression",
+          },
+          type: "VariableDeclarator",
+        },
+      ],
+      type: "VariableDeclaration",
+    } as unknown as ESTree.Statement;
+
+    // Act
+    const actual = isMeaningfulActStatement(objectWithAction);
+
+    // Assert
+    expect(actual).toBe(true);
   });
 });

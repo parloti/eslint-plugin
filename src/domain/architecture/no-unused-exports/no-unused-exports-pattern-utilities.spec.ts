@@ -46,6 +46,32 @@ describe("no-unused-exports pattern utilities", () => {
     expect(actualObjectNames).toStrictEqual([]);
   });
 
+  it("collects nested assignment and rest bindings", () => {
+    // Arrange
+    const pattern = {
+      properties: [
+        {
+          type: "Property",
+          value: {
+            left: { name: "selected", type: "Identifier" },
+            type: "AssignmentPattern",
+          },
+        },
+        {
+          argument: { name: "remaining", type: "Identifier" },
+          type: "RestElement",
+        },
+      ],
+      type: "ObjectPattern",
+    };
+
+    // Act
+    const actualNames = collectPatternIdentifierNames(pattern);
+
+    // Assert
+    expect(actualNames).toStrictEqual(["selected", "remaining"]);
+  });
+
   it("falls back to local specifier names when exported names are unreadable", () => {
     // Arrange
     const specifier = {

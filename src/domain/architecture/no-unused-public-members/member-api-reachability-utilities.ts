@@ -49,11 +49,9 @@ export const canSourceReachMember = (
 
     while (cache.reachable.size > MAX_CACHED_REACHABILITY_ROOTS) {
       const oldestSourceFile = cache.reachable.keys().next().value;
-
       if (oldestSourceFile === void 0) {
         break;
       }
-
       cache.reachable.delete(oldestSourceFile);
     }
   } else {

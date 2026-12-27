@@ -78,6 +78,24 @@ describe("prefer-vi-mocked-import rule (core)", () => {
     );
   });
 
+  it("sorts multiple exported names independently of factory order", () => {
+    // Arrange
+    const input = [
+      "const zeta = vi.fn();",
+      "const alpha = vi.fn();",
+      'vi.mock(import("./mod"), () => ({ zeta, alpha }));',
+      "zeta.mockResolvedValue(true);",
+      "alpha.mockResolvedValue(false);",
+      "",
+    ].join("\n");
+
+    // Act
+    const { output } = runFix(input);
+
+    // Assert
+    expect(output).toContain('import { alpha, zeta } from "./mod";');
+  });
+
   it("supports alias properties and uses imported export name", () => {
     // Arrange
     const input = [

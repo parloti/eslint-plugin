@@ -17,14 +17,8 @@ describe("no-unused-public-members e2e", () => {
     // Arrange
     const run = {
       files: {
-        "src/feature.ts": [
-          "export class Feature {",
-          "  unusedMethod(): void {}",
-          "  unusedField = 1;",
-          "  private hiddenMethod(): void {}",
-          "  protected hiddenField = 2;",
-          "}",
-        ].join("\n"),
+        "src/feature.ts":
+          "export class Feature {\n  unusedMethod(): void {}\n  unusedField = 1;\n  private hiddenMethod(): void {}\n  protected hiddenField = 2;\n}",
       },
       targetRelativePath: "src/feature.ts",
     };
@@ -40,29 +34,10 @@ describe("no-unused-public-members e2e", () => {
     // Arrange
     const run = {
       files: {
-        "src/consumer.ts": [
-          'import type { FeatureContract, FeatureShape } from "./feature";',
-          "declare const contract: FeatureContract;",
-          "declare const shape: FeatureShape;",
-          "void contract.used;",
-          "contract.run();",
-          "void shape.enabled;",
-          "shape.reset();",
-        ].join("\n"),
-        "src/feature.ts": [
-          "export interface FeatureContract {",
-          "  used: string;",
-          "  unused: number;",
-          "  run(): void;",
-          "  unusedRun(): void;",
-          "}",
-          "export type FeatureShape = {",
-          "  enabled: boolean;",
-          "  legacy: boolean;",
-          "  reset(): void;",
-          "  unusedReset(): void;",
-          "};",
-        ].join("\n"),
+        "src/consumer.ts":
+          'import type { FeatureContract, FeatureShape } from "./feature";\ndeclare const contract: FeatureContract;\ndeclare const shape: FeatureShape;\nvoid contract.used;\ncontract.run();\nvoid shape.enabled;\nshape.reset();',
+        "src/feature.ts":
+          "export interface FeatureContract {\n  used: string;\n  unused: number;\n  run(): void;\n  unusedRun(): void;\n}\nexport type FeatureShape = {\n  enabled: boolean;\n  legacy: boolean;\n  reset(): void;\n  unusedReset(): void;\n};",
       },
       targetRelativePath: "src/feature.ts",
     };
@@ -83,17 +58,10 @@ describe("no-unused-public-members e2e", () => {
     // Arrange
     const run = {
       files: {
-        "src/consumer.ts": [
-          'import { Feature } from "./feature";',
-          "new Feature().usedElsewhere();",
-        ].join("\n"),
-        "src/feature.ts": [
-          "export class Feature {",
-          "  usedLocally(): void {}",
-          "  usedElsewhere(): void {}",
-          "}",
-          "new Feature().usedLocally();",
-        ].join("\n"),
+        "src/consumer.ts":
+          'import { Feature } from "./feature";\nnew Feature().usedElsewhere();',
+        "src/feature.ts":
+          "export class Feature {\n  usedLocally(): void {}\n  usedElsewhere(): void {}\n}\nnew Feature().usedLocally();",
       },
       targetRelativePath: "src/feature.ts",
     };
@@ -109,20 +77,10 @@ describe("no-unused-public-members e2e", () => {
     // Arrange
     const run = {
       files: {
-        "src/consumer.ts": [
-          'import { Feature } from "./feature";',
-          "const { selected } = new Feature();",
-          'type Indexed = Feature["indexed"];',
-          "void selected;",
-          "declare const indexed: Indexed;",
-          "void indexed;",
-        ].join("\n"),
-        "src/feature.ts": [
-          "export class Feature {",
-          "  selected = 1;",
-          "  indexed = 2;",
-          "}",
-        ].join("\n"),
+        "src/consumer.ts":
+          'import { Feature } from "./feature";\nconst { selected } = new Feature();\ntype Indexed = Feature["indexed"];\nvoid selected;\ndeclare const indexed: Indexed;\nvoid indexed;',
+        "src/feature.ts":
+          "export class Feature {\n  selected = 1;\n  indexed = 2;\n}",
       },
       targetRelativePath: "src/feature.ts",
     };
@@ -138,10 +96,8 @@ describe("no-unused-public-members e2e", () => {
     // Arrange
     const run = {
       files: {
-        "src/feature.spec.ts": [
-          'import { Feature } from "./feature";',
-          "new Feature().tested();",
-        ].join("\n"),
+        "src/feature.spec.ts":
+          'import { Feature } from "./feature";\nnew Feature().tested();',
         "src/feature.ts": "export class Feature { tested(): void {} }",
       },
       targetRelativePath: "src/feature.ts",
@@ -204,5 +160,56 @@ describe("no-unused-public-members e2e", () => {
 
     // Assert
     expect(actual).toStrictEqual(["unusedPublicMember"]);
+  });
+
+  it("counts own fields consumed by object spreads and standard JSON serialization", async () => {
+    // Arrange
+    const run = {
+      files: {
+        "src/feature.ts":
+          "export class Feature {\n  serialized = 1;\n  copied = 2;\n  unused = 3;\n  method(): void {}\n}\nconst feature = new Feature();\nvoid JSON.stringify(feature);\nvoid { ...feature };",
+      },
+      targetRelativePath: "src/feature.ts",
+    };
+
+    // Act
+    const actual = await runFixtureLint(run);
+
+    // Assert
+    expect(actual).toStrictEqual(["unusedPublicMember"]);
+  });
+
+  it("traces a factory result through local serialization", async () => {
+    // Arrange
+    const run = {
+      files: {
+        "src/feature.ts":
+          "export const feature = { selected: 1, other: 2 };\nfunction createFeature() { return feature; }\nfunction serialize(value: typeof feature): string {\n  return JSON.stringify(value);\n}\nvoid serialize(createFeature());",
+      },
+      targetRelativePath: "src/feature.ts",
+    };
+
+    // Act
+    const actual = await runFixtureLint(run);
+
+    // Assert
+    expect(actual).toStrictEqual([]);
+  });
+
+  it("counts all members forwarded into an opaque request body", async () => {
+    // Arrange
+    const run = {
+      files: {
+        "src/feature.ts":
+          "export interface Payload {\n  id: string;\n  detail: string;\n}\ndeclare const client: { request(options: { body: unknown }): void };\nexport function send(payload: Payload): void {\n  client.request({ body: payload });\n}",
+      },
+      targetRelativePath: "src/feature.ts",
+    };
+
+    // Act
+    const actual = await runFixtureLint(run);
+
+    // Assert
+    expect(actual).toStrictEqual([]);
   });
 });

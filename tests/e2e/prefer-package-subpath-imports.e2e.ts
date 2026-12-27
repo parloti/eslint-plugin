@@ -14,16 +14,19 @@ describe("prefer-package-subpath-imports e2e", () => {
   afterAll(cleanupTemporaryDirectories);
 
   const singlePackage = createFixtureSet({
-    "package.json": JSON.stringify({ imports: { "#src/*": "./src/*" } }),
+    "package.json": JSON.stringify({ imports: { "#src/*": "./src/*.ts" } }),
+    "src/config.ts": "export const config = {};",
     "src/feature.ts": "",
     "src/features/consumer.ts": "",
+    "src/util.ts": "export const util = {};",
   });
   const workspacePackage = createFixtureSet({
-    "package.json": JSON.stringify({ imports: { "#root/*": "./src/*" } }),
+    "package.json": JSON.stringify({ imports: { "#root/*": "./src/*.ts" } }),
     "packages/app/package.json": JSON.stringify({
-      imports: { "#app/*": "./src/*" },
+      imports: { "#app/*": "./src/*.ts" },
     }),
     "packages/app/src/features/feature.ts": "",
+    "packages/app/src/util.ts": "export const util = {};",
   });
   const packageWithoutImports = createFixtureSet({
     "package.json": JSON.stringify({ name: "demo" }),

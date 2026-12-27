@@ -9,6 +9,33 @@ import {
 } from "./source-dependency-utilities";
 
 describe("shared source dependencies", () => {
+  it("ignores module symbols without declarations", () => {
+    // Arrange & Act
+    const actual = withTemporaryProject(
+      "source-dependencies-declarationless-",
+      { "src/entry.ts": "import './external';" },
+      (_, program, resolvePath) => {
+        const source = program.getSourceFile(resolvePath("src/entry.ts"));
+        if (source === void 0) {
+          throw new Error("Missing declarationless dependency fixture");
+        }
+        const specifier = ts.factory.createStringLiteral("./external");
+        Object.defineProperty(source, "imports", { value: [specifier] });
+        vi.spyOn(
+          program.getTypeChecker(),
+          "getSymbolAtLocation",
+        ).mockReturnValue({
+          declarations: void 0,
+          flags: ts.SymbolFlags.Module,
+        } as unknown as ts.Symbol);
+        return getSourceDependencies(source, program);
+      },
+    );
+
+    // Assert
+    expect(actual).toStrictEqual([]);
+  });
+
   it("reuses module edges and preserves triple-slash, global, and augmentation dependencies", () => {
     // Arrange & Act
     const actual = withTemporaryProject(

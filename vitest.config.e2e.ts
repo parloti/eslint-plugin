@@ -7,10 +7,16 @@ const config = defineConfig({
     clearMocks: true,
     coverage: {
       enabled: true,
-      exclude: ["**/*.spec.ts"],
+      exclude: ["**/*.spec.ts", "**/__tests__"],
       include: ["src/**/*.ts"],
       reportsDirectory: "coverage/e2e",
-      thresholds: { branches: 40, functions: 40, lines: 40, statements: 40 },
+      thresholds: {
+        branches: 45,
+        functions: 45,
+        lines: 45,
+        perFile: true,
+        statements: 45,
+      },
     },
     fsModuleCachePath: "temp/.vitest-cache/e2e",
     include: ["tests/e2e/**/*.e2e.ts"],

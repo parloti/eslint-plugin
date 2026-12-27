@@ -1,6 +1,7 @@
 import type { Rule } from "eslint";
 
-import { afterAll, describe, expect, it } from "vitest";
+import { ESLint } from "eslint";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 import {
   createFixtureLintRunner,
@@ -92,5 +93,20 @@ describe("no-unused-public-members fixture runner", () => {
 
     // Assert
     expect(actual).toStrictEqual([""]);
+  });
+
+  it("returns no message ids when ESLint reports no result entries", async () => {
+    // Arrange
+    vi.spyOn(ESLint.prototype, "lintFiles").mockResolvedValue([]);
+    const run = {
+      files: { "src/feature.ts": "export const value = 1;\n" },
+      targetRelativePath: "src/feature.ts",
+    };
+
+    // Act
+    const actual = await runFixtureLint(run);
+
+    // Assert
+    expect(actual).toStrictEqual([]);
   });
 });

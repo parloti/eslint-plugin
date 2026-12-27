@@ -229,4 +229,22 @@ describe("no-directory-only-imports rule", () => {
     // Assert
     expect(actualReports).toStrictEqual([]);
   });
+
+  it("ignores imports without a static source node", () => {
+    // Arrange
+    const importDeclaration = { type: "ImportDeclaration" } as Rule.Node;
+    const dynamicImport = {
+      source: { name: "specifier", type: "Identifier" },
+      type: "ImportExpression",
+    } as unknown as Rule.Node;
+
+    // Act
+    const actualReports = [
+      ...runListener("ImportDeclaration", importDeclaration),
+      ...runListener("ImportExpression", dynamicImport),
+    ];
+
+    // Assert
+    expect(actualReports).toStrictEqual([]);
+  });
 });

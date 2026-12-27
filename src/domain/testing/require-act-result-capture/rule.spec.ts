@@ -1,3 +1,4 @@
+import ts from "typescript";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type * as AnalyzerModule from "../aaa";
@@ -159,6 +160,71 @@ describe("require-act-result-capture rule", () => {
     expect(actual).toStrictEqual([
       { messageId: "captureActResult", node: reportMetricsStatement },
     ]);
+  });
+
+  it("does not report typed void calls or awaited expressions", async () => {
+    // Arrange
+    const directCall = createCallStatement({
+      arguments: [],
+      callee: createIdentifier("notify"),
+      type: "CallExpression",
+    });
+    const awaitedCall = createCallStatement({
+      argument: {
+        arguments: [],
+        callee: createIdentifier("notifyLater"),
+        type: "CallExpression",
+      },
+      type: "AwaitExpression",
+    });
+    const analysis = {
+      statements: [
+        { node: directCall, phases: ["Act"] },
+        { node: awaitedCall, phases: ["Act"] },
+      ],
+    };
+    const reports: unknown[] = [];
+    const voidType = { flags: ts.TypeFlags.Void };
+    const resultType = { flags: ts.TypeFlags.Object };
+    const directTypeNode = {};
+    const awaitedTypeNode = {};
+    const parserServices = {
+      esTreeNodeToTSNodeMap: new Map([
+        [awaitedCall.expression["argument"], awaitedTypeNode],
+        [directCall.expression, directTypeNode],
+      ]),
+      program: {
+        getTypeChecker: () => ({
+          getAwaitedType: (type: unknown) =>
+            type === resultType ? voidType : void 0,
+          getTypeAtLocation: (node: unknown) =>
+            node === directTypeNode ? voidType : resultType,
+        }),
+      },
+      tsNodeToESTreeNodeMap: new Map(),
+    };
+    const context = {
+      parserPath: "@typescript-eslint/parser",
+      report: (descriptor: unknown): void => {
+        reports.push(descriptor);
+      },
+      sourceCode: { parserServices },
+    } as never;
+
+    // Act
+    const actual = await (async () => {
+      const { requireActResultCaptureRule } = await loadRule(
+        analysis,
+        new Set([awaitedCall, directCall]),
+      );
+      return requireActResultCaptureRule
+        .create(context)
+        .CallExpression?.({ type: "CallExpression" } as never);
+    })();
+
+    // Assert
+    expect(actual).toBeUndefined();
+    expect(reports).toStrictEqual([]);
   });
 
   it("skips namespaced rule create calls", async () => {

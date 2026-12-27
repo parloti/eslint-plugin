@@ -1,8 +1,13 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { withTemporaryFiles } from "./__tests__";
+import {
+  createPackageJson,
+  matchPackageImport,
+  withTemporaryFiles,
+} from "./__tests__";
 import { findCandidatePackagePath } from "./package-subpath-import-path-utilities";
+import { createPackageSubpathImportMatcher } from "./package-subpath-import-utilities";
 
 describe("package import path utilities", () => {
   it("finds a matching extension file using the filesystem probe", () => {
@@ -51,5 +56,43 @@ describe("package import path utilities", () => {
 
     // Assert
     expect(actual).toBeUndefined();
+  });
+
+  it("matches pattern targets with suffixes", () => {
+    // Arrange
+    const files = {
+      "package.json": createPackageJson({ "#ts/*": "./src/*.ts" }),
+    };
+
+    // Act
+    const actual = matchPackageImport(
+      files,
+      "src/features/consumer.ts",
+      "../feature.ts",
+    );
+
+    // Assert
+    expect(actual).toBe("#ts/feature");
+  });
+
+  it("ignores non-relative and already-aliased specifiers", () => {
+    // Arrange
+    const files = {
+      "package.json": createPackageJson({ "#src/*": "./src/*" }),
+    };
+
+    // Act
+    const actual = withTemporaryFiles(files, (root) => {
+      const matchAlias = createPackageSubpathImportMatcher(
+        path.join(root, "src/feature.ts"),
+        root,
+      );
+      return ["node:fs", "package", "#src/other"].map((specifier) =>
+        matchAlias(specifier),
+      );
+    });
+
+    // Assert
+    expect(actual).toStrictEqual([void 0, void 0, void 0]);
   });
 });

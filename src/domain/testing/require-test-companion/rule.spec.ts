@@ -15,6 +15,20 @@ import { requireTestCompanionRule } from "./rule";
 describe("require-test-companion rule", () => {
   afterEach(cleanupTemporaryDirectories);
 
+  it("uses the process working directory when context cwd is absent", () => {
+    // Arrange
+    const context = {
+      filename: path.join(cwd(), "src", "orphan.spec.ts"),
+      options: [{ enforceIn: ["**"] }],
+    } as never;
+
+    // Act
+    const actual = requireTestCompanionRule.create(context);
+
+    // Assert
+    expect(actual.Program).toBeTypeOf("function");
+  });
+
   it("uses actionable feedback for orphan test files", () => {
     // Arrange
     const expectedMessage =

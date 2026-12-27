@@ -58,4 +58,29 @@ describe("no-import-export-aliases e2e", () => {
     // Assert
     expect(result.messageIds).toStrictEqual([]);
   });
+
+  it("accepts aliases when destructured bindings already define source names", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        "const { A, ...remaining } = source;",
+        "const [B = 1] = values;",
+        'import { A as localA, B as localB } from "./feature";',
+        'import type { C as TypeC } from "./types";',
+        "export { A as publicA, B as publicB };",
+        'export type { C as PublicC } from "./types";',
+      ].join("\n"),
+      filename: "src/feature.ts",
+    };
+
+    // Act
+    const result = runRuleCase(
+      "no-import-export-aliases",
+      noImportExportAliasesRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual([]);
+  });
 });

@@ -33,7 +33,7 @@
   "scripts": {
     "\n# ---------------- GENERAL  ---------------- #": "",
     "nuke": "npx --yes tsx scripts/nuke.ts",
-    "prepare": "patch-package && husky",
+    "prepare": "patch-package --error-on-fail && husky",
     "\n# ------------------ SCM  ------------------ #": "",
     "commit": "npx --yes git-cz",
     "\n# ---------------- BUILDING ---------------- #": "",
@@ -85,14 +85,14 @@
     "nodejs"
   ],
   "dependencies": {
-    "@typescript-eslint/utils": "^8.76.0",
-    "minimatch": "^11.0.20"
+    "@typescript-eslint/utils": "^8.77.0",
+    "minimatch": "^11.0.27"
   },
   "devDependencies": {
     "@angular/compiler": "^22.3.4",
     "@codeperfect/commitlint-config-emoji": "^1.1.0",
     "@codeperfect/eslint-config": "^2.10.0",
-    "@codeperfect/task-runner": "^1.13.0",
+    "@codeperfect/task-runner": "^2.0.0",
     "@commitlint/cz-commitlint": "^21.3.0",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
@@ -101,12 +101,12 @@
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/typescript-checker": "^10.2.0",
     "@stryker-mutator/vitest-runner": "^10.2.0",
-    "@stylistic/eslint-plugin": "^6.1.0",
+    "@stylistic/eslint-plugin": "^6.1.1",
     "@types/lodash-es": "^4.17.12",
     "@types/node": "^26.6.12",
-    "@typescript-eslint/rule-tester": "^8.76.0",
+    "@typescript-eslint/rule-tester": "^8.77.0",
     "@vitest/coverage-v8": "^5.1.2",
-    "@vitest/eslint-plugin": "^1.6.28",
+    "@vitest/eslint-plugin": "^1.6.29",
     "chalk": "^6.0.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -114,13 +114,13 @@
     "eslint-plugin-boundaries": "^7.4.5",
     "eslint-plugin-eslint-plugin": "^7.6.2",
     "eslint-plugin-import-x": "^4.20.4",
-    "eslint-plugin-jsdoc": "^65.9.0",
-    "eslint-plugin-package-json": "^1.15.1",
+    "eslint-plugin-jsdoc": "^65.10.3",
+    "eslint-plugin-package-json": "^1.15.2",
     "eslint-plugin-perfectionist": "^5.14.0",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-rxjs-x": "^1.0.8",
     "eslint-plugin-unicorn": "^80.0.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "husky": "^9.1.7",
     "jiti": "^2.7.0",
     "lint-staged": "^17.7.1",
@@ -133,7 +133,7 @@
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^5.1.2"
   },
   "peerDependencies": {

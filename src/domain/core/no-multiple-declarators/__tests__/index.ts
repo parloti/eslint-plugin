@@ -1,6 +1,8 @@
 export {
   createContext,
+  createExpiringDeclaratorRange,
   createReplacementReader,
+  createTwoDeclaratorDeclaration,
   createVariableDeclaration,
   runRule,
 } from "./no-multiple-declarators-rule-test-helpers";

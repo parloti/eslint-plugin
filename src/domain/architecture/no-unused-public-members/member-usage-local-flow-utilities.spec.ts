@@ -3,8 +3,22 @@ import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { createScopeLinter, withTemporaryProject } from "../../../__tests__";
+import { isLocalCallArgumentTransmitted } from "./member-usage-local-flow-utilities";
 
 describe("no-unused-public-members scoped local flow", () => {
+  it("ignores non-call nodes before resolving local flow", () => {
+    // Act
+    const actual = isLocalCallArgumentTransmitted(
+      ts.factory.createIdentifier("notACall"),
+      {} as ts.TypeChecker,
+      {} as never,
+      {} as never,
+    );
+
+    // Assert
+    expect(actual).toBe(false);
+  });
+
   it.each(["JSON.stringify(rest);", "client.request({ body: rest });"])(
     "forwards trailing arguments into a rest parameter for %s",
     (sink) => {
@@ -35,6 +49,35 @@ describe("no-unused-public-members scoped local flow", () => {
       expect(actual).toStrictEqual([]);
     },
   );
+
+  it("traces serialization through an expression-bodied arrow", () => {
+    // Arrange
+    const source = "export interface Feature { value: number }";
+
+    // Act
+    const actual = withTemporaryProject(
+      "member-expression-body-serialization-",
+      {
+        "src/feature.ts": source,
+        "src/flow.ts": [
+          "import type { Feature } from './feature';",
+          "const serialize = (value: unknown) => JSON.stringify(value);",
+          "declare const feature: Feature;",
+          "serialize(feature);",
+        ].join("\n"),
+        "src/index.ts": "export {};",
+      },
+      (root, program, resolvePath) => {
+        const { config, linter } = createScopeLinter(root, program);
+        return linter
+          .verify(source, config, resolvePath("src/feature.ts"))
+          .map((message) => message.messageId);
+      },
+    );
+
+    // Assert
+    expect(actual).toStrictEqual([]);
+  });
 
   it("completes negative forwarding summaries once across unresolved members", () => {
     // Arrange

@@ -5,6 +5,7 @@ import {
   getLineStartRange,
   getPhaseBoundaryComments,
   getSectionPhases,
+  getSupportedTestCall,
 } from "./analyzer.analysis.helpers";
 
 /**
@@ -56,7 +57,7 @@ describe("aAA analyzer analysis helpers", () => {
         { phases: ["Arrange", "Assert"] },
       ],
     } as never;
-    const sourceText = ["const first = 1;", "const second = 2;"].join("\n");
+    const sourceText = "const first = 1;\nconst second = 2;";
 
     // Act
     const actual = {
@@ -80,7 +81,7 @@ describe("aAA analyzer analysis helpers", () => {
         { comment: { id: 2 }, phases: ["Assert"] },
       ],
     } as never;
-    const sourceText = ["function demo() {", "    run();", "}"].join("\n");
+    const sourceText = "function demo() {\n    run();\n}";
 
     // Act
     const actual = {
@@ -98,5 +99,75 @@ describe("aAA analyzer analysis helpers", () => {
       { comment: { id: 2 }, phase: "Assert" },
     ]);
     expect(actual.indentation).toBe(" ".repeat(4));
+  });
+
+  it("rejects test calls without a supported callback block", () => {
+    // Arrange
+    const calls = [
+      {
+        arguments: [],
+        callee: { name: "it", type: "Identifier" },
+        type: "CallExpression",
+      },
+      {
+        arguments: [
+          {
+            argument: { name: "callback", type: "Identifier" },
+            type: "SpreadElement",
+          },
+        ],
+        callee: { name: "test", type: "Identifier" },
+        type: "CallExpression",
+      },
+      {
+        arguments: [
+          {
+            body: { name: "value", type: "Identifier" },
+            type: "ArrowFunctionExpression",
+          },
+        ],
+        callee: { name: "it", type: "Identifier" },
+        type: "CallExpression",
+      },
+      {
+        arguments: [
+          {
+            body: { body: [], type: "BlockStatement" },
+            params: [],
+            type: "FunctionExpression",
+          },
+        ],
+        callee: { name: "test", type: "Identifier" },
+        type: "CallExpression",
+      },
+    ] as never[];
+
+    // Act
+    const actual = calls.map((call) => getSupportedTestCall(call));
+
+    // Assert
+    expect(actual[0]).toBeUndefined();
+    expect(actual[1]).toBeUndefined();
+    expect(actual[2]).toBeUndefined();
+    expect(actual[3]?.callback.type).toBe("FunctionExpression");
+  });
+
+  it("rejects test calls rooted at super", () => {
+    // Arrange
+    const call = {
+      arguments: [],
+      callee: {
+        object: { type: "Super" },
+        property: { name: "test", type: "Identifier" },
+        type: "MemberExpression",
+      },
+      type: "CallExpression",
+    } as never;
+
+    // Act
+    const actual = getSupportedTestCall(call);
+
+    // Assert
+    expect(actual).toBeUndefined();
   });
 });

@@ -109,7 +109,7 @@ function buildMatch(
  */
 function getImportNames(bindings: RuleMatch["bindings"]): string[] {
   return [...new Set(bindings.map((binding) => binding.exportedName))].toSorted(
-    (left, right) => (left === right ? 0 : left < right ? -1 : 1),
+    (left, right) => left.localeCompare(right),
   );
 }
 

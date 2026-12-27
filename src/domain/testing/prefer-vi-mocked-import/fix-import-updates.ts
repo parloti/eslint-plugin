@@ -68,7 +68,7 @@ function toCombinedUpdateFix(
   const { defaultImportName, existingNamedImports, range } = update;
   const mergedNames = [
     ...new Set([...names, ...existingNamedImports]),
-  ].toSorted((left, right) => (left === right ? 0 : left < right ? -1 : 1));
+  ].toSorted((left, right) => left.localeCompare(right));
   const statementText = buildImportStatement(
     moduleSpecifier,
     defaultImportName,

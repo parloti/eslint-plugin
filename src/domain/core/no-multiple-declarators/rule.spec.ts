@@ -1,20 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import type { MockNode } from "./__tests__";
-
 import {
   createContext,
+  createExpiringDeclaratorRange,
   createReplacementReader,
+  createTwoDeclaratorDeclaration,
   createVariableDeclaration,
   runRule,
 } from "./__tests__";
 import { noMultipleDeclaratorsRule } from "./rule";
-
-/** Variable declaration fixture with two declarators. */
-interface DeclarationWithTwoDeclarators extends MockNode {
-  /** Pair of declarators used by the test fixture. */
-  declarations: [MockNode, MockNode];
-}
+import { getRangedDeclarations } from "./rule-utilities";
 
 describe("no-multiple-declarators rule", () => {
   it("exposes metadata", () => {
@@ -35,12 +30,10 @@ describe("no-multiple-declarators rule", () => {
     // Arrange
     const sourceText =
       "const availableRules = rules, customError = buildError();";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["availableRules = rules", "customError = buildError()"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    });
+    const declaration = createTwoDeclaratorDeclaration(sourceText, sourceText, [
+      "availableRules = rules",
+      "customError = buildError()",
+    ]);
     const { context, reports } = createContext(sourceText);
 
     // Act
@@ -91,12 +84,7 @@ describe("no-multiple-declarators rule", () => {
   it("reports without an autofix when comments separate declarators", () => {
     // Arrange
     const sourceText = "const first = 1, /* keep */ second = 2;";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    });
+    const declaration = createTwoDeclaratorDeclaration(sourceText);
     const { context, reports } = createContext(sourceText);
 
     // Act
@@ -115,12 +103,10 @@ describe("no-multiple-declarators rule", () => {
   it("reports exported declarations without an autofix", () => {
     // Arrange
     const sourceText = "export const first = 1, second = 2;";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
+    const declaration = createTwoDeclaratorDeclaration(
       sourceText,
-      statementText: "const first = 1, second = 2;",
-    });
+      "const first = 1, second = 2;",
+    );
     declaration.parent = { type: "ExportNamedDeclaration" };
     const { context, reports } = createContext(sourceText);
 
@@ -135,14 +121,24 @@ describe("no-multiple-declarators rule", () => {
   it("reports without an autofix when any declarator range is missing", () => {
     // Arrange
     const sourceText = "const first = 1, second = 2;";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    }) as DeclarationWithTwoDeclarators;
+    const declaration = createTwoDeclaratorDeclaration(sourceText);
     delete declaration.declarations[1].range;
 
+    const { context, reports } = createContext(sourceText);
+
+    // Act
+    runRule(context, declaration);
+
+    // Assert
+    expect(reports[0]?.fix).toBeUndefined();
+    expect(reports[0]?.messageId).toBe("singleDeclarator");
+  });
+
+  it("skips a fix if a declarator range disappears during validation", () => {
+    // Arrange
+    const sourceText = "const first = 1, second = 2;";
+    const declaration = createTwoDeclaratorDeclaration(sourceText);
+    createExpiringDeclaratorRange(declaration, sourceText);
     const { context, reports } = createContext(sourceText);
 
     // Act
@@ -156,12 +152,7 @@ describe("no-multiple-declarators rule", () => {
   it("builds a replacement fix for split declarations", () => {
     // Arrange
     const sourceText = "const first = 1, second = 2;";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    });
+    const declaration = createTwoDeclaratorDeclaration(sourceText);
     const { context, reports } = createContext(sourceText);
     const getReplacement = createReplacementReader(reports);
 
@@ -172,15 +163,44 @@ describe("no-multiple-declarators rule", () => {
     expect(actualReplacement).toBe("const first = 1;\nconst second = 2;");
   });
 
+  it("stops indentation scanning at non-whitespace before a declaration", () => {
+    // Arrange
+    const sourceText = "prepare(); const first = 1, second = 2;";
+    const declaration = createTwoDeclaratorDeclaration(
+      sourceText,
+      "const first = 1, second = 2;",
+    );
+    const { context, reports } = createContext(sourceText);
+    const getReplacement = createReplacementReader(reports);
+
+    // Act
+    const actualReplacement = (runRule(context, declaration), getReplacement());
+
+    // Assert
+    expect(actualReplacement).toBe("const first = 1;\nconst second = 2;");
+  });
+
+  it("returns no ranged declarations when one declarator has no range", () => {
+    // Arrange
+    const declarations = [
+      { range: [0, 5], type: "Identifier" },
+      { type: "Identifier" },
+    ];
+
+    // Act
+    const actual = getRangedDeclarations(declarations as never);
+
+    // Assert
+    expect(actual).toBeUndefined();
+  });
+
   it("preserves indentation and CRLF line endings in generated fixes", () => {
     // Arrange
     const sourceText = "if (ready) {\r\n  const first = 1, second = 2;\r\n}";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
+    const declaration = createTwoDeclaratorDeclaration(
       sourceText,
-      statementText: "const first = 1, second = 2;",
-    });
+      "const first = 1, second = 2;",
+    );
     const { context, reports } = createContext(sourceText);
     const getReplacement = createReplacementReader(reports);
 
@@ -194,12 +214,7 @@ describe("no-multiple-declarators rule", () => {
   it("uses sourceCode.getText fallback when raw source text is omitted", () => {
     // Arrange
     const sourceText = "const first = 1, second = 2;";
-    const declaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    });
+    const declaration = createTwoDeclaratorDeclaration(sourceText);
     const { context, reports } = createContext(sourceText, { omitText: true });
     const getReplacement = createReplacementReader(reports);
 
@@ -213,28 +228,18 @@ describe("no-multiple-declarators rule", () => {
   it("does not offer fixes for loop initializers, ambient declarations, or unsupported kinds", () => {
     // Arrange
     const sourceText = "const first = 1, second = 2;";
-    const loopDeclaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    });
+    const loopDeclaration = createTwoDeclaratorDeclaration(sourceText);
     loopDeclaration.parent = { init: loopDeclaration, type: "ForStatement" };
 
-    const ambientDeclaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "const",
-      sourceText,
-      statementText: sourceText,
-    });
+    const ambientDeclaration = createTwoDeclaratorDeclaration(sourceText);
     ambientDeclaration.declare = true;
 
-    const unsupportedKindDeclaration = createVariableDeclaration({
-      declaratorTexts: ["first = 1", "second = 2"],
-      kind: "using",
+    const unsupportedKindDeclaration = createTwoDeclaratorDeclaration(
       sourceText,
-      statementText: sourceText,
-    });
+      sourceText,
+      ["first = 1", "second = 2"],
+      "using",
+    );
 
     const loopContext = createContext(sourceText);
     const ambientContext = createContext(sourceText);

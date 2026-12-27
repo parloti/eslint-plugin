@@ -86,4 +86,40 @@ describe("require-example-language e2e", () => {
     // Assert
     expect(result.messageIds).toStrictEqual([]);
   });
+
+  it("removes empty fences while preserving populated example fences", () => {
+    // Arrange
+    const testCase = {
+      code: [
+        "/**",
+        " * @example",
+        " * ```typescript",
+        " * ```",
+        " * ```typescript",
+        " * const value = 1;",
+        " * ```",
+        " */",
+        "export function demo(): void {}",
+      ].join("\n"),
+      output: [
+        "/**",
+        " * @example",
+        " * ```typescript",
+        " * const value = 1;",
+        " * ```",
+        " */",
+        "export function demo(): void {}",
+      ].join("\n"),
+    };
+
+    // Act
+    const result = runRuleCase(
+      "require-example-language",
+      requireExampleLanguageRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.output).toBe(testCase.output);
+  });
 });

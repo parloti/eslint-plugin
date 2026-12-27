@@ -88,6 +88,10 @@ describe("conservative API branch relevance", () => {
         "interface Box<T> { value: typeof value }",
         "export declare const api: Box<unknown>;",
       ],
+      [
+        "interface Box { nested: MissingType }",
+        "export declare const api: Box;",
+      ],
     ].map((lines) => lines.join("\n")),
   )(
     "retains potentially relevant substitutions and inference: %s",

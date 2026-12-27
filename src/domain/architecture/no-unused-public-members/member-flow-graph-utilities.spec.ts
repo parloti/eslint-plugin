@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { completeFlow } from "./member-flow-graph-utilities";
 
@@ -7,6 +7,10 @@ interface FlowPosition {
 }
 
 const DEEP_CHAIN = Array.from({ length: 10_000 }, (_, index) => ({ index }));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("completed local-flow groups", () => {
   it.each([false, true])(
@@ -82,6 +86,37 @@ describe("completed local-flow groups", () => {
     expect(inspect).toHaveBeenCalledTimes(10_001);
   });
 
+  it("skips dependencies already completed and repeated graph positions", () => {
+    // Arrange
+    const root = {};
+    const completedDependency = {};
+    const repeatedDependency = {};
+    const completed = new WeakMap<object, boolean>([
+      [completedDependency, true],
+    ]);
+    const inspect = vi.fn((node: object) => {
+      if (node === root) {
+        return {
+          dependencies: [
+            completedDependency,
+            repeatedDependency,
+            repeatedDependency,
+          ],
+          used: false,
+        };
+      }
+      return { dependencies: [], used: false };
+    });
+
+    // Act
+    const actual = completeFlow(root, completed, inspect);
+
+    // Assert
+    expect(actual).toBe(true);
+    expect(inspect).toHaveBeenCalledTimes(2);
+    expect(completed.get(repeatedDependency)).toBe(false);
+  });
+
   it("does not finalize an unfinished traversal when discovering dependencies fails", () => {
     // Arrange
     const root = {};
@@ -101,5 +136,71 @@ describe("completed local-flow groups", () => {
     expect(actual).toThrow("Interrupted local-flow discovery");
     expect(completed.get(root)).toBeUndefined();
     expect(completed.get(dependency)).toBeUndefined();
+  });
+
+  it("throws if the completion store cannot retain the root result", () => {
+    // Arrange
+    const root = {};
+    const completed = {
+      get: () => void 0,
+      has: () => false,
+      set: () => void 0,
+    } as unknown as WeakMap<object, boolean>;
+
+    // Act
+    const actual = () =>
+      completeFlow(root, completed, () => ({ dependencies: [], used: false }));
+
+    // Assert
+    expect(actual).toThrow("Member-flow analysis did not complete its root");
+  });
+
+  it("continues after a traversal stack returns no frame", () => {
+    // Arrange
+    const root = {};
+    const originalPop = Array.prototype.pop;
+    const pop = vi
+      .spyOn(Array.prototype, "pop")
+      .mockImplementationOnce(function (this: unknown[]) {
+        this.length = 0;
+        return void 0;
+      });
+
+    // Act
+    const actual = () =>
+      completeFlow(root, new WeakMap<object, boolean>(), () => ({
+        dependencies: [],
+        used: false,
+      }));
+
+    // Assert
+    expect(actual).toThrow("Member-flow analysis did not complete its root");
+    expect(pop).toHaveBeenCalledOnce();
+    expect(originalPop).toBeTypeOf("function");
+  });
+
+  it("continues after a completed group cannot be popped", () => {
+    // Arrange
+    const root = {};
+    const originalPop = Array.prototype.pop;
+    vi.spyOn(Array.prototype, "pop").mockImplementation(function (
+      this: unknown[],
+    ) {
+      if (Array.isArray(this[0])) {
+        this.length = 0;
+        return void 0;
+      }
+      return originalPop.call(this) as unknown;
+    });
+
+    // Act
+    const actual = () =>
+      completeFlow(root, new WeakMap<object, boolean>(), () => ({
+        dependencies: [],
+        used: false,
+      }));
+
+    // Assert
+    expect(actual).toThrow("Member-flow analysis did not complete its root");
   });
 });

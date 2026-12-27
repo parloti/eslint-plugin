@@ -1,4 +1,5 @@
-import { Linter } from "eslint";
+import { Linter, type Rule } from "eslint";
+import path from "node:path";
 import { parser } from "typescript-eslint";
 import { describe, expect, it } from "vitest";
 
@@ -58,11 +59,8 @@ describe("prefer-package-subpath-imports rule", () => {
     const files = {
       "package.json": createPackageJson({ "#src/*": "./src/*" }),
     };
-    const code = [
-      'import { value } from "../config";',
-      'export { helper } from "../utils/helper";',
-      'const dynamic = import("../dynamic/value");',
-    ].join("\n");
+    const code =
+      'import { value } from "../config";\nexport { helper } from "../utils/helper";\nconst dynamic = import("../dynamic/value");';
 
     // Act
     const result = runRule(files, "src/features/consumer.ts", code);
@@ -74,11 +72,7 @@ describe("prefer-package-subpath-imports rule", () => {
       "usePackageImportAlias",
     ]);
     expect(result.output).toBe(
-      [
-        'import { value } from "#src/config";',
-        'export { helper } from "#src/utils/helper";',
-        'const dynamic = import("#src/dynamic/value");',
-      ].join("\n"),
+      'import { value } from "#src/config";\nexport { helper } from "#src/utils/helper";\nconst dynamic = import("#src/dynamic/value");',
     );
   });
 
@@ -133,10 +127,8 @@ describe("prefer-package-subpath-imports rule", () => {
     const files = {
       "package.json": createPackageJson({ [aliasPattern]: "./src/*" }),
     };
-    const code = [
-      "import value from './src/value';",
-      'import other from "./src/other";',
-    ].join("\n");
+    const code =
+      "import value from './src/value';\nimport other from \"./src/other\";";
 
     // Act
     const result = runRule(files, "consumer.ts", code);
@@ -168,7 +160,6 @@ describe("prefer-package-subpath-imports rule", () => {
     expect(result.messages).toHaveLength(1);
     expect(result.output).toBe("import type { Shape } from '#types/shape';");
   });
-
   it("does not report when package.json declares no imports", () => {
     // Arrange
     const files = { "package.json": '{"name":"demo"}' };
@@ -196,16 +187,13 @@ describe("prefer-package-subpath-imports rule", () => {
     expect(result.messages).toStrictEqual([]);
     expect(result.output).toBe(code);
   });
-
   it("ignores relative imports inside the importing file's own directory", () => {
     // Arrange
     const files = {
       "package.json": createPackageJson({ "#src/*": "./src/*" }),
     };
-    const code = [
-      'import { sibling } from "./sibling";',
-      'import { nested } from "./nested/value";',
-    ].join("\n");
+    const code =
+      'import { sibling } from "./sibling";\nimport { nested } from "./nested/value";';
 
     // Act
     const result = runRule(files, "src/a.ts", code);
@@ -243,10 +231,8 @@ describe("prefer-package-subpath-imports rule", () => {
       "src/application/ports/index.ts": "export {};",
       "src/domain/index.ts": "export {};",
     };
-    const code = [
-      'import type { Domain } from "../../domain";',
-      'import type { Ports } from "../ports";',
-    ].join("\n");
+    const code =
+      'import type { Domain } from "../../domain";\nimport type { Ports } from "../ports";';
 
     // Act
     const result = runRule(
@@ -260,10 +246,7 @@ describe("prefer-package-subpath-imports rule", () => {
       "usePackageImportAlias",
     ]);
     expect(result.output).toBe(
-      [
-        'import type { Domain } from "#domain";',
-        'import type { Ports } from "../ports";',
-      ].join("\n"),
+      'import type { Domain } from "#domain";\nimport type { Ports } from "../ports";',
     );
   });
 
@@ -272,14 +255,8 @@ describe("prefer-package-subpath-imports rule", () => {
     const files = {
       "package.json": createPackageJson({ "#src/*": "./src/*" }),
     };
-    const code = [
-      'import { readFileSync } from "node:fs";',
-      'import { value } from "#src/config";',
-      "const moduleName = '../config';",
-      "const dynamic = import(moduleName);",
-      "const local = 1;",
-      "export { local };",
-    ].join("\n");
+    const code =
+      'import { readFileSync } from "node:fs";\nimport { value } from "#src/config";\nconst moduleName = \'../config\';\nconst dynamic = import(moduleName);\nconst local = 1;\nexport { local };';
 
     // Act
     const result = runRule(files, "src/features/consumer.ts", code);
@@ -287,5 +264,37 @@ describe("prefer-package-subpath-imports rule", () => {
     // Assert
     expect(result.messages).toStrictEqual([]);
     expect(result.output).toBe(code);
+  });
+
+  it("reports a matching alias without a fix when the literal has no quote delimiter", () => {
+    // Arrange & Act
+    const actual = withTemporaryFiles(
+      {
+        "consumer.ts": "export {};",
+        "package.json": createPackageJson({ "#src/*": "./src/*" }),
+        "src/feature.ts": "export {};",
+      },
+      (temporaryRoot) => {
+        const reports: { fix?: unknown }[] = [];
+        const listener = preferPackageSubpathImportsRule.create({
+          cwd: temporaryRoot,
+          filename: path.join(temporaryRoot, "consumer.ts"),
+          report: (descriptor: Rule.ReportDescriptor): void => {
+            reports.push({ fix: descriptor.fix });
+          },
+        } as never);
+        const source = {
+          raw: "feature",
+          type: "Literal",
+          value: "./src/feature",
+        };
+        listener.ImportDeclaration?.({ source } as never);
+        return reports;
+      },
+    );
+
+    // Assert
+    expect(actual).toHaveLength(1);
+    expect(actual[0]?.fix).toBeUndefined();
   });
 });

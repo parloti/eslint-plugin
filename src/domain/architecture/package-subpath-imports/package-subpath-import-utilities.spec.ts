@@ -1,190 +1,197 @@
-import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
   createPackageJson,
   matchPackageImport,
-  withTemporaryFiles,
+  runCacheEviction,
+  runLazyLookup,
+  runManifestRefresh,
+  runMissingRootManifest,
+  runMonorepoMatch,
+  runRelativeFilenameMatch,
 } from "./__tests__";
-import { createPackageSubpathImportMatcher } from "./package-subpath-import-utilities";
+
+const CONSUMER = "src/features/consumer.ts";
 
 describe("package subpath import matcher", () => {
-  it("matches exact and wildcard aliases from the owning package", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({
-        "#config": "./src/config.json",
-        "#internal/*": "./src/internal/*",
-      }),
-    };
-
-    // Act
-    const actual = {
-      exact: matchPackageImport(
-        files,
-        "src/features/consumer.ts",
-        "../config.json",
-      ),
-      unmatched: matchPackageImport(
-        files,
-        "src/features/consumer.ts",
-        "./sibling",
-      ),
-      wildcard: matchPackageImport(
-        files,
-        "src/features/consumer.ts",
-        "../internal/util",
-      ),
-    };
-
-    // Assert
-    expect(actual.exact).toBe("#config");
-    expect(actual.wildcard).toBe("#internal/util");
-    expect(actual.unmatched).toBeUndefined();
-  });
-
-  it("preserves query suffixes when rewriting to an alias", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({ "#assets/*": "./src/assets/*" }),
-    };
-
-    // Act
-    const actual = matchPackageImport(
-      files,
-      "src/feature.ts",
+  it.each([
+    [
+      "exact alias",
+      createPackageJson({ "#config": "./src/config.json" }),
+      "../config.json",
+      CONSUMER,
+      "#config",
+    ],
+    [
+      "wildcard with query suffix",
+      createPackageJson({ "#assets/*": "./src/assets/*" }),
       "./assets/logo.svg?url",
-    );
-
-    // Assert
-    expect(actual).toBe("#assets/logo.svg?url");
-  });
-
-  it("prefers the most specific alias when several can represent a path", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({
-        "#*": "./src/*",
-        "#src/*": "./src/*",
-      }),
-    };
-
-    // Act
-    const actual = matchPackageImport(
-      files,
-      "src/features/consumer.ts",
+      "src/feature.ts",
+      "#assets/logo.svg?url",
+    ],
+    [
+      "most specific alias",
+      createPackageJson({ "#*": "./src/*", "#src/*": "./src/*" }),
       "../feature",
-    );
-
-    // Assert
-    expect(actual).toBe("#src/feature");
-  });
-
-  it("uses the nearest workspace package.json in a monorepo", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({ "#root/*": "./src/*" }),
-      "packages/app/package.json": createPackageJson({ "#app/*": "./src/*" }),
-    };
-
-    // Act
-    const actual = withTemporaryFiles(files, (temporaryRoot) => {
-      const appMatch = createPackageSubpathImportMatcher(
-        path.join(temporaryRoot, "packages/app/src/features/feature.ts"),
-        temporaryRoot,
-      );
-      const rootMatch = createPackageSubpathImportMatcher(
-        path.join(temporaryRoot, "src/features/root.ts"),
-        temporaryRoot,
-      );
-
-      return { app: appMatch("../util"), root: rootMatch("../util") };
-    });
-
-    // Assert
-    expect(actual.app).toBe("#app/util");
-    expect(actual.root).toBe("#root/util");
-  });
-
-  it("does not fall back to root aliases when the workspace package has no imports", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({ "#root/*": "./src/*" }),
-      "packages/app/package.json": '{"name":"app"}',
-    };
-
-    // Act
-    const actual = matchPackageImport(
-      files,
-      "packages/app/src/feature.ts",
-      "./util",
-    );
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("does not match relative paths outside the owning package", () => {
-    // Arrange
-    const files = {
-      "packages/app/package.json": createPackageJson({ "#app/*": "./src/*" }),
-    };
-
-    // Act
-    const actual = matchPackageImport(
-      files,
-      "packages/app/src/feature.ts",
-      "../../../shared/util",
-    );
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("accepts conditional aliases only when every branch resolves to the same target", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({
+      CONSUMER,
+      "#src/feature",
+    ],
+    [
+      "normalized Windows separators",
+      createPackageJson({ "#src/*": "./src\\*" }),
+      "../feature",
+      CONSUMER,
+      "#src/feature",
+    ],
+    [
+      "conditional alias with one target",
+      createPackageJson({
         "#same": { default: "./src/config.js", node: "./src/config.js" },
       }),
-    };
-
-    // Act
-    const actual = matchPackageImport(files, "src/feature.ts", "./config.js");
-
-    // Assert
-    expect(actual).toBe("#same");
-  });
-
-  it("ignores aliases with null or mixed conditional branches", () => {
-    // Arrange
-    const nullBranchFiles = {
-      "package.json":
-        '{"imports":{"#blocked":{"default":null,"node":"./src/config.js"}}}',
-    };
-    const mixedBranchFiles = {
-      "package.json": createPackageJson({
-        "#mixed": { default: "./src/config.js", node: "./src/config.node.js" },
+      "./config.js",
+      "src/feature.ts",
+      "#same",
+    ],
+    [
+      "array targets that converge and sort tied aliases",
+      createPackageJson({
+        "#array/*": ["./src/*", { default: "./src/*" }],
+        "#first/*": "./src/*",
+        "#invalid/*": false,
+        "#other/*": "./src/*",
       }),
-    };
+      "../feature",
+      CONSUMER,
+      "#array/feature",
+    ],
+    [
+      "manifest with byte order mark",
+      `\u{FEFF}${createPackageJson({ "#src/*": "./src/*" })}`,
+      "../util",
+      CONSUMER,
+      "#src/util",
+    ],
+    [
+      "same-directory import inside alias scope",
+      createPackageJson({ "#*": "./*" }),
+      "./sibling",
+      "src/feature.ts",
+      void 0,
+    ],
+    [
+      "extension candidate matching alias suffix",
+      createPackageJson({ "#typed/*": "./src/*.ts" }),
+      "./src/feature",
+      "consumer.ts",
+      "#typed/feature",
+    ],
+    [
+      "cached failed extension probes across aliases",
+      createPackageJson({
+        "#first/*": "./src/*.ts",
+        "#second/*": "./src/*.ts",
+      }),
+      "../missing",
+      CONSUMER,
+      void 0,
+    ],
+    [
+      "unresolved bare specifier",
+      createPackageJson({ "#config": "./src/config.json" }),
+      "external",
+      "src/feature.ts",
+      void 0,
+    ],
+  ])(
+    "resolves %s",
+    (_label, packageJson, sourceSpecifier, filename, expected) => {
+      // Arrange
+      const files = {
+        "package.json": packageJson,
+        "shared/feature.ts": "export {};",
+        "src/feature.ts": "export {};",
+        "src/sibling.ts": "export {};",
+      };
 
+      // Act
+      const actual = matchPackageImport(files, filename, sourceSpecifier);
+
+      // Assert
+      expect(actual).toBe(expected);
+    },
+  );
+
+  it.each([
+    [
+      "no root alias fallback when workspace package lacks imports",
+      {
+        "package.json": createPackageJson({ "#root/*": "./src/*" }),
+        "packages/app/package.json": '{"name":"app"}',
+      },
+      "packages/app/src/feature.ts",
+      "./util",
+    ],
+    [
+      "paths outside the owning package",
+      {
+        "packages/app/package.json": createPackageJson({ "#app/*": "./src/*" }),
+      },
+      "packages/app/src/feature.ts",
+      "../../../shared/util",
+    ],
+    [
+      "null conditional branches",
+      {
+        "package.json":
+          '{"imports":{"#blocked":{"default":null,"node":"./src/config.js"}}}',
+      },
+      "src/feature.ts",
+      "./config.js",
+    ],
+    [
+      "mixed conditional branches",
+      {
+        "package.json": createPackageJson({
+          "#mixed": {
+            default: "./src/config.js",
+            node: "./src/config.node.js",
+          },
+        }),
+      },
+      "src/feature.ts",
+      "./config.js",
+    ],
+    [
+      "invalid manifest JSON",
+      { "package.json": "{ invalid json" },
+      "src/feature.ts",
+      "./feature",
+    ],
+    [
+      "non-object imports metadata",
+      { "package.json": createPackageJson("invalid") },
+      "src/feature.ts",
+      "./feature",
+    ],
+    [
+      "manifest without imports",
+      { "package.json": createPackageJson(void 0) },
+      "src/feature.ts",
+      "./feature",
+    ],
+    ["missing manifest", {}, "src/feature.ts", "./feature"],
+    [
+      "manifest path that is a directory",
+      { "package.json/marker.txt": "not a manifest" },
+      "src/feature.ts",
+      "./config",
+    ],
+  ])("returns undefined for %s", (_label, files, filename, specifier) => {
     // Act
-    const actual = {
-      mixedBranch: matchPackageImport(
-        mixedBranchFiles,
-        "src/feature.ts",
-        "./config.js",
-      ),
-      nullBranch: matchPackageImport(
-        nullBranchFiles,
-        "src/feature.ts",
-        "./config.js",
-      ),
-    };
+    const actual = matchPackageImport(files, filename, specifier);
 
     // Assert
-    expect(actual.nullBranch).toBeUndefined();
-    expect(actual.mixedBranch).toBeUndefined();
+    expect(actual).toBeUndefined();
   });
 
   it.each([
@@ -195,94 +202,71 @@ describe("package subpath import matcher", () => {
     { imports: { "#mismatch*": "./src/config.js" } },
     { imports: { "relative/*": "./src/*" } },
   ])("ignores unsupported import declarations: $imports", ({ imports }) => {
-    // Arrange
-    const files = { "package.json": createPackageJson(imports) };
-
-    // Act
-    const actual = matchPackageImport(files, "src/feature.ts", "./config.js");
-
-    // Assert
-    expect(actual).toBeUndefined();
-  });
-
-  it("supports pattern targets with suffixes", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({ "#ts/*": "./src/*.ts" }),
-    };
-
     // Act
     const actual = matchPackageImport(
-      files,
-      "src/features/consumer.ts",
-      "../feature.ts",
+      { "package.json": createPackageJson(imports) },
+      "src/feature.ts",
+      "./config.js",
     );
 
     // Assert
-    expect(actual).toBe("#ts/feature");
-  });
-
-  it("normalizes Windows separators in package targets", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({ "#src/*": "./src\\*" }),
-    };
-
-    // Act
-    const actual = matchPackageImport(
-      files,
-      "src/features/consumer.ts",
-      "../feature",
-    );
-
-    // Assert
-    expect(actual).toBe("#src/feature");
-  });
-
-  it.each([
-    { packageJson: "{ invalid json" },
-    { packageJson: JSON.stringify({ imports: "invalid" }) },
-    { packageJson: JSON.stringify({ name: "no-imports" }) },
-  ])("returns no aliases for unusable package metadata", ({ packageJson }) => {
-    // Arrange
-    const files = { "package.json": packageJson };
-
-    // Act
-    const actual = matchPackageImport(files, "src/feature.ts", "./feature");
-
-    // Assert
     expect(actual).toBeUndefined();
   });
 
-  it("returns no alias when no package.json exists", () => {
+  it("uses the nearest workspace package.json in a monorepo", () => {
     // Act
-    const actual = matchPackageImport({}, "src/feature.ts", "./feature");
+    const actual = runMonorepoMatch();
 
     // Assert
-    expect(actual).toBeUndefined();
+    expect(actual).toStrictEqual({ app: "#app/util", root: "#root/util" });
   });
 
-  it("ignores non-relative and already-aliased specifiers", () => {
-    // Arrange
-    const files = {
-      "package.json": createPackageJson({ "#src/*": "./src/*" }),
-    };
-
+  it("refreshes cached manifests after their contents change", () => {
     // Act
-    const actual = withTemporaryFiles(files, (temporaryRoot) => {
-      const matchAlias = createPackageSubpathImportMatcher(
-        path.join(temporaryRoot, "src/feature.ts"),
-        temporaryRoot,
-      );
+    const actual = runManifestRefresh();
 
-      return [
-        matchAlias("node:fs"),
-        matchAlias("package"),
-        matchAlias("#src/other"),
-      ];
+    // Assert
+    expect(actual).toStrictEqual({
+      firstMatch: "#old/feature",
+      secondMatch: "#updated/feature",
     });
+  });
+
+  it("loads package state lazily and ignores non-relative specifiers", () => {
+    // Act
+    const actual = runLazyLookup();
 
     // Assert
-    expect(actual).toStrictEqual([void 0, void 0, void 0]);
+    expect(actual).toStrictEqual([
+      void 0,
+      "#shared/feature",
+      "#shared/feature",
+    ]);
+  });
+
+  it("evicts old manifest entries after the package cache reaches its limit", () => {
+    // Act
+    const actual = runCacheEviction();
+
+    // Assert
+    expect(actual).toStrictEqual(
+      Array.from({ length: 130 }, () => "#shared/feature"),
+    );
+  });
+
+  it("accepts a filename relative to its working directory", () => {
+    // Act
+    const actual = runRelativeFilenameMatch();
+
+    // Assert
+    expect(actual).toBe("#shared/feature");
+  });
+
+  it("handles a root manifest that disappears before it can be read", async () => {
+    // Act
+    const actual = await runMissingRootManifest();
+
+    // Assert
+    expect(actual).toBeUndefined();
   });
 });

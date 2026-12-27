@@ -14,6 +14,28 @@ const MEMBER_NAMES = Array.from(
 const FEATURE_SOURCE = `export interface Feature { ${MEMBER_NAMES.map((name) => `${name}: number;`).join(" ")} }`;
 
 describe("no-unused-public-members consumer pruning", () => {
+  it("returns no consumers for an undeclared member name", () => {
+    // Arrange & Act
+    const actual = withTemporaryProject(
+      "member-consumer-empty-query-",
+      { "src/feature.ts": "export class Feature { used(): void {} }" },
+      (_, program, resolvePath) => {
+        const source = program.getSourceFile(resolvePath("src/feature.ts"));
+        if (source === void 0) {
+          throw new Error("Missing consumer fixture");
+        }
+        const index = buildMemberConsumerIndex(program, [source]);
+        return {
+          consumers: index.getConsumers("missing").size,
+          memberNames: [...index.memberNames],
+        };
+      },
+    );
+
+    // Assert
+    expect(actual).toStrictEqual({ consumers: 0, memberNames: ["used"] });
+  });
+
   it("keeps owner-local globals and augmentations without admitting sibling sources", () => {
     // Arrange & Act
     const actual = withTemporaryProject(

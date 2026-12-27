@@ -151,6 +151,26 @@ describe("prefer-inline-exports e2e", () => {
     expect(result.output).toBe(output);
   });
 
+  it("inlines array bindings with holes and rest elements", () => {
+    // Arrange
+    const testCase = {
+      code: "const [first, , ...remaining] = values;\nexport { first, remaining };",
+      errors: [{ messageId: "preferInline" }],
+      output: "export const [first, , ...remaining] = values;\n",
+    };
+
+    // Act
+    const result = runRuleCase(
+      "prefer-inline-exports",
+      preferInlineExportsRule,
+      testCase,
+    );
+
+    // Assert
+    expect(result.messageIds).toStrictEqual(["preferInline"]);
+    expect(result.output).toBe(testCase.output);
+  });
+
   it.each([
     "const value = 1;\nexport { value as publicValue };",
     "const value = 1;\nexport { value as default };",

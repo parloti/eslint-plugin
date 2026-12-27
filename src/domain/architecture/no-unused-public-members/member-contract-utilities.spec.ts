@@ -1,8 +1,63 @@
-import { describe, expect, it } from "vitest";
+import ts from "typescript";
+import { describe, expect, it, vi } from "vitest";
 
-import { runMemberFixtureLint } from "../../../__tests__";
+import {
+  createScopeLinter,
+  runMemberFixtureLint,
+  withTemporaryProject,
+} from "../../../__tests__";
 
 describe("no-unused-public-members implemented contracts", () => {
+  it("reuses resolved contract symbols when linting the same declaration twice", () => {
+    // Arrange & Act
+    const actual = withTemporaryProject(
+      "member-contract-cache-",
+      {
+        "src/feature.ts": [
+          "interface Contract { satisfied(): void; }",
+          "export class Feature implements Contract {",
+          "  satisfied(): void {}",
+          "  unused(): void {}",
+          "}",
+        ].join("\n"),
+        "src/index.ts": "export { Feature } from './feature';",
+      },
+      (root, program, resolvePath) => {
+        const source = program.getSourceFile(resolvePath("src/feature.ts"));
+        const host = source?.statements.find((statement) =>
+          ts.isClassDeclaration(statement),
+        );
+        const method = host?.members.find(
+          (member) =>
+            ts.isMethodDeclaration(member) &&
+            ts.isIdentifier(member.name) &&
+            member.name.text === "satisfied",
+        );
+        if (method === undefined || source === void 0) {
+          throw new Error("Missing contract cache fixture");
+        }
+
+        const checker = program.getTypeChecker();
+        const memberName = method.name;
+        const getSymbolAtLocation = checker.getSymbolAtLocation.bind(checker);
+        vi.spyOn(checker, "getSymbolAtLocation").mockImplementation((node) =>
+          node === memberName ? undefined : getSymbolAtLocation(node),
+        );
+        const { config, linter } = createScopeLinter(root, program);
+        return [
+          linter.verify(source.text, config, resolvePath("src/feature.ts")),
+          linter.verify(source.text, config, resolvePath("src/feature.ts")),
+        ].map((messages) => messages.map((message) => message.messageId));
+      },
+    );
+
+    // Assert
+    expect(actual).toStrictEqual([
+      ["unusedPublicMember"],
+      ["unusedPublicMember"],
+    ]);
+  });
+
   it("exempts members that satisfy contracts declared outside the analysis scope", async () => {
     // Arrange
     const run = {

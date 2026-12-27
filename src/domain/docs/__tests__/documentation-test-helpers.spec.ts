@@ -53,6 +53,24 @@ describe("documentation test helpers", () => {
     ]);
   });
 
+  it("creates insertion fixes for explicit ranges", () => {
+    // Arrange
+    const fixer = createFixer();
+    const range: Rule.Fix["range"] = [2, 4];
+
+    // Act
+    const actualFixes = [
+      fixer.insertTextAfterRange(range, " after"),
+      fixer.insertTextBeforeRange(range, "before "),
+    ];
+
+    // Assert
+    expect(actualFixes).toStrictEqual([
+      { range: [2, 4], text: " after" },
+      { range: [2, 4], text: "before " },
+    ]);
+  });
+
   it("gets text from absent, individual, and iterable fixes", () => {
     // Arrange
     const fix: Rule.Fix = { range: [0, 1], text: "one" };
