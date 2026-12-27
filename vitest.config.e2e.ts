@@ -7,7 +7,7 @@ const config = defineConfig({
     clearMocks: true,
     coverage: {
       enabled: true,
-      exclude: ["**/*.spec.ts", "**/__tests__"],
+      exclude: ["**/*.spec.ts", "src/**/__tests__"],
       include: ["src/**/*.ts"],
       reportsDirectory: "coverage/e2e",
       thresholds: {
